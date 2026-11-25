@@ -214,7 +214,7 @@ MIN_DISTANCE_MILES = 0.01
 MAX_SPEED_MPH = 100.0
 MAX_SPEED_KPH = MAX_SPEED_MPH * MILES_TO_KM
 # Zone Fallback ID for Missing / Unmatched Locations
-UNKNOWN_ZONE_ID = 26
+UNKNOWN_ZONE_ID = 264
 
 # Spark runtime optimization settings
 SPARK_APP_NAME = "NYC_TLC_Lakehouse_Pipeline"
