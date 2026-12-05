@@ -1,0 +1,70 @@
+{
+  "name": "NYC TLC Mobility Dark",
+  "dataColors": [
+    "#F5B700",
+    "#06B6D4",
+    "#22C55E",
+    "#A855F7",
+    "#EF4444",
+    "#FB923C",
+    "#38BDF8",
+    "#94A3B8"
+  ],
+  "background": "#0B1120",
+  "foreground": "#F8FAFC",
+  "tableAccent": "#F5B700",
+  "maximum": "#F5B700",
+  "center": "#334155",
+  "minimum": "#38BDF8",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#111827" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#1E293B" } },
+            "radius": 10
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12,
+            "fontColor": { "solid": { "color": "#F8FAFC" } }
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#CBD5E1" } }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": { "solid": { "color": "#94A3B8" } }
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": { "solid": { "color": "#94A3B8" } }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#0B1120" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
