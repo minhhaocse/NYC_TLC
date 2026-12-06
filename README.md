@@ -63,6 +63,9 @@ flowchart TD
 
 ```text
 NYC_TLC/
+├── dashboards/
+│   ├── README.md                    # Business context, user-needs analysis & 3-dashboard guide
+│   └── NYC_TLC_Geographic.pbix      # Power BI Geographic Analysis suite (shared externally; >100 MB)
 ├── data/
 │   ├── bronze/                      # Immutable raw Parquet and manifests
 │   │   ├── yellow/YYYY-MM/          # Yellow taxi raw parquet
@@ -74,6 +77,16 @@ NYC_TLC/
 │   │   │   └── year=YYYY/month=MM/fleet_type=FLEET/part-*.parquet
 │   │   └── quality_audit_*.json     # Monthly quality gate retention audit logs
 │   ├── gold/                        # Compact aggregated marts for dashboards
+│   │   ├── powerbi/                 # Star-schema Parquet marts & GIS boundaries for Power BI
+│   │   │   ├── dim_calendar.parquet
+│   │   │   ├── dim_day_type.parquet
+│   │   │   ├── dim_fleet.parquet
+│   │   │   ├── dim_taxi_zone.parquet
+│   │   │   ├── dim_time_bucket.parquet
+│   │   │   ├── gold_geo_zone_activity.parquet
+│   │   │   ├── gold_geo_od_matrix.parquet  # Shared externally or regenerated (>100 MB)
+│   │   │   ├── nyc_taxi_zones.geojson
+│   │   │   └── nyc_taxi_zones.topojson
 │   │   └── sample_zone_daily_metrics.parquet
 │   └── metadata/taxi_zones/         # Official TLC GIS spatial reference data
 │       ├── taxi_zone_lookup.csv     # Mapping: LocationID -> Borough, Zone, Service Zone
@@ -82,7 +95,9 @@ NYC_TLC/
 ├── src/
 │   ├── config.py                    # Centralized settings, fleet schemas & thresholds
 │   ├── ingestion.py                 # Bronze ingestion engine & GIS shapefile extraction
+│   ├── prepare_geo_assets.py        # GIS shapefile -> GeoJSON, TopoJSON & dim_taxi_zone.parquet
 │   ├── spark_cleaner.py             # Silver PySpark cleansing, harmonization & Quality Gates
+│   ├── spark_geo_marts.py           # PySpark Star Schema Gold marts builder for Power BI
 │   └── spark_gold_marts.py          # Gold analytical marts aggregation template
 ├── requirements.txt                 # Pinned project dependencies
 ├── run_pipeline.py                  # CLI Master Orchestrator for end-to-end execution
@@ -92,7 +107,9 @@ NYC_TLC/
 ### Module Descriptions:
 * **`src/config.py`**: Central registry defining system paths, CloudFront URLs, full schema mappings across all 4 fleets, boundary thresholds (`MAX_SPEED_MPH = 100`, `MIN_DURATION_MINUTES = 0.5`, `UNKNOWN_ZONE_ID = 264`), and Spark hardware parameters.
 * **`src/ingestion.py`**: Autonomous downloader with chunked streaming HTTP, retry logic, custom User-Agents, SHA-256 fingerprint generation, and automated ZIP unzipping with GIS shapefile directory flattening.
+* **`src/prepare_geo_assets.py`**: Reprojects and simplifies official NYC TLC shapefiles (`EPSG:2263` $\to$ `EPSG:4326`) into `nyc_taxi_zones.geojson`, `nyc_taxi_zones.topojson`, and the 265-row `dim_taxi_zone.parquet` dimension table with metric area ($\text{km}^2$) and interior centroids.
 * **`src/spark_cleaner.py`**: Distributed data cleaning engine. Initializes an optimized SparkSession, dynamically projects fleet columns into 27 standard columns, computes operational features, enforces rigorous Quality Gates, and writes partitioned Parquet with dynamic partition overwriting.
+* **`src/spark_geo_marts.py`**: Aggregates the Silver Lakehouse into Power BI-ready Star Schema tables (`dim_calendar`, `dim_fleet`, `dim_day_type`, `dim_time_bucket`, `gold_geo_zone_activity`, and `gold_geo_od_matrix`) with Pickup/Dropoff conservation checks.
 * **`src/spark_gold_marts.py`**: Aggregation pipeline joining Silver trips with GIS spatial metadata to generate compact business marts ready for BI and machine learning.
 * **`run_pipeline.py`**: Production CLI orchestrator supporting single-month, multi-month date ranges (`--range`), whole-year execution (`--year`), step-bypassing (`--skip-ingest`), and safe lakehouse re-runs (`--clean-all`).
 
@@ -294,3 +311,102 @@ The pipeline has been benchmarked on **4 months of full production data (January
 | **TOTAL** | **102,762,486** | **100,749,068** | **2,013,418** | **98.04%** |
 
 Full validation logs and lineage records are automatically preserved in `data/silver/quality_audit_{month}.json`.
+
+---
+
+## 8. Geographic Analysis Power BI Dashboard Suite (`NYC_TLC_Geographic.pbix`)
+
+### 8.1. Overview of the 3 Interactive Dashboards
+
+The Power BI Geographic Analysis suite (`1920 × 1080` Full HD) splits NYC TLC spatial analytics into **three focused, story-driven dashboard pages**, paired with a unified Star Schema across **263 geographic NYC Taxi Zones** (plus Zones `264` Unknown and `265` Outside of NYC) and all **4 regulated fleets**:
+
+1. **`Geo 1 - Demand & Fleet`** *(Fleet Operations)*: Maps street-level pickup demand across all 263 zones, tracks 4 core KPIs (`Total Pickups`, `Pickups MoM (%)`, `Avg Fare`, `Avg Distance`), compares market share (`Fleet Share Donut`) and monthly trends, visualizes `Demand Rhythm` across 5 time buckets (`Weekday` vs. `Weekend`), and provides a card-scoped **Top-N Zone Ranking** (`Top 5–25` by Pickups, Revenue, Avg Speed, or Density/$\text{km}^2$).
+2. **`Geo 2 - Net Flow & OD`** *(Dispatch & Rebalancing)*: Surfaces a live **Prescriptive Dispatch Advisory** banner above a diverging **Supply-Demand Net Flow Map** (`Pickups − Dropoffs`: Red = driver deficit, Gray = balanced, Blue = idle surplus), 4 supply balance KPIs (`Total Pickups`, `Total Dropoffs`, `Net Flow`, `Imbalance Ratio %`), **Top 10 Outbound Corridors** (synced with all temporal filters), and an **Inter-Borough Mobility Matrix** (`Origin → Destination`).
+3. **`Geo 3 - Congestion & CBD`** *(Urban Mobility & Policy)*: Evaluates traffic bottlenecks and Manhattan's 2025 Central Business District (CBD) Congestion Relief Zone tolling via a traffic-light **Avg Speed Choropleth** (`Red < 15 km/h`, `Amber 15–25 km/h`, `Green > 25 km/h`), 4 policy KPIs (`Avg Speed`, `Avg App Wait Time`, `Total CBD Congestion Fee`, `CBD Trip Penetration %`), a **Congestion Quadrant Scatter** (`< 18 km/h` & `> 4.5 min` wait), **CBD Fee by Borough**, and **Avg Speed by Time Bucket**.
+
+All three pages share a synchronized 5-slicer global filter bar (`Month`, `Fleet`, `Day Type`, `Time Bucket`, `Borough`), a live **`Active Filter Context Banner`**, cross-page **Drill-Through** (`Geo 1 → Geo 2`), per-page **`Reset All`** bookmarks, an interactive **`ⓘ How to Use`** guide overlay, and a hidden **`Backup_v1_Offline`** failsafe page using local `TopoJSON` Shape Maps.
+
+> For the full Business Context, User-Needs Analysis, and Business-to-Visual Traceability Matrix, see [`dashboards/README.md`](dashboards/README.md).
+
+---
+
+### 8.2. Large-File Notice (GitHub 100 MB Limit) & Required Folder Layout
+
+Because GitHub enforces a **100 MB per-file limit**, two large binary/data artifacts are **not stored in the Git repository** and must be obtained separately or regenerated locally before refreshing Power BI:
+
+| File | Approximate Size | Why Excluded from GitHub | Target Local Path |
+| :--- | :---: | :--- | :--- |
+| **`NYC_TLC_Geographic.pbix`** | `~115.6 MB` | Exceeds 100 MB limit (contains imported VertiPaq snapshot) | `NYC_TLC/dashboards/NYC_TLC_Geographic.pbix` |
+| **`gold_geo_od_matrix.parquet`** | `~120.6 MB` | Exceeds 100 MB limit (`3.9M+` temporal OD corridor rows) | `NYC_TLC/data/gold/powerbi/gold_geo_od_matrix.parquet` |
+
+After setup on a new computer, your local directories must match this layout:
+
+```text
+NYC_TLC/
+├── dashboards/
+│   ├── README.md
+│   └── NYC_TLC_Geographic.pbix                # Downloaded from external share (e.g., Google Drive / OneDrive)
+└── data/
+    └── gold/
+        └── powerbi/
+            ├── dim_calendar.parquet
+            ├── dim_day_type.parquet
+            ├── dim_fleet.parquet
+            ├── dim_taxi_zone.parquet
+            ├── dim_time_bucket.parquet
+            ├── gold_geo_zone_activity.parquet
+            ├── gold_geo_od_matrix.parquet     # Downloaded externally OR regenerated via PySpark
+            ├── nyc_taxi_zones.geojson
+            └── nyc_taxi_zones.topojson
+```
+
+---
+
+### 8.3. How to Get the Required Data on a Different Computer
+
+Place the shared `NYC_TLC_Geographic.pbix` file into `NYC_TLC/dashboards/`. Then choose **one** of the two options below to populate `NYC_TLC/data/gold/powerbi/`:
+
+#### Option A: Fast Setup (Using Shared Parquet Files)
+1. Download the externally shared `gold_geo_od_matrix.parquet` (and any other Parquet/GIS files missing from `data/gold/powerbi/`).
+2. Copy them directly into `NYC_TLC/data/gold/powerbi/` so all **7 `.parquet` files** and **2 map files** (`.geojson`, `.topojson`) are present.
+
+#### Option B: Full Local Regeneration via PySpark
+If you do not have the shared `gold_geo_od_matrix.parquet`, regenerate the entire Gold Power BI layer from scratch:
+
+1. **Activate your virtual environment and install dependencies** (including `geopandas` and `topojson` required for GIS shapefile export):
+   ```bash
+   pip install -r requirements.txt
+   pip install geopandas topojson
+   ```
+2. **Run the Bronze $\to$ Silver Lakehouse pipeline** (downloads raw TLC Parquet & GIS shapefiles into `data/metadata/taxi_zones/` and builds clean Silver trips in `data/silver/trips/`):
+   ```bash
+   python run_pipeline.py --year 2025
+   ```
+   *(Or run a subset such as `python run_pipeline.py --range 2025-01 2025-04` for faster testing.)*
+3. **Generate GIS spatial assets & `dim_taxi_zone.parquet`:**
+   ```bash
+   python -m src.prepare_geo_assets
+   ```
+   This writes `dim_taxi_zone.parquet`, `nyc_taxi_zones.geojson`, and `nyc_taxi_zones.topojson` into `data/gold/powerbi/`.
+4. **Build all Star Schema Gold marts for Power BI:**
+   ```bash
+   python -m src.spark_geo_marts --month all --min-od-trips 5
+   ```
+   This generates `dim_calendar.parquet`, `dim_fleet.parquet`, `dim_day_type.parquet`, `dim_time_bucket.parquet`, `gold_geo_zone_activity.parquet`, and `gold_geo_od_matrix.parquet` inside `data/gold/powerbi/` and prints a reconciliation check confirming `Pickup == Dropoff?: True`.
+
+---
+
+### 8.4. Opening & Importing/Refreshing Data in Power BI Desktop
+
+* **Viewing only:** Double-click `NYC_TLC/dashboards/NYC_TLC_Geographic.pbix` in **Microsoft Power BI Desktop**. Because `.pbix` embeds an imported snapshot of the tables, all pages, visuals, and DAX measures render immediately even before repointing local file paths.
+* **Refreshing / re-importing local Parquet data on a new computer:** Power Query uses a single centralized parameter named **`pGoldFolderPath`** so you never have to edit individual table queries:
+  1. Open `NYC_TLC/dashboards/NYC_TLC_Geographic.pbix` in **Power BI Desktop**.
+  2. On the **Home** ribbon, click **Transform data** $\to$ **Edit parameters**.
+  3. Set **`pGoldFolderPath`** to the **exact absolute path** of `data\gold\powerbi` on your computer — **without a trailing backslash (`\`)**, for example:
+     ```text
+     D:\Projects\NYC_TLC\data\gold\powerbi
+     ```
+  4. Click **OK**, click **Apply changes** in the yellow banner (if prompted), and click **Home** $\to$ **Refresh** to reload all 7 Parquet tables into the Star Schema.
+
+> [!NOTE]
+> **Map Connectivity & Offline Failsafe:** The 3 main story pages use **Icon Map** (`OpenStreetMap Light` tiles + public GitHub Raw URL for `nyc_taxi_zones.geojson`), which requires an active Internet connection but **no Microsoft/Azure sign-in**. If you are presenting offline without Internet access, unhide the **`Backup_v1_Offline`** page tab to use the 100% local `TopoJSON` Shape Maps.

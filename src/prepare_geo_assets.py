@@ -73,6 +73,7 @@ def build_geo_assets(
         tolerance=simplify_tolerance,
         preserve_topology=True,
     )
+    gdf_wgs84["wkt"] = gdf_wgs84.geometry.to_wkt()
 
     # Keep lightweight properties inside map files for fast Power BI rendering
     map_gdf = gdf_wgs84[["LocationID", "borough", "zone", "geometry"]].copy()
@@ -116,7 +117,9 @@ def build_geo_assets(
         lookup_df.loc[dup_mask, "Zone"] + " (#" + lookup_df.loc[dup_mask, "LocationID"].astype(str) + ")"
     )
 
-    geo_attrs = gdf[["LocationID", "centroid_lat", "centroid_lon", "area_km2"]].copy()
+    geo_attrs = gdf[["LocationID", "centroid_lat", "centroid_lon", "area_km2"]].merge(
+        gdf_wgs84[["LocationID", "wkt"]], on="LocationID", how="left"
+    )
     geo_attrs["has_geometry"] = True
 
     dim_zone = lookup_df.merge(geo_attrs, on="LocationID", how="left")
@@ -141,6 +144,7 @@ def build_geo_assets(
             "area_km2",
             "is_airport",
             "has_geometry",
+            "wkt",
         ]
     ].sort_values("location_id").reset_index(drop=True)
 

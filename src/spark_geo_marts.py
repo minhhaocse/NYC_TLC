@@ -124,6 +124,34 @@ def build_dim_fleet(spark: SparkSession) -> Path:
     return write_single_parquet(fleet_df, POWERBI_GOLD_DIR / "dim_fleet.parquet")
 
 
+def build_dim_day_type(spark: SparkSession) -> Path:
+    """Builds a 2-row Day Type bridge dimension shared across Activity and OD facts."""
+    logger.info("Building dim_day_type.parquet...")
+    day_rows = [
+        ("Weekday", 1),
+        ("Weekend", 2),
+    ]
+    day_df = spark.createDataFrame(day_rows, schema=["day_type", "sort_order"])
+    return write_single_parquet(day_df, POWERBI_GOLD_DIR / "dim_day_type.parquet")
+
+
+def build_dim_time_bucket(spark: SparkSession) -> Path:
+    """Builds a 5-row Time Bucket bridge dimension shared across Activity and OD facts."""
+    logger.info("Building dim_time_bucket.parquet...")
+    bucket_rows = [
+        ("01_Night (00-05)", "Night (00-05)", 1),
+        ("02_Morning Rush (06-09)", "Morning Rush (06-09)", 2),
+        ("03_Midday (10-15)", "Midday (10-15)", 3),
+        ("04_Evening Rush (16-19)", "Evening Rush (16-19)", 4),
+        ("05_Late Evening (20-23)", "Late Evening (20-23)", 5),
+    ]
+    bucket_df = spark.createDataFrame(
+        bucket_rows,
+        schema=["time_bucket", "time_bucket_label", "sort_order"],
+    )
+    return write_single_parquet(bucket_df, POWERBI_GOLD_DIR / "dim_time_bucket.parquet")
+
+
 def build_zone_activity_mart(silver_enriched: DataFrame) -> Path:
     """Aggregates unified Pickup and Dropoff metrics per (year_month, fleet_type, day_type, time_bucket, zone_id)."""
     logger.info("Building gold_geo_zone_activity.parquet...")
@@ -204,7 +232,14 @@ def build_od_matrix_mart(
 
     logger.info(f"Building gold_geo_od_matrix.parquet (min_od_trips >= {min_od_trips})...")
     od_agg = (
-        silver_enriched.groupBy("year_month", "fleet_type", "pickup_zone_id", "dropoff_zone_id")
+        silver_enriched.groupBy(
+            "year_month",
+            "fleet_type",
+            "day_type",
+            "time_bucket",
+            "pickup_zone_id",
+            "dropoff_zone_id",
+        )
         .agg(
             F.count("*").cast("long").alias("trip_count"),
             F.count("trip_distance_km").cast("long").alias("distance_valid_trips"),
@@ -295,31 +330,43 @@ if __name__ == "__main__":
         default=5,
         help="Minimum trips per (month, fleet, pickup_zone, dropoff_zone) to retain in OD mart",
     )
+    parser.add_argument(
+        "--dims-only",
+        action="store_true",
+        help="Build only static bridge dimensions (dim_fleet, dim_day_type, dim_time_bucket) without rescanning Silver",
+    )
     args = parser.parse_args()
-
-    silver_trips_path = SILVER_DIR / "trips"
-    if not silver_trips_path.exists():
-        raise FileNotFoundError(f"Missing Silver data at {silver_trips_path}. Run spark_cleaner.py first.")
 
     spark = get_spark_session()
     try:
-        logger.info(f"Reading Silver Lakehouse: {silver_trips_path}")
-        silver_df = spark.read.parquet(str(silver_trips_path))
+        if args.dims_only:
+            build_dim_fleet(spark)
+            build_dim_day_type(spark)
+            build_dim_time_bucket(spark)
+        else:
+            silver_trips_path = SILVER_DIR / "trips"
+            if not silver_trips_path.exists():
+                raise FileNotFoundError(f"Missing Silver data at {silver_trips_path}. Run spark_cleaner.py first.")
 
-        if args.month != "all":
-            target_year, target_month_str = args.month.split("-")
-            silver_df = silver_df.filter(
-                (F.col("year").cast("int") == int(target_year))
-                & (F.col("month").cast("int") == int(target_month_str))
-            )
+            logger.info(f"Reading Silver Lakehouse: {silver_trips_path}")
+            silver_df = spark.read.parquet(str(silver_trips_path))
 
-        silver_enriched = add_temporal_dimensions(silver_df)
+            if args.month != "all":
+                target_year, target_month_str = args.month.split("-")
+                silver_df = silver_df.filter(
+                    (F.col("year").cast("int") == int(target_year))
+                    & (F.col("month").cast("int") == int(target_month_str))
+                )
 
-        build_dim_calendar(silver_df)
-        build_dim_fleet(spark)
-        build_zone_activity_mart(silver_enriched)
-        build_od_matrix_mart(spark, silver_enriched, min_od_trips=args.min_od_trips)
-        run_reconciliation_check(spark)
+            silver_enriched = add_temporal_dimensions(silver_df)
+
+            build_dim_calendar(silver_df)
+            build_dim_fleet(spark)
+            build_dim_day_type(spark)
+            build_dim_time_bucket(spark)
+            build_zone_activity_mart(silver_enriched)
+            build_od_matrix_mart(spark, silver_enriched, min_od_trips=args.min_od_trips)
+            run_reconciliation_check(spark)
 
     finally:
         spark.stop()

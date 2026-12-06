@@ -249,7 +249,7 @@ od_agg = (
 #### 2.1. Duplicate `Backup_v1_Offline` & Set Clean `16:9` Canvas
 1. Right-click **`Backup_v1_Offline`** tab → click **Duplicate page**.
 2. Rename the duplicated tab to **`Geo 1 - Demand & Fleet`** (unhide it by unchecking **Hide page**), and drag it right after Section 3.1 (`Historical Overview`).
-3. Confirm **Format page → Canvas settings**: Type = **Custom**, Height = **`900 px`**, Width = **`1600 px`** (`16:9` widescreen).
+3. Confirm **Format page → Canvas settings**: Type = **Custom**, Height = **`1080 px`**, Width = **`1920 px`** (`16:9` Full HD widescreen).
 
 #### 2.2. Prune Clutter (Exact Selection Pane Delete vs. Keep List)
 Open **View → Selection** pane so you see every object clearly by name:
@@ -267,22 +267,22 @@ Open **View → Selection** pane so you see every object clearly by name:
   - `Demand Rhythm by Time Bucket` Clustered Bar Chart
   - `Top N Value` slider + `Metric Name` dropdown + `Top N in Selected Borough` bar chart
 
-#### 2.3. Arrange `Geo 1 - Demand & Fleet` Into the 3-Zone Layout (`1600 × 900`)
+#### 2.3. Arrange `Geo 1 - Demand & Fleet` Into the 3-Zone Layout (`1920 × 1080`)
 
 ```text
 +---------------------------------------------------------------------------------------------------+
-| [Geo 1: Demand*] [Geo 2: Net Flow & OD] [Geo 3: Congestion & CBD]       [i How to Use] [Reset All] |  Y=0..54
-| Active Scope: Month: All (2025) | Fleet: All | Day: All | Hours: All | Borough: All | Zone: None  |  Y=56..84
+| [Geo 1: Demand*] [Geo 2: Net Flow & OD] [Geo 3: Congestion & CBD]       [i How to Use] [Reset All] |  Y=0..64
+| Active Scope: Month: All (2025) | Fleet: All | Day: All | Hours: All | Borough: All | Zone: None  |  Y=68..102
 +---------------------------------------------------------------------------------------------------+
-| PAGE FILTERS (Apply to Map & KPIs):  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]       |  Y=88..146
+| PAGE FILTERS (Apply to Map & KPIs):  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]       |  Y=106..176
 +---------------------------------------------------------+-----------------------------------------+
-| STREET MAP: PICKUP DEMAND (263 NYC Zones)               | [Selected Zone Title] (Y=158..200)      |
+| STREET MAP: PICKUP DEMAND (263 NYC Zones)               | [Selected Zone Title] (Y=190..238)      |
 | Intensity = Total Pickups | Click = Filter | Hover=Stats| [Pickups] [MoM %] [Avg Fare] [Avg Dist] |
 |                                                         +--------------------+--------------------+
 |        Azure Maps / Icon Map (GeoJSON Choropleth)       | Fleet Share Donut  | Monthly Trend Line |
 |        Grayscale Light Streets + Blue Fill (70% op.)    +--------------------+--------------------+
 |                                                         | +-------------------------------------+ |
-| [Inspect Supply & Outbound Routes for: Zone ->] (H=40)  | | CHART CONTROLS ONLY: TopN | Metric  | |
+| [Inspect Supply & Outbound Routes for: Zone ->] (H=48)  | | CHART CONTROLS ONLY: TopN | Metric  | |
 +---------------------------------------------------------+ | Top-N Ranking Bar Chart             | |
 | Demand Rhythm by Time Bucket (Weekday vs Weekend)       | | (Card-Scoped Container)             | |
 +---------------------------------------------------------+-----------------------------------------+
@@ -290,25 +290,25 @@ Open **View → Selection** pane so you see every object clearly by name:
 
 Set exact **Size & Position (`Format → General → Properties`)** for clean visual alignment:
 
-1. **Zone 1 — Top Navigation Header (`X=0, Y=0, W=1600, H=54`, Fill `#1E3A8A`):**
-   * Left title text (`X=16, Y=8, W=420, H=38`): `NYC TLC | 3.2 GEOGRAPHIC ANALYSIS` (`Segoe UI Semibold 14 pt`, White).
-   * Add 3 Page Nav Buttons (**Insert → Buttons → Blank**) side-by-side (`Y=10, H=34`):
-     * `Btn_Nav_2A` (`X=460, W=210`): Text = `1. Demand & Fleet` — **Active style:** White fill `#FFFFFF`, bold `#1E3A8A` text, `17 px` corner radius.
-     * `Btn_Nav_2B` (`X=682, W=220`): Text = `2. Supply & OD Routes` — **Inactive style:** `#2563EB` outline, transparent fill, white text.
-     * `Btn_Nav_2C` (`X=914, W=220`): Text = `3. Congestion & CBD` — **Inactive style:** same inactive style.
-   * Right utility buttons (`Y=10, H=34`):
-     * `Btn_Help_2A` (`X=1310, W=128`): Text = `i How to Use`, light border.
-     * Reuse your `Reset` button (`X=1450, W=134`): Rename text to `Reset All` (wired in Stage 5).
-2. **Active Filter Context Banner (`X=16, Y=56, W=1568, H=28`):**
+1. **Zone 1 — Top Navigation Header (`X=0, Y=0, W=1920, H=64`, Fill `#1E3A8A`):**
+   * Left title text (`X=20, Y=10, W=500, H=44`): `NYC TLC | 3.2 GEOGRAPHIC ANALYSIS` (`Segoe UI Semibold 16 pt`, White).
+   * Add 3 Page Nav Buttons (**Insert → Buttons → Blank**) side-by-side (`Y=12, H=40`):
+     * `Btn_Nav_2A` (`X=550, W=252`): Text = `1. Demand & Fleet` — **Active style:** White fill `#FFFFFF`, bold `#1E3A8A` text, `20 px` corner radius.
+     * `Btn_Nav_2B` (`X=816, W=264`): Text = `2. Supply & OD Routes` — **Inactive style:** `#2563EB` outline, transparent fill, white text.
+     * `Btn_Nav_2C` (`X=1094, W=264`): Text = `3. Congestion & CBD` — **Inactive style:** same inactive style.
+   * Right utility buttons (`Y=12, H=40`):
+     * `Btn_Help_2A` (`X=1572, W=154`): Text = `i How to Use`, light border.
+     * Reuse your `Reset` button (`X=1740, W=160`): Rename text to `Reset All` (wired in Stage 5).
+2. **Active Filter Context Banner (`X=20, Y=68, W=1880, H=34`):**
    * Insert a **Card** (or **New Card**) → Value = `_Measures[Active Filter Context Banner]`.
-   * Turn **Category label = Off**, Background = `#EEF2FF`, Text = `Segoe UI 9.5 pt`, `#1E3A8A`, Left-aligned, Border radius `6 px`.
-3. **Zone 2 — Global Page Filter Strip (`X=16, Y=88, W=1568, H=58`):**
+   * Turn **Category label = Off**, Background = `#EEF2FF`, Text = `Segoe UI 11 pt`, `#1E3A8A`, Left-aligned, Border radius `6 px`.
+3. **Zone 2 — Global Page Filter Strip (`X=20, Y=106, W=1880, H=70`):**
    * Insert a light rectangle shape (`Background #F1F5F9`, Border `#CBD5E1`, Radius `8 px`) behind the 5 global slicers so they look visibly unified.
-   * Left micro-label (`X=26, Y=106, W=140, H=24`): `PAGE FILTERS:` (`Segoe UI Bold 9 pt`, `#475569`).
-   * Place the 5 reused slicers neatly from `X=170` to `X=1570` (`Y=94, H=46`): `Month` (`W=220`), `Fleet` (`W=290`), `Day Type` Tile (`W=260`), `Time Bucket` (`W=320`), `Borough` (`W=270`).
-4. **Upgrade Map 1 (`X=16, Y=158, W=868, H=470`) — Street-Level Demand Choropleth:**
+   * Left micro-label (`X=32, Y=128, W=168, H=28`): `PAGE FILTERS:` (`Segoe UI Bold 10 pt`, `#475569`).
+   * Place the 5 reused slicers neatly from `X=204` to `X=1884` (`Y=114, H=54`): `Month` (`W=264`), `Fleet` (`W=348`), `Day Type` Tile (`W=312`), `Time Bucket` (`W=384`), `Borough` (`W=324`).
+4. **Upgrade Map 1 (`X=20, Y=190, W=1040, H=564`) — Street-Level Demand Choropleth:**
    * **Using Path A (`Azure Maps`):**
-     1. Insert **Azure Maps** at `X=16, Y=158, W=868, H=470`.
+     1. Insert **Azure Maps** at `X=20, Y=190, W=1040, H=564`.
      2. Field wells: **Location** = `dim_taxi_zone[location_id]` (`Don't summarize`); **Tooltips** = `dim_taxi_zone[zone_name]`, `_Measures[Total Pickups]`, `_Measures[Avg Fare (USD)]`. *(Leave Latitude/Longitude empty so no circular bubbles cover the zone polygons!)*
      3. **Filters on this visual:** `dim_taxi_zone[has_geometry]` = **`True`**.
      4. **Format visual → Map settings:** Style = **`Grayscale (light)`**, Show labels = **On**, Auto zoom = **On**.
@@ -319,34 +319,34 @@ Set exact **Size & Position (`Format → General → Properties`)** for clean vi
      9. **Format → General → Tooltips:** Page = **`TT_Zone_Hover`**.
      10. **Title & Subtitle:** Title = `Pickup Demand Volume Across 263 NYC Taxi Zones`; Subtitle = `Darker blue = higher pickups | Click any zone to filter KPIs & Fleet Mix | Hover for summary`.
    * **Using Path B (`Icon Map` fallback if Reference Layer `fx` is unavailable):**
-     1. Insert **Icon Map** at `X=16, Y=158, W=868, H=470`, filter `dim_taxi_zone[has_geometry] = True`.
+     1. Insert **Icon Map** at `X=20, Y=190, W=1040, H=564`, filter `dim_taxi_zone[has_geometry] = True`.
      2. **Category** = `dim_taxi_zone[location_id]`; **Size** = `_Measures[Total Pickups]`.
      3. **Format → Background Layers:** Choose **`OpenStreetMap Light`** / **`Positron`**; Zoom buttons = **On**.
      4. **Format → Data Layers → GeoJSON:** **On** → paste your GitHub raw URL for `nyc_taxi_zones.geojson`, property key = `LocationID`.
      5. **Format → Formatting → Fill color → `fx` (Gradient):** Minimum `#E0F2FE` → Maximum `#0369A1`, Transparency = **`30%`**, Border `#334155`.
-5. **Cross-Page Drill-Through Action Button (`X=16, Y=636, W=868, H=40`):**
-   * Insert **Button → Blank** at `X=16, Y=636, W=868, H=40`.
+5. **Cross-Page Drill-Through Action Button (`X=20, Y=764, W=1040, H=48`):**
+   * Insert **Button → Blank** at `X=20, Y=764, W=1040, H=48`.
    * Background `#EFF6FF`, Border `#2563EB` (`1.5 px`), Radius `8 px`.
    * **Button → Text → `fx`:** Bind to `_Measures[Drillthrough Button Label]`. *(Action will be wired to `Geo 2 - Net Flow & OD` in Stage 3.4 once Page 2B exists!)*
-6. **Bottom-Left `Demand Rhythm by Time Bucket` (`X=16, Y=684, W=868, H=200`):**
+6. **Bottom-Left `Demand Rhythm by Time Bucket` (`X=20, Y=820, W=1040, H=240`):**
    * Resize your existing `Demand Rhythm` chart here. Title = `When Demand Peaks: Weekday vs. Weekend Across 5 Time Buckets`.
-7. **Right Column Top — `Selected Zone Title` & 4 KPI Cards (`X=900, Y=158`):**
-   * `Selected Zone Title` (`X=900, Y=158, W=684, H=40`).
-   * Row of 4 KPI cards (`Y=204, H=62`, width `165 px` each, `8 px` gap):
-     - `Total Pickups` (`X=900`)
-     - `Pickups MoM (%)` (`X=1073`)
-     - `Avg Fare (USD)` (`X=1246`)
-     - `Avg Distance (km)` (`X=1419`)
-8. **Right Column Middle — `Fleet Share` Donut & `Monthly Trend` (`Y=274, H=152`):**
-   * `Fleet Share Donut` (`X=900, Y=274, W=336, H=152`).
-   * `Total Pickups by month_label` (`X=1246, Y=274, W=338, H=152`).
-9. **Zone 3 — Card-Scoped `Top-N` Container (`X=900, Y=434, W=684, H=450`):**
-   * Put a clean white Card shape (`X=900, Y=434, W=684, H=450`, Border `#CBD5E1`, Radius `10 px`) as background.
-   * Inside its top strip (`X=908, Y=442, W=668, H=62`), place a pale gray bar (`#F8FAFC`) containing:
-     - Label: `CARD CONTROLS (Affect Only This Ranking):` (`X=916, Y=458, W=210, H=28`)
-     - Reused `Top N Value` slider (`X=1132, Y=446, W=220, H=54`)
-     - Reused `Metric Name` dropdown (`X=1360, Y=446, W=208, H=54`)
-   * Below that strip (`X=908, Y=510, W=668, H=366`), place your reused `Top N in Selected Borough` bar chart (transparent background so it melts seamlessly into the container!).
+7. **Right Column Top — `Selected Zone Title` & 4 KPI Cards (`X=1080, Y=190`):**
+   * `Selected Zone Title` (`X=1080, Y=190, W=820, H=48`).
+   * Row of 4 KPI cards (`Y=246, H=74`, width `196 px` each, `12 px` gap):
+     - `Total Pickups` (`X=1080`)
+     - `Pickups MoM (%)` (`X=1288`)
+     - `Avg Fare (USD)` (`X=1496`)
+     - `Avg Distance (km)` (`X=1704`)
+8. **Right Column Middle — `Fleet Share` Donut & `Monthly Trend` (`Y=330, H=182`):**
+   * `Fleet Share Donut` (`X=1080, Y=330, W=404, H=182`).
+   * `Total Pickups by month_label` (`X=1496, Y=330, W=404, H=182`).
+9. **Zone 3 — Card-Scoped `Top-N` Container (`X=1080, Y=522, W=820, H=538`):**
+   * Put a clean white Card shape (`X=1080, Y=522, W=820, H=538`, Border `#CBD5E1`, Radius `10 px`) as background.
+   * Inside its top strip (`X=1090, Y=532, W=800, H=74`), place a pale gray bar (`#F8FAFC`) containing:
+     - Label: `CARD CONTROLS (Affect Only This Ranking):` (`X=1100, Y=550, W=252, H=34`)
+     - Reused `Top N Value` slider (`X=1358, Y=536, W=264, H=64`)
+     - Reused `Metric Name` dropdown (`X=1632, Y=536, W=250, H=64`)
+   * Below that strip (`X=1090, Y=614, W=800, H=436`), place your reused `Top N in Selected Borough` bar chart (transparent background so it melts seamlessly into the container!).
    * Set chart Title = `Top-N Zones in Selected Borough`, Subtitle = `Adjusted by Card Controls above | Ignores single map click so borough rankings stay comparable`.
    * Select all elements of this Top-N box in Selection Pane → right-click → **Group** → name `Grp_TopN_Card`.
 
@@ -375,37 +375,43 @@ Select the source visual on the left (`Format → Edit interactions`) and verify
 3. Switch to **`Geo 1 - Demand & Fleet`**, select Top Navigation Bar + `Active Filter Context Banner` + `Global Page Filter Background` → **`Ctrl + C`** → switch to **`Geo 2 - Net Flow & OD`** → **`Ctrl + V`**.
    * On the pasted Nav bar, flip the **Active white pill style** onto **`2. Supply & OD Routes`** (`Btn_Nav_2B`) and make **`1. Demand & Fleet`** inactive!
 
-#### 3.2. Wireframe & Exact Coordinates (`1600 × 900`)
+#### 3.2. Wireframe & Exact Coordinates (`1920 × 1080`)
 
 ```text
 +---------------------------------------------------------------------------------------------------+
-| [Geo 1: Demand] [Geo 2: Net Flow & OD*] [Geo 3: Congestion & CBD]       [i How to Use] [Reset All] | Y=0..54
-| Active Scope: Month: ... | Fleet: ... | Day: ... | Hours: ... | Borough: ... | Focused Zone: ...  | Y=56..84
+| [Geo 1: Demand] [Geo 2: Net Flow & OD*] [Geo 3: Congestion & CBD]       [i How to Use] [Reset All] | Y=0..64
+| Active Scope: Month: ... | Fleet: ... | Day: ... | Hours: ... | Borough: ... | Focused Zone: ...  | Y=68..102
 +---------------------------------------------------------------------------------------------------+
-| PAGE FILTERS:  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]                             | Y=88..146
+| PAGE FILTERS:  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]                             | Y=106..176
 +---------------------------------------------------------------------------------------------------+
-| DISPATCH ACTION: Reposition idle drivers from [Surplus Zone] (+4.2K) -> [Deficit Zone] (5.1K)     | Y=154..198
-+---------------------------------------------------------+-----------------------------------------+
-| STREET MAP 2: SUPPLY-DEMAND NET FLOW (Pickups-Dropoffs) | [Selected Zone Title] (Y=206..242)      |
-| Red = Driver Deficit | Gray = Balanced | Blue = Surplus | [Pickups] [Dropoffs] [Net Flow] [Skew %]| Y=246..304
-|                                                         +-----------------------------------------+
-|        Azure Maps / Icon Map (Red-Gray-Blue GeoJSON)    | TOP 10 OUTBOUND CORRIDORS               |
-|        Optional (Icon Map): Top-10 OD Flow Arcs         | Scope Badge: Monthly x Fleet x Origin   |
-|                                                         | Dest | Trips | Dist | Speed | Fare      | Y=312..638
-+---------------------------------------------------------+-----------------------------------------+
-| INTER-BOROUGH MOBILITY MATRIX (Origin -> Destination) | Scope Badge: Monthly x Fleet              |
-| Bronx | Brooklyn | EWR | Manhattan | Queens | Staten Island | Total  [Blue Heatmap]             | Y=646..884
-+---------------------------------------------------------------------------------------------------+
+| DISPATCH ACTION: Reposition idle drivers from [Surplus Zone] (+4.2K) -> [Deficit Zone] (5.1K)     | Y=186..238
++-----------------------------------------------------+---------------------------------------------+
+| [Selected Zone Title] (X=20, Y=248..292, W=990)     | TOP 10 OUTBOUND CORRIDORS                   |
+| [Pickups] [Dropoffs] [Net Flow] [Skew %] (Y=300..370| Scope Badge: Synced with all filters        |
++-----------------------------------------------------+ Dest | Boro | Trips | Share | Dist|Spd|Fare | Y=248..708
+| STREET MAP 2: SUPPLY-DEMAND NET FLOW (Pickups-Drops)| (X=1030, W=870, H=460)                      |
+| Red = Driver Deficit | Gray = Balanced | Blue = Surp+---------------------------------------------+
+|                                                     | INTER-BOROUGH MOBILITY MATRIX (Orig->Dest)  |
+|        Azure Maps / Icon Map (Red-Gray-Blue GeoJSON)| Bronx|Bklyn|EWR|Manh|Qns|SI|Total [Heatmap] | Y=720..1060
+|        (X=20, Y=380, W=990, H=680)                  | (X=1030, W=870, H=340)                      |
++-----------------------------------------------------+---------------------------------------------+
 ```
 
 Set exact **Size & Position** on **`Geo 2 - Net Flow & OD`**:
 
-1. **Prescriptive Dispatch Advisory Banner (`X=16, Y=154, W=1568, H=44`):**
+1. **Prescriptive Dispatch Advisory Banner (`X=20, Y=186, W=1880, H=52`):**
    * Insert a **Card** (or **New Card**) → Value = `_Measures[Prescriptive Dispatch Advisory]`.
-   * Style: Background `#FEF2F2` (soft alert rose) or `#EFF6FF`, Left accent border `#DC2626` (`4 px`), Text = `Segoe UI Semibold 10.5 pt`, `#0F172A`, Category label = **Off**.
+   * Style: Background `#FEF2F2` (soft alert rose) or `#EFF6FF`, Left accent border `#DC2626` (`4 px`), Text = `Segoe UI Semibold 12 pt`, `#0F172A`, Category label = **Off**.
    * *Why it sits above the map:* Immediately tells dispatchers the actionable takeaway for the active Borough/Time filter before they inspect the zones.
-2. **Upgrade Map 2 (`X=16, Y=206, W=860, H=432`) — Street-Level Net Flow Map:**
-   * Insert **Azure Maps** (or **Icon Map**) at `X=16, Y=206, W=860, H=432`.
+2. **Left Column Top — `Selected Zone Title` & 4 Supply Balance KPIs (`X=20, W=990`):**
+   * Place `Selected Zone Title` at `X=20, Y=248, W=990, H=44`.
+   * Place 4 uniform KPI cards (`Y=300, H=70`, `W=240 px` each, `10 px` gap):
+     - `Total Pickups` (`X=20`)
+     - `Total Dropoffs` (`X=270`)
+     - `Net Flow` (`X=520`) *(Format as `+#,##0;-#,##0;0` so `+` shortage vs `-` surplus is obvious!)*
+     - `Imbalance Ratio (%)` (`X=770`)
+3. **Upgrade Map 2 (`X=20, Y=380, W=990, H=680`) — Street-Level Net Flow Map:**
+   * Insert **Azure Maps** (or **Icon Map**) at `X=20, Y=380, W=990, H=680`.
    * **Location** = `dim_taxi_zone[location_id]`; **Filters on visual** = `dim_taxi_zone[has_geometry] is True`; **Tooltip Page** = `TT_Zone_Hover`.
    * **Map settings:** Style = **`Grayscale (light)`**, Zoom + Scale bar = **On**, Bubble layer = **Off**.
    * **Path A (`Azure Maps` Reference Layer):** Upload `nyc_taxi_zones.geojson` (`LocationID` key), **Transparency = `30%`**, Outline `#334155` (`0.8 px`).
@@ -415,27 +421,23 @@ Set exact **Size & Position** on **`Geo 2 - Net Flow & OD`**:
        - **Maximum** (Custom = `100000` or Highest value): `#DC2626` (**Deficit Red** — unmet rider demand)
    * **Path B (`Icon Map`):** Bind GeoJSON raw URL (`LocationID`), Background `OpenStreetMap Light`, **Fill color → `fx` → Field value** = `_Measures[Map Color NetFlow HEX]` (`Transparency 30%`). *(Optional Bonus: turn **On** Icon Map's OD lines layer using `gold_geo_od_matrix[pickup_lon]`, `[pickup_lat]` → `[dropoff_lon]`, `[dropoff_lat]` weighted by `[OD Trips]` when a single pickup zone is selected!)*
    * **Title & Subtitle:** Title = `Supply-Demand Net Flow Over NYC Street Network`; Subtitle = `Pickups minus Dropoffs | Red = Driver Deficit (Need Cars) | Blue = Excess Idle Vehicles`.
-3. **4 Supply Balance KPIs (`X=892, Y=206`):**
-   * Place `Selected Zone Title` at `X=892, Y=206, W=692, H=36`.
-   * Place 4 uniform KPI cards (`Y=246, H=58`, `W=167 px` each, `8 px` gap):
-     - `Total Pickups` (`X=892`)
-     - `Total Dropoffs` (`X=1067`)
-     - `Net Flow` (`X=1242`) *(Format as `+#,##0;-#,##0;0` so `+` shortage vs `-` surplus is obvious!)*
-     - `Imbalance Ratio (%)` (`X=1417`)
-4. **Reused `Top 10 Outbound Corridors` (`X=892, Y=312, W=692, H=326`):**
-   * Position your existing table cleanly with zero horizontal scrollbar (adjust column widths slightly so `Destination`, `Borough`, `Trips`, `Dist`, `Dur`, `Speed`, `Fare` all fit comfortably!).
+4. **Right Column Top — Reused `Top 10 Outbound Corridors` (`X=1030, Y=248, W=870, H=460`):**
+   * **Card Style:** Background `#FFFFFF`, Border `#CBD5E1` (`10 px` radius), Table Preset = **`Minimal`**, Totals = **Off**, Row padding = `2–3 px`, Horizontal gridlines `#E2E8F0`, Vertical gridlines = **Off**.
+   * Rename columns cleanly (`Destination`, `Borough`, `Trips`, `Share %`, `Dist (km)`, `Dur (min)`, `Speed (km/h)`, `Fare ($)`) to eliminate wrapping/horizontal scrollbars inside `W=870`.
+   * **Conditional Formatting:** `Trips` → **Data bars** (`#93C5FD` / `#3B82F6`); `Speed (km/h)` → **Background gradient** (`#FEE2E2` → `#FEF3C7` → `#DCFCE7`).
    * Set explicit subtitle based on your Stage 1.3 choice:
      - If **Option 1 (no Python change):** Subtitle = `Top 10 destinations from selected zone | Scope: Month x Fleet (Ignore Day Type & Hour filters)`.
      - If **Option 2 (added `day_type`/`time_bucket` to Spark OD mart):** Subtitle = `Top 10 destinations from selected zone (Synced with all filters)`.
-5. **Reused `Inter-Borough Mobility Matrix` (`X=16, Y=646, W=1568, H=238`):**
-   * Give the `6 × 6` Origin-to-Destination Matrix wide room at the bottom so all boroughs (`Bronx`, `Brooklyn`, `EWR`, `Manhattan`, `Queens`, `Staten Island`, `Total`) display cleanly without clipping!
-   * Set subtitle clearly (`Origin Row -> Destination Col | Scope: Monthly x Fleet`).
+5. **Right Column Bottom — Reused `Inter-Borough Mobility Matrix` (`X=1030, Y=720, W=870, H=340`):**
+   * **Card Style:** Background `#FFFFFF`, Border `#CBD5E1` (`10 px` radius), Matrix Preset = **`Minimal`**, Gridlines `#E2E8F0` (`1 px`), Plus/minus icons = **Off**, Auto-size width = **Off** (size all 8 columns evenly across `W=870` so `Bronx`, `Brooklyn`, `EWR`, `Manhattan`, `Queens`, `Staten Island`, `Total` fill edge-to-edge without wasted whitespace).
+   * **Heatmap (`Cell elements → Background color → fx`):** Gradient `#F8FAFC` → `#3B82F6` (or `#60A5FA`), **Apply to = `Values only`** *(excludes Totals so large sums do not wash out borough cells)*.
+   * Set subtitle clearly (`Origin Row -> Destination Col | Scope: Monthly x Fleet` or `Synced with all filters` if temporal bridge tables are connected).
 
 #### 3.3. Wire Cross-Page `Drill-Through` (`Page 2A → Page 2B`)
 1. Stay on **`Geo 2 - Net Flow & OD`**. Make sure no visual is selected (click blank margin).
 2. In **Visualizations** pane → find **Drill through** section → turn **Keep all filters = On** → drag `dim_taxi_zone[zone_name]` into **Add drill-through fields here**.
-3. Power BI automatically generates a **Back (`←`)** button in the top-left of Page 2B. Move/restyle it into your header (`X=1210, Y=10, W=90, H=34`, Text = `<- Back`, `#FFFFFF` text on `#1E40AF` pill) so users can return cleanly to Page 2A after inspecting a zone's routes.
-4. Now switch back to **`Geo 1 - Demand & Fleet`**, select the Drill-Through action button (`X=16, Y=636`):
+3. Power BI automatically generates a **Back (`←`)** button in the top-left of Page 2B. Move/restyle it into your header (`X=1452, Y=12, W=108, H=40`, Text = `<- Back`, `#FFFFFF` text on `#1E40AF` pill) so users can return cleanly to Page 2A after inspecting a zone's routes.
+4. Now switch back to **`Geo 1 - Demand & Fleet`**, select the Drill-Through action button (`X=20, Y=764`):
    * **Format → Action = On** → **Type = `Drill through`** → **Destination = `Geo 2 - Net Flow & OD`**.
    * Test it: click `LaGuardia Airport` on Map 1 → button text updates automatically to `"Inspect Supply Balance & Outbound Routes for: LaGuardia Airport ->"` and lights up active! Click it (or `Ctrl + Click` in Desktop) → jumps directly to Page 2B filtered to LaGuardia!
 
@@ -458,31 +460,31 @@ Set exact **Size & Position** on **`Geo 2 - Net Flow & OD`**:
    - `Top 10 Outbound Corridors` table & `Inter-Borough Mobility Matrix`
    - Drill-through `<- Back` button (and clear `dim_taxi_zone[zone_name]` from Page 2C's **Drill through** bucket in Visualizations pane!).
 
-#### 4.2. Wireframe & Exact Visual Updates (`1600 × 900`)
+#### 4.2. Wireframe & Exact Visual Updates (`1920 × 1080`)
 
 ```text
 +---------------------------------------------------------------------------------------------------+
-| [Geo 1: Demand] [Geo 2: Net Flow & OD] [Geo 3: Congestion & CBD*]       [i How to Use] [Reset All] | Y=0..54
-| Active Scope: Month: ... | Fleet: ... | Day: ... | Hours: ... | Borough: ... | Focused Zone: ...  | Y=56..84
+| [Geo 1: Demand] [Geo 2: Net Flow & OD] [Geo 3: Congestion & CBD*]       [i How to Use] [Reset All] | Y=0..64
+| Active Scope: Month: ... | Fleet: ... | Day: ... | Hours: ... | Borough: ... | Focused Zone: ...  | Y=68..102
 +---------------------------------------------------------------------------------------------------+
-| PAGE FILTERS:  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]                             | Y=88..146
+| PAGE FILTERS:  [Month]  [Fleet]  [Day Type]  [Time Bucket]  [Borough]                             | Y=106..176
 +---------------------------------------------------------+-----------------------------------------+
-| STREET MAP 3: AVG SPEED & 2025 CBD CONGESTION           | [Selected Zone Title] (Y=158..194)      |
-| Red < 15 km/h | Amber 15-25 | Green > 25 km/h           | [Avg Speed] [Wait Time] [CBD Fee][CBD %]| Y=198..256
+| STREET MAP 3: AVG SPEED & 2025 CBD CONGESTION           | [Selected Zone Title] (Y=190..234)      |
+| Red < 15 km/h | Amber 15-25 | Green > 25 km/h           | [Avg Speed] [Wait Time] [CBD Fee][CBD %]| Y=238..308
 |                                                         +-----------------------------------------+
 |        Azure Maps / Icon Map (Speed Choropleth)         | CONGESTION QUADRANT SCATTER             |
 |        Clearly frames Midtown CBD south of 60th St      | X: Avg Speed (km/h) | Y: App Wait (min) |
-|                                                         | Top-Left Quadrant = Severe Bottleneck   | Y=264..638
+|                                                         | Top-Left Quadrant = Severe Bottleneck   | Y=316..766
 +---------------------------------------------------------+-----------------------------------------+
 | CBD CONGESTION FEE BY BOROUGH (Clustered Column)        | AVG SPEED BY TIME BUCKET (Line/Column)  |
-| Highlights >85% CBD surcharge concentration in Manhattan| Shows morning/evening rush speed drop   | Y=646..884
+| Highlights >85% CBD surcharge concentration in Manhattan| Shows morning/evening rush speed drop   | Y=776..1060
 +---------------------------------------------------------+-----------------------------------------+
 ```
 
 Configure exact **Size, Position & Fields** on **`Geo 3 - Congestion & CBD`**:
 
-1. **Upgrade Map 3 (`X=16, Y=158, W=860, H=480`) — Street-Level Congestion Choropleth:**
-   * Resize the existing street map (`Y=158, H=480`) to fill the freed Advisory banner space cleanly.
+1. **Upgrade Map 3 (`X=20, Y=190, W=1030, H=576`) — Street-Level Congestion Choropleth:**
+   * Resize the existing street map (`Y=190, H=576`) to fill the freed Advisory banner space cleanly.
    * Keep `Grayscale (light)`, `30%` Transparency, Zoom + Scale bar, `has_geometry = True`, `TT_Zone_Hover`.
    * **Path A (`Azure Maps`):** Format → Reference layer → Fill color → **`fx` (Gradient, Middle color On)** based on `_Measures[Avg Speed (km/h)]`:
      - **Minimum (Custom = `10`):** `#DC2626` (Severe Red)
@@ -490,14 +492,14 @@ Configure exact **Size, Position & Fields** on **`Geo 3 - Congestion & CBD`**:
      - **Maximum (Custom = `40`):** `#16A34A` (Smooth Green)
    * **Path B (`Icon Map`):** Bind Fill color `fx` to `_Measures[Map Color Speed HEX]`.
    * **Title & Subtitle:** Title = `Traffic Speed & Congestion Hotspots (km/h)`; Subtitle = `Red < 15 km/h | Amber 15-25 km/h | Green > 25 km/h | Zoom in to inspect Manhattan CBD (< 60th St)`.
-2. **4 Congestion & 2025 CBD Policy KPIs (`X=892, Y=158`):**
-   * Move `Selected Zone Title` to `X=892, Y=158, W=692, H=36`.
-   * Insert 4 KPI cards (`Y=198, H=58`, `W=167 px` each, `8 px` gap):
-     - `Avg Speed (km/h)` (`X=892`)
-     - `Avg App Wait Time (min)` (`X=1067`)
-     - `Total CBD Congestion Fee (USD)` (`X=1242`)
-     - `CBD Trip Penetration (%)` (`X=1417`)
-3. **`Congestion Quadrant Scatter` (`X=892, Y=264, W=692, H=374`):**
+2. **4 Congestion & 2025 CBD Policy KPIs (`X=1070, Y=190`):**
+   * Move `Selected Zone Title` to `X=1070, Y=190, W=830, H=44`.
+   * Insert 4 KPI cards (`Y=238, H=70`, `W=200 px` each, `10 px` gap):
+     - `Avg Speed (km/h)` (`X=1070`)
+     - `Avg App Wait Time (min)` (`X=1280`)
+     - `Total CBD Congestion Fee (USD)` (`X=1490`)
+     - `CBD Trip Penetration (%)` (`X=1700`)
+3. **`Congestion Quadrant Scatter` (`X=1070, Y=316, W=830, H=450`):**
    * Insert **Scatter chart**:
      - **Values / Details:** `dim_taxi_zone[zone_name]`
      - **X-Axis:** `_Measures[Avg Speed (km/h)]`
@@ -509,11 +511,11 @@ Configure exact **Size, Position & Fields** on **`Geo 3 - Congestion & CBD`**:
      - **X-Axis Constant Line:** Value = **`18`**, Color `#DC2626`, Dashed, Data label On (`18 km/h`).
      - **Y-Axis Constant Line:** Value = **`4.5`**, Color `#DC2626`, Dashed, Data label On (`4.5 min`).
    * **Title & Subtitle:** Title = `Congestion Quadrant: Trip Speed vs. App Wait Time`; Subtitle = `Top-Left Quadrant (< 18 km/h & > 4.5 min wait) = Priority Bottlenecks | Bubble size = Pickups`.
-4. **Bottom Row — Policy Impact & Hourly Speed Drop (`Y=646, H=238`):**
-   * **Left (`X=16, Y=646, W=772, H=238`) — `CBD Congestion Fee by Borough`:**
+4. **Bottom Row — Policy Impact & Hourly Speed Drop (`Y=776, H=284`):**
+   * **Left (`X=20, Y=776, W=930, H=284`) — `CBD Congestion Fee by Borough`:**
      - Clustered column chart: **X-Axis** = `dim_taxi_zone[borough]`, **Y-Axis** = `_Measures[Total CBD Congestion Fee (USD)]`, **Tooltips** = `_Measures[CBD Trip Penetration (%)]`, `_Measures[CBD Fee Share of Revenue (%)]`.
      - Title = `2025 CBD Congestion Fee Collection by Pickup Borough`.
-   * **Right (`X=804, Y=646, W=780, H=238`) — `Avg Speed by Time Bucket`:**
+   * **Right (`X=970, Y=776, W=930, H=284`) — `Avg Speed by Time Bucket`:**
      - Line or Clustered column chart: **X-Axis** = `gold_geo_zone_activity[time_bucket]`, **Y-Axis** = `_Measures[Avg Speed (km/h)]`, **Legend** = `gold_geo_zone_activity[day_type]`.
      - Title = `How Average Traffic Speed Drops During Rush Hours`.
 5. **Page 2C `Edit Interactions`:** Ensure **Speed Map ↔ Congestion Quadrant Scatter** uses **`Filter`** in both directions so clicking any Top-Left bottleneck bubble immediately highlights that exact zone on the street map!
@@ -548,13 +550,13 @@ Open **View → Sync slicers** and verify every global slicer on Page 2A has exa
 
 #### 5.4. Build the One-Click `ⓘ How to Use` Guide Overlay (Storytelling Aid)
 Help any lecturer or new user understand every control zone in 3 seconds:
-1. On **Page 2A**, insert a full-canvas semi-transparent dark backdrop (`X=0, Y=54, W=1600, H=846`, Fill `#0F172A`, **Transparency `45%`**).
+1. On **Page 2A**, insert a full-canvas semi-transparent dark backdrop (`X=0, Y=64, W=1920, H=1016`, Fill `#0F172A`, **Transparency `45%`**).
 2. Place **4 crisp white callout rectangles** (`#FFFFFF`, Border `2 px #2563EB`, Radius `10 px`) directly near each control zone:
    - Card 1 (near Top Nav): **`1. Story Navigation (3 Steps)`** — *"Move left-to-right: 1. Demand → 2. Supply Balance & Routes → 3. Congestion & 2025 CBD. Selected filters stay synced across all 3 pages."*
    - Card 2 (near Global Bar): **`2. Global Page Filters + Active Scope Banner`** — *"Filter the entire page by Month, Fleet, Day Type, Hour, or Borough. Check the light-blue Active Scope bar anytime to see what is filtered."*
    - Card 3 (near Map): **`3. Interactive Street Map`** — *"Click any zone to drill down KPIs & Fleet Mix; hover for quick stats; click the bottom button to inspect that zone's Outbound Routes on Page 2."*
    - Card 4 (near `Grp_TopN_Card`): **`4. Card-Only Controls`** — *"Top-N Slider and Metric Switcher update ONLY the Top-N ranking chart (not the map or KPIs)."*
-3. Add a **`Close Guide (X)`** button (`X=1420, Y=68, W=150, H=36`, `#DC2626` fill, White bold text).
+3. Add a **`Close Guide (X)`** button (`X=1704, Y=82, W=180, H=44`, `#DC2626` fill, White bold text).
 4. In **Selection** pane, **Group** the backdrop + 4 callout cards + Close button → name **`Grp_Help_Overlay_2A`**.
 5. Open **View → Bookmarks**:
    - With `Grp_Help_Overlay_2A` **Visible** (eye icon open) → **Add** bookmark **`BM_Help_Open_2A`** → click `...` → **UNCHECK `Data`!** (keep `Display = Checked`, `Current page = Checked`).
@@ -578,7 +580,7 @@ Help any lecturer or new user understand every control zone in 3 seconds:
 ### 3.2. Final 10-Point QA Verification Checklist (Before Recording Video)
 
 - [ ] **1. Zero-Loss Backup Check:** `Backup_v1_Offline` exists, stays hidden, and retains the original offline Shape Maps.
-- [ ] **2. Stakeholder Traceability:** Each page (`2A`, `2B`, `2C`) clearly answers its own business question with 4–5 spacious visuals (`1600 × 900`) and zero horizontal table scrollbars.
+- [ ] **2. Stakeholder Traceability:** Each page (`2A`, `2B`, `2C`) clearly answers its own business question with 4–5 spacious visuals (`1920 × 1080`) and zero horizontal table scrollbars.
 - [ ] **3. Live Scope Truth:** Selecting `Apr 2025` + `Yellow Medallion Taxi` + `Weekday` updates `Active Filter Context Banner` identically across all 3 pages.
 - [ ] **4. Cross-Page Slicer Sync:** Switching `1. Demand` → `2. Supply & OD Routes` → `3. Congestion & CBD` keeps active Month, Fleet, Day, Hour, and Borough slicers synced.
 - [ ] **5. Card-Scoped Clarity:** Moving `Top N Value` to `15` or `Metric Name` to `Revenue` on Page 2A changes **only** the Top-N bar chart, not the map or KPIs.
