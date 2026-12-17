@@ -11,7 +11,7 @@ from pathlib import Path
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.spark_cleaner import ensure_windows_hadoop_env, get_spark_session
+from src.etl.spark_cleaner import ensure_windows_hadoop_env, get_spark_session
 
 ensure_windows_hadoop_env()
 

@@ -16,7 +16,7 @@ import shutil
 from datetime import datetime
 from typing import List
 
-from src.spark_cleaner import ensure_windows_hadoop_env
+from src.etl.spark_cleaner import ensure_windows_hadoop_env
 ensure_windows_hadoop_env()
 
 from src.config import BRONZE_DIR, GOLD_DIR, PROJECT_ROOT, SILVER_DIR
@@ -115,21 +115,21 @@ def main():
         print("*" * 75)
         # Step 1: Bronze Ingestion
         if not args.skip_ingest:
-            ingest_cmd = [python_bin, "-m", "src.ingestion", "--month", ym, "--fleets"] + args.fleets
+            ingest_cmd = [python_bin, "-m", "src.etl.ingestion", "--month", ym, "--fleets"] + args.fleets
             run_command(ingest_cmd, "Step 1: Bronze Ingestion Engine")
         else:
             print("\n[INFO] Skipping Step 1: Bronze Ingestion (--skip-ingest enabled).")
 
         # Step 2: Silver Cleaning
         if not args.skip_silver:
-            silver_cmd = [python_bin, "-m", "src.spark_cleaner", "--month", ym, "--fleets"] + args.fleets
+            silver_cmd = [python_bin, "-m", "src.etl.spark_cleaner", "--month", ym, "--fleets"] + args.fleets
             run_command(silver_cmd, "Step 2: Silver PySpark Transformation & Quality Gates")
         else:
             print("\n[INFO] Skipping Step 2: Silver Cleaning (--skip-silver enabled).")
 
         # Step 3: Gold Aggregation
         if not args.skip_gold:
-            gold_cmd = [python_bin, "-m", "src.spark_gold_marts", "--month", ym]
+            gold_cmd = [python_bin, "-m", "src.etl.spark_gold_marts", "--month", ym]
             run_command(gold_cmd, "Step 3: Gold Marts PySpark Aggregation")
         else:
             print("\n[INFO] Skipping Step 3: Gold Marts (--skip-gold enabled).")

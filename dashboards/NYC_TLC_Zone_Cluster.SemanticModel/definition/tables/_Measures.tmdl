@@ -1,0 +1,132 @@
+table _Measures
+	lineageTag: 853779c9-dd9d-50d1-b775-ba063d0b51d6
+
+	measure 'Chosen Clusters (K)' = MAX('gold_cluster_kpis'[chosen_k])
+		formatString: 0
+		lineageTag: 826698eb-2bc0-550b-891f-440b36ffb42b
+
+	measure 'Noise Zones' = COALESCE(MAX('gold_cluster_kpis'[noise_zones]), 0)
+		formatString: 0
+		lineageTag: 97944546-56fa-5643-b135-72c4cddc9c00
+
+	measure 'Silhouette Score' = AVERAGE('gold_cluster_kpis'[silhouette_score])
+		formatString: 0.000
+		lineageTag: 54dfd6ee-31b7-597c-96ec-afb3d800674d
+
+	measure 'Within-Cluster SSE' = AVERAGE('gold_cluster_kpis'[within_cluster_sse])
+		formatString: #,##0.00
+		lineageTag: 152ab048-a359-5a03-8515-e8247c6d9816
+
+	measure 'Cleaned Trips' = SUM('gold_cluster_kpis'[total_cleaned_pickups])
+		formatString: #,##0
+		lineageTag: 3994fc85-dd3f-5b03-acac-caf2035f0567
+
+	measure 'Active Zones' = DISTINCTCOUNT('gold_cluster_zone_assignments'[location_id])
+		formatString: #,##0
+		lineageTag: c7b415b4-d7b9-5cfd-8d0e-6082cbe81016
+
+	measure 'Avg Daily Pickups' = AVERAGE('gold_cluster_zone_assignments'[avg_daily_pickups])
+		formatString: #,##0.0
+		lineageTag: f2369b19-aebf-5774-8c4f-4e23933bc1a4
+
+	measure 'Pickup/Dropoff Ratio' = AVERAGE('gold_cluster_zone_assignments'[pickup_dropoff_ratio])
+		formatString: 0.00
+		lineageTag: 8d01f5fa-7c78-52c4-8f26-f161630d3467
+
+	measure 'Avg Trip Distance (mi)' = AVERAGE('gold_cluster_zone_assignments'[avg_trip_distance])
+		formatString: 0.00
+		lineageTag: 97f5ff68-c187-5277-84d2-e2d7a713c831
+
+	measure 'Avg Tip (%)' = AVERAGE('gold_cluster_zone_assignments'[avg_tip_pct])
+		formatString: 0.0
+		lineageTag: 5440f63d-1063-54d0-a1b9-a7ef9506a678
+
+	measure 'Weekday Rush Share (%)' = AVERAGE('gold_cluster_zone_assignments'[weekday_rush_share])
+		formatString: 0.0
+		lineageTag: 60f852cf-e616-5d0a-b098-5bcb1d4d61d6
+
+	measure 'Late Night Wknd Share (%)' = AVERAGE('gold_cluster_zone_assignments'[late_night_weekend_share])
+		formatString: 0.0
+		lineageTag: 40b68dfe-32ad-50e0-8edb-599f861e715a
+
+	measure 'Centroid Z-Score' = AVERAGE('gold_cluster_profile_long'[z_score])
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 327cdbe2-47de-50e6-a3d0-171abb8700ee
+
+	measure 'Selected Map Metric' =
+			VAR _metric = SELECTEDVALUE('dim_metric_selector'[metric_id], "cluster_code")
+			RETURN
+			SWITCH(
+			_metric,
+			"avg_daily_pickups", [Avg Daily Pickups],
+			"pickup_dropoff_ratio", [Pickup/Dropoff Ratio],
+			"avg_trip_distance", [Avg Trip Distance (mi)],
+			"avg_tip_pct", [Avg Tip (%)],
+			"weekday_rush_share", [Weekday Rush Share (%)],
+			"late_night_weekend_share", [Late Night Wknd Share (%)],
+			AVERAGE('gold_cluster_zone_assignments'[cluster_code])
+			)
+		formatString: #,##0.00
+		lineageTag: 93f884f7-9bc6-5771-b8bb-f5850bfd85f7
+
+	measure 'Selected Zone Header' =
+			VAR _zone = SELECTEDVALUE('dim_cluster_zone'[zone_name], "All NYC Zones")
+			VAR _boro = SELECTEDVALUE('dim_cluster_zone'[borough], "All Boroughs")
+			VAR _lbl = SELECTEDVALUE('gold_cluster_zone_assignments'[cluster_label], "Multi-Cluster")
+			RETURN
+			_zone & " (" & _boro & ") | " & _lbl
+		formatString: @
+		lineageTag: 90f1aa11-9669-53bb-b73b-0473bc4571df
+
+	measure 'Active Scope Banner' =
+			VAR _period = SELECTEDVALUE('dim_cluster_period'[time_period], "All Periods")
+			VAR _algo = SELECTEDVALUE('dim_cluster_algorithm'[algorithm], "K-Means")
+			VAR _boro = SELECTEDVALUE('dim_cluster_zone'[borough], "All Boroughs")
+			VAR _zones = FORMAT([Active Zones], "#,##0")
+			VAR _noise = [Noise Zones]
+			VAR _trips = FORMAT([Cleaned Trips], "#,##0")
+			VAR _noiseTag = IF(_algo = "DBSCAN", " | Outliers: " & FORMAT(_noise, "0"), "")
+			RETURN
+			_period & " | " & _algo & _noiseTag & " | Borough: " & _boro & " (" & _zones & " zones) | Trips: " & _trips
+		formatString: @
+		lineageTag: 8fc75526-38e4-586a-8481-5d74d90da9bf
+
+	measure 'Elbow SSE' = AVERAGE('gold_cluster_elbow'[inertia])
+		formatString: #,##0.0
+		lineageTag: f729ea32-38b1-5de7-8e5f-a6fdad884d54
+
+	measure 'Elbow Silhouette' = AVERAGE('gold_cluster_elbow'[silhouette_score])
+		formatString: 0.000
+		lineageTag: 9fd7371e-8933-54a9-9248-05b3beb79751
+
+	measure 'Hourly Share (%)' = AVERAGE('gold_cluster_hourly_profile'[hourly_share_pct])
+		formatString: 0.00
+		lineageTag: c6a809e7-90f0-55ee-9285-333796ea2516
+
+	measure 'Ops Zones' = SUM('gold_cluster_centroids'[zone_count])
+		formatString: 0
+		lineageTag: c251eda0-edaf-5902-be1d-7b38ced84473
+
+	measure 'Ops Pickup Share (%)' = AVERAGE('gold_cluster_centroids'[pickup_share_pct])
+		formatString: 0.0
+		lineageTag: c7d9cbc2-131c-570f-8f78-0d3a529fc5f9
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 998cac0d-6361-5583-b239-204eab7e4a1a
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+				Source = #table({"Placeholder"}, {{1}})
+			in
+				Source
+
+	annotation PBI_ResultType = Table

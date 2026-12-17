@@ -1,0 +1,38 @@
+table dim_cluster_period
+	lineageTag: 41b86cb4-b057-5558-b924-770087a1d774
+
+	column time_period
+		dataType: string
+		lineageTag: dfec80ca-0edd-50ff-8619-8d7602d2baa9
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_type
+		dataType: string
+		lineageTag: bf48c3f5-d2d5-5eca-88a7-9a491d9dfe98
+		summarizeBy: none
+		sourceColumn: period_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 21722c62-09de-55c9-924a-198f1906fded
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_cluster_period' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_period.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+				Source
+
+	annotation PBI_ResultType = Table

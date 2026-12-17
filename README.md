@@ -11,7 +11,7 @@ This project structures data into three progressive, decoupled layers ensuring s
 ```mermaid
 flowchart TD
     subgraph Ingestion ["Data Ingestion Engine"]
-        CDN["Official NYC TLC CloudFront CDN"] --> Ingest["src/ingestion.py<br/>(Streaming HTTP + SHA-256 Hashing)"]
+        CDN["Official NYC TLC CloudFront CDN"] --> Ingest["src/etl/ingestion.py<br/>(Streaming HTTP + SHA-256 Hashing)"]
         GIS_CDN["NYC GIS Shapefiles CDN"] --> Ingest
     end
 
@@ -21,13 +21,13 @@ flowchart TD
     end
 
     subgraph Silver ["Silver Layer: Validated & Harmonized Lakehouse"]
-        BronzeParquet --> SparkClean["src/spark_cleaner.py<br/>(PySpark Cleaning & Quality Gates)"]
+        BronzeParquet --> SparkClean["src/etl/spark_cleaner.py<br/>(PySpark Cleaning & Quality Gates)"]
         SparkClean --> SilverParquet["data/silver/trips/<br/>year=YYYY / month=MM / fleet_type=FLEET/<br/>• 27 Unified Standard Relational Columns<br/>• Feature Engineering (km, km/h, wait time)<br/>• Enforced Quality Gates & Boundary Filters<br/>• Snappy-Compressed Partitioned Parquet"]
         SparkClean --> SilverAudit["data/silver/quality_audit_{month}.json<br/>(Retention & Anomaly Logs)"]
     end
 
     subgraph Gold ["Gold Layer: Analytical Business Marts"]
-        SilverParquet --> SparkGold["src/spark_gold_marts.py<br/>(PySpark Aggregation Engine)"]
+        SilverParquet --> SparkGold["src/etl/spark_gold_marts.py<br/>(PySpark Aggregation Engine)"]
         GISMeta --> SparkGold
         SparkGold --> GoldMarts["data/gold/<br/>• sample_zone_daily_metrics.parquet<br/>• Specialized Team BI Marts (GIS, KPIs, Demand)"]
     end
@@ -94,11 +94,16 @@ NYC_TLC/
 ├── logs/                            # Centralized process execution logs
 ├── src/
 │   ├── config.py                    # Centralized settings, fleet schemas & thresholds
-│   ├── ingestion.py                 # Bronze ingestion engine & GIS shapefile extraction
-│   ├── prepare_geo_assets.py        # GIS shapefile -> GeoJSON, TopoJSON & dim_taxi_zone.parquet
-│   ├── spark_cleaner.py             # Silver PySpark cleansing, harmonization & Quality Gates
-│   ├── spark_geo_marts.py           # PySpark Star Schema Gold marts builder for Power BI
-│   └── spark_gold_marts.py          # Gold analytical marts aggregation template
+│   ├── etl/                         # Core Medallion ETL (Bronze -> Silver -> Gold)
+│   │   ├── ingestion.py             # Bronze ingestion engine & GIS shapefile extraction
+│   │   ├── spark_cleaner.py         # Silver PySpark cleansing, harmonization & Quality Gates
+│   │   └── spark_gold_marts.py      # Gold analytical marts aggregation template
+│   ├── geo/                         # GIS spatial assets & Power BI Star Schema marts
+│   │   ├── prepare_geo_assets.py    # GIS shapefile -> GeoJSON, TopoJSON & dim_taxi_zone.parquet
+│   │   └── spark_geo_marts.py       # PySpark Star Schema Gold marts builder for Power BI
+│   └── cluster/                     # Behavioral Zone Clustering ETL & ML pipeline
+│       ├── spark_cluster_marts.py   # PySpark 6-feature Function Vectors + 1.5xIQR filter
+│       └── cluster_model.py         # scikit-learn K-Means (K=4) & DBSCAN clustering
 ├── requirements.txt                 # Pinned project dependencies
 ├── run_pipeline.py                  # CLI Master Orchestrator for end-to-end execution
 └── README.md                        # Project documentation and team user guide
@@ -106,11 +111,13 @@ NYC_TLC/
 
 ### Module Descriptions:
 * **`src/config.py`**: Central registry defining system paths, CloudFront URLs, full schema mappings across all 4 fleets, boundary thresholds (`MAX_SPEED_MPH = 100`, `MIN_DURATION_MINUTES = 0.5`, `UNKNOWN_ZONE_ID = 264`), and Spark hardware parameters.
-* **`src/ingestion.py`**: Autonomous downloader with chunked streaming HTTP, retry logic, custom User-Agents, SHA-256 fingerprint generation, and automated ZIP unzipping with GIS shapefile directory flattening.
-* **`src/prepare_geo_assets.py`**: Reprojects and simplifies official NYC TLC shapefiles (`EPSG:2263` $\to$ `EPSG:4326`) into `nyc_taxi_zones.geojson`, `nyc_taxi_zones.topojson`, and the 265-row `dim_taxi_zone.parquet` dimension table with metric area ($\text{km}^2$) and interior centroids.
-* **`src/spark_cleaner.py`**: Distributed data cleaning engine. Initializes an optimized SparkSession, dynamically projects fleet columns into 27 standard columns, computes operational features, enforces rigorous Quality Gates, and writes partitioned Parquet with dynamic partition overwriting.
-* **`src/spark_geo_marts.py`**: Aggregates the Silver Lakehouse into Power BI-ready Star Schema tables (`dim_calendar`, `dim_fleet`, `dim_day_type`, `dim_time_bucket`, `gold_geo_zone_activity`, and `gold_geo_od_matrix`) with Pickup/Dropoff conservation checks.
-* **`src/spark_gold_marts.py`**: Aggregation pipeline joining Silver trips with GIS spatial metadata to generate compact business marts ready for BI and machine learning.
+* **`src/etl/ingestion.py`**: Autonomous downloader with chunked streaming HTTP, retry logic, custom User-Agents, SHA-256 fingerprint generation, and automated ZIP unzipping with GIS shapefile directory flattening.
+* **`src/etl/spark_cleaner.py`**: Distributed data cleaning engine. Initializes an optimized SparkSession, dynamically projects fleet columns into 27 standard columns, computes operational features, enforces rigorous Quality Gates, and writes partitioned Parquet with dynamic partition overwriting.
+* **`src/etl/spark_gold_marts.py`**: Aggregation pipeline joining Silver trips with GIS spatial metadata to generate compact business marts ready for BI and machine learning.
+* **`src/geo/prepare_geo_assets.py`**: Reprojects and simplifies official NYC TLC shapefiles (`EPSG:2263` $\to$ `EPSG:4326`) into `nyc_taxi_zones.geojson`, `nyc_taxi_zones.topojson`, and the 265-row `dim_taxi_zone.parquet` dimension table with metric area ($\text{km}^2$) and interior centroids.
+* **`src/geo/spark_geo_marts.py`**: Aggregates the Silver Lakehouse into Power BI-ready Star Schema tables (`dim_calendar`, `dim_fleet`, `dim_day_type`, `dim_time_bucket`, `gold_geo_zone_activity`, and `gold_geo_od_matrix`) with Pickup/Dropoff conservation checks.
+* **`src/cluster/spark_cluster_marts.py`**: PySpark batch feature engineering extracting 6-feature behavioral Function Vectors across 17 time periods with `1.5 × IQR` outlier filtering.
+* **`src/cluster/cluster_model.py`**: scikit-learn `StandardScaler`, `KMeans(K=4)`, and `DBSCAN` segmentation exporting Gold clustering marts for DuckDB/Streamlit serving.
 * **`run_pipeline.py`**: Production CLI orchestrator supporting single-month, multi-month date ranges (`--range`), whole-year execution (`--year`), step-bypassing (`--skip-ingest`), and safe lakehouse re-runs (`--clean-all`).
 
 ---
@@ -184,27 +191,27 @@ Each module can be independently executed, debugged, or unit-tested:
 
 ```bash
 # Ingest raw Bronze Parquet and GIS Shapefiles:
-python -m src.ingestion --month 2025-01 --fleets yellow green fhv fhvhv
+python -m src.etl.ingestion --month 2025-01 --fleets yellow green fhv fhvhv
 
 # Clean & Harmonize Silver Lakehouse:
-python -m src.spark_cleaner --month 2025-01 --fleets yellow green fhv fhvhv
+python -m src.etl.spark_cleaner --month 2025-01 --fleets yellow green fhv fhvhv
 
 # Aggregate Gold Analytical Marts:
 # Single month:
-python -m src.spark_gold_marts --month 2025-01
+python -m src.etl.spark_gold_marts --month 2025-01
 # Or aggregate the entire multi-month Silver horizon:
-python -m src.spark_gold_marts --month all
+python -m src.etl.spark_gold_marts --month all
 ```
 
 ---
 
 ## 5. Team Guide: How to Build Custom Gold Marts for Dashboards
 
-Team members can add specialized analytical marts for their respective dashboards by adding aggregation functions to `src/spark_gold_marts.py`.
+Team members can add specialized analytical marts for their respective dashboards by adding aggregation functions to `src/etl/spark_gold_marts.py`.
 
 ### Step-by-Step Implementation Pattern:
 
-1. Open `src/spark_gold_marts.py`.
+1. Open `src/etl/spark_gold_marts.py`.
 2. Define your mart aggregation function taking `silver_df` and `zone_lookup_df`.
 3. Use PySpark DataFrame functions or pure Spark SQL to aggregate metrics.
 4. Save the result to `GOLD_DIR / "your_mart_name.parquet"` using `.coalesce(1)`.
@@ -385,12 +392,12 @@ If you do not have the shared `gold_geo_od_matrix.parquet`, regenerate the entir
    *(Or run a subset such as `python run_pipeline.py --range 2025-01 2025-04` for faster testing.)*
 3. **Generate GIS spatial assets & `dim_taxi_zone.parquet`:**
    ```bash
-   python -m src.prepare_geo_assets
+   python -m src.geo.prepare_geo_assets
    ```
    This writes `dim_taxi_zone.parquet`, `nyc_taxi_zones.geojson`, and `nyc_taxi_zones.topojson` into `data/gold/powerbi/`.
 4. **Build all Star Schema Gold marts for Power BI:**
    ```bash
-   python -m src.spark_geo_marts --month all --min-od-trips 5
+   python -m src.geo.spark_geo_marts --month all --min-od-trips 5
    ```
    This generates `dim_calendar.parquet`, `dim_fleet.parquet`, `dim_day_type.parquet`, `dim_time_bucket.parquet`, `gold_geo_zone_activity.parquet`, and `gold_geo_od_matrix.parquet` inside `data/gold/powerbi/` and prints a reconciliation check confirming `Pickup == Dropoff?: True`.
 
@@ -410,3 +417,33 @@ If you do not have the shared `gold_geo_od_matrix.parquet`, regenerate the entir
 
 > [!NOTE]
 > **Map Connectivity & Offline Failsafe:** The 3 main story pages use **Icon Map** (`OpenStreetMap Light` tiles + public GitHub Raw URL for `nyc_taxi_zones.geojson`), which requires an active Internet connection but **no Microsoft/Azure sign-in**. If you are presenting offline without Internet access, unhide the **`Backup_v1_Offline`** page tab to use the 100% local `TopoJSON` Shape Maps.
+
+---
+
+## 9. Zone Cluster Outlook (`Streamlit + DuckDB + scikit-learn`)
+
+An interactive unsupervised clustering dashboard ([dashboards/zone_cluster_outlook.py](dashboards/zone_cluster_outlook.py)) that segments NYC's 263 geographic Taxi Zones by urban function rather than physical coordinates (`lat`/`lon` excluded) across **Full Year 2025**, quarters (`Q1`–`Q4 2025`), and individual months (`2025-01`–`2025-12`).
+
+### Pipeline Execution
+1. **Build 6-Feature Behavioral Function Vectors (PySpark + `1.5 × IQR` Outlier Filtering):**
+   ```bash
+   python -m src.cluster.spark_cluster_marts --year 2025 --fleets yellow green fhvhv
+   ```
+   Generates `monthly_zone_stats.parquet`, `monthly_zone_hourly.parquet`, `gold_cluster_zone_features.parquet`, and `gold_cluster_etl_audit.json` inside `data/gold/clustering/`.
+2. **Run Unsupervised Clustering & Validation (`K-Means K=4` + `DBSCAN` Benchmark):**
+   ```bash
+   python -m src.cluster.cluster_model
+   ```
+   Standardizes the 6 behavioral features (`StandardScaler`), fits `KMeans(n_clusters=4)` (`C0` Transit Hubs, `C1` Midtown Core, `C2` Late Night, `C3` Outer Suburbs) plus `DBSCAN` density benchmarking, and exports Gold marts into `data/gold/clustering/`.
+3. **Launch the Interactive BI Dashboard (DuckDB Serving Layer):**
+   ```bash
+   streamlit run dashboards/zone_cluster_outlook.py
+   ```
+4. **Open or Export Power BI Desktop (`.pbip` $\to$ `.pbix`):**
+   * Generate/update the Power BI Project (`NYC_TLC_Zone_Cluster.pbip` + TMDL SemanticModel + PBIR Report):
+     ```bash
+     python -m src.cluster.build_pbip
+     ```
+   * Double-click `dashboards/NYC_TLC_Zone_Cluster.pbip` in **Microsoft Power BI Desktop**.
+   * If moving across computers, go to **Home** $\to$ **Transform data** $\to$ **Edit parameters** and set **`pClusterGoldFolderPath`** to your local `data\gold\clustering` path (without trailing `\`), then click **Refresh**.
+   * Use **File** $\to$ **Save as** $\to$ **Power BI report (`.pbix`)** to save `dashboards/NYC_TLC_Zone_Cluster.pbix`.

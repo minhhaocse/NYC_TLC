@@ -22,7 +22,7 @@ import shutil
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.spark_cleaner import ensure_windows_hadoop_env, get_spark_session
+from src.etl.spark_cleaner import ensure_windows_hadoop_env, get_spark_session
 
 ensure_windows_hadoop_env()
 
@@ -227,7 +227,7 @@ def build_od_matrix_mart(
     dim_zone_path = POWERBI_GOLD_DIR / "dim_taxi_zone.parquet"
     if not dim_zone_path.exists():
         raise FileNotFoundError(
-            f"Missing {dim_zone_path}. Run `python -m src.prepare_geo_assets` first!"
+            f"Missing {dim_zone_path}. Run `python -m src.geo.prepare_geo_assets` first!"
         )
 
     logger.info(f"Building gold_geo_od_matrix.parquet (min_od_trips >= {min_od_trips})...")
@@ -346,7 +346,7 @@ if __name__ == "__main__":
         else:
             silver_trips_path = SILVER_DIR / "trips"
             if not silver_trips_path.exists():
-                raise FileNotFoundError(f"Missing Silver data at {silver_trips_path}. Run spark_cleaner.py first.")
+                raise FileNotFoundError(f"Missing Silver data at {silver_trips_path}. Run src.etl.spark_cleaner first.")
 
             logger.info(f"Reading Silver Lakehouse: {silver_trips_path}")
             silver_df = spark.read.parquet(str(silver_trips_path))

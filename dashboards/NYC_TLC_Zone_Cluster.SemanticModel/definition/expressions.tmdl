@@ -1,0 +1,6 @@
+expression pClusterGoldFolderPath = "C:\Users\hoang\Downloads\NYC_TLC\data\gold\clustering" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0ce43bf1-7402-5520-9e87-2a8f243aa14f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

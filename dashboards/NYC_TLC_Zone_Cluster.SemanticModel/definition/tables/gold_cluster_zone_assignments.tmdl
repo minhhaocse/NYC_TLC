@@ -1,0 +1,237 @@
+table gold_cluster_zone_assignments
+	lineageTag: 9fb734a9-6141-5ad3-a7c1-b477abc08a0b
+
+	column time_period
+		dataType: string
+		lineageTag: c9e48223-e459-5785-9ce8-f640a3a25dd4
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_type
+		dataType: string
+		lineageTag: cabee06f-508a-5059-a264-1068dca44ad5
+		summarizeBy: none
+		sourceColumn: period_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 9181eef5-ea1a-52e8-8749-89af93f7b8d4
+		summarizeBy: none
+		sourceColumn: total_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6baf74f4-c1c0-5c4e-8070-cfbff6b099f9
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: 1731f8e4-ecc6-57e7-9092-1b589a537edf
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_name
+		dataType: string
+		lineageTag: 701f5d7e-867f-5c41-8f4a-edefd58fe9f7
+		summarizeBy: none
+		sourceColumn: zone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_zone
+		dataType: string
+		lineageTag: 4593d9e4-2445-5e0b-957f-ed798c1870e1
+		summarizeBy: none
+		sourceColumn: service_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_pickups
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 67adc8f8-5cd1-58d0-92c2-1a73d4df441a
+		summarizeBy: sum
+		sourceColumn: total_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_dropoffs
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 719e5945-5b3c-5884-8930-c4282b8aff89
+		summarizeBy: sum
+		sourceColumn: total_dropoffs
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_daily_pickups
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: 6ad47dbd-e13a-5249-8287-66a79a70f34c
+		summarizeBy: none
+		sourceColumn: avg_daily_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_dropoff_ratio
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1fd29426-5140-5974-85bf-989da1f82e04
+		summarizeBy: none
+		sourceColumn: pickup_dropoff_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_trip_distance
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8fd6aa4b-912d-5974-9079-d3ebdd960401
+		summarizeBy: none
+		sourceColumn: avg_trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_tip_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 062bc0a7-eb35-5c9c-9db4-7c0e43023814
+		summarizeBy: none
+		sourceColumn: avg_tip_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_rush_share
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7e41bfca-9ac9-5558-9bcc-7230052fc72e
+		summarizeBy: none
+		sourceColumn: weekday_rush_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_night_weekend_share
+		dataType: double
+		formatString: 0.0
+		lineageTag: cd67ace8-c3ae-5194-8843-fdab9336b8ea
+		summarizeBy: none
+		sourceColumn: late_night_weekend_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_daily_pickups
+		dataType: double
+		formatString: 0.00
+		lineageTag: e9731fbf-938a-5219-b31e-7bef10346a3f
+		summarizeBy: none
+		sourceColumn: z_avg_daily_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_pickup_dropoff_ratio
+		dataType: double
+		formatString: 0.00
+		lineageTag: edb696e2-8285-55c3-80f9-390be4a434bb
+		summarizeBy: none
+		sourceColumn: z_pickup_dropoff_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_trip_distance
+		dataType: double
+		formatString: 0.00
+		lineageTag: fb640e7b-260c-57f5-989d-1cc137dfb9e6
+		summarizeBy: none
+		sourceColumn: z_avg_trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_tip_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: fea6cc8b-fe40-594c-bfac-f3c2d5316d28
+		summarizeBy: none
+		sourceColumn: z_avg_tip_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_weekday_rush_share
+		dataType: double
+		formatString: 0.00
+		lineageTag: c03a34c1-48c0-5fb7-8a1f-d8626166aedd
+		summarizeBy: none
+		sourceColumn: z_weekday_rush_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_late_night_weekend_share
+		dataType: double
+		formatString: 0.00
+		lineageTag: b4c5a11d-19b5-57ac-8117-6919f10d5b44
+		summarizeBy: none
+		sourceColumn: z_late_night_weekend_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column algorithm
+		dataType: string
+		lineageTag: 74a14c0c-3901-5dee-9a70-31e3cec81fac
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: string
+		lineageTag: befd0a60-62a1-518f-b2a6-a7bd1600821a
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_group
+		dataType: string
+		lineageTag: 0abd593a-3356-5af5-9b4f-f0ffc81ae627
+		summarizeBy: none
+		sourceColumn: zone_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: c825d2a1-a10c-51e7-a7e8-79a6387f7ea4
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_code
+		dataType: int64
+		formatString: 0
+		lineageTag: 3af6b7f8-ac68-54f3-9c2a-f1277b276807
+		summarizeBy: none
+		sourceColumn: cluster_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold_cluster_zone_assignments' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_zone_assignments.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+				Source
+
+	annotation PBI_ResultType = Table

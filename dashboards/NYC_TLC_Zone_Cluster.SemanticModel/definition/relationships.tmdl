@@ -1,0 +1,51 @@
+relationship 34d07c97-baf5-5a51-8183-1277ea09f583
+	fromColumn: gold_cluster_zone_assignments.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship 86a34fad-f9f5-525c-8a0c-40869582ed77
+	fromColumn: gold_cluster_centroids.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship b787cc79-2b4b-5cb9-9291-1becaecb7004
+	fromColumn: gold_cluster_profile_long.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship 2c1894b2-0868-5114-a89a-32402969b865
+	fromColumn: gold_cluster_kpis.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship 439e32a7-f673-55e7-a735-556a78d2116a
+	fromColumn: gold_cluster_elbow.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship e8a81d91-244c-592e-b5a3-491469812833
+	fromColumn: gold_cluster_hourly_profile.time_period
+	toColumn: dim_cluster_period.time_period
+
+relationship f9dfd0fb-98bc-517a-a9ff-0fbd42ec8e9d
+	fromColumn: gold_cluster_zone_assignments.algorithm
+	toColumn: dim_cluster_algorithm.algorithm
+
+relationship 4e9ac17f-2531-58a0-b280-1d1b64d7a8bd
+	fromColumn: gold_cluster_centroids.algorithm
+	toColumn: dim_cluster_algorithm.algorithm
+
+relationship 797de78e-cb5f-591f-950e-3baeb2221756
+	fromColumn: gold_cluster_profile_long.algorithm
+	toColumn: dim_cluster_algorithm.algorithm
+
+relationship bad5ed08-a246-5a9b-bb6b-052aefc929cb
+	fromColumn: gold_cluster_kpis.algorithm
+	toColumn: dim_cluster_algorithm.algorithm
+
+relationship 67aff588-4ffe-59c8-aaaa-058c7c7aeb71
+	fromColumn: gold_cluster_hourly_profile.algorithm
+	toColumn: dim_cluster_algorithm.algorithm
+
+relationship 5763bdfe-ac6e-5dfc-a29c-f6cfba010c21
+	fromColumn: gold_cluster_zone_assignments.location_id
+	toColumn: dim_cluster_zone.location_id
+
+relationship a0a2048a-f88f-5254-b50c-230239c541cf
+	fromColumn: gold_cluster_profile_long.feature_key
+	toColumn: dim_cluster_feature.feature_key

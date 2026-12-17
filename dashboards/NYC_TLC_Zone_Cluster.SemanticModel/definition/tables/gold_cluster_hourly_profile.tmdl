@@ -1,0 +1,79 @@
+table gold_cluster_hourly_profile
+	lineageTag: 99c700b1-0b0e-5047-ab3e-695e413f45ff
+
+	column algorithm
+		dataType: string
+		lineageTag: e64cfa92-b34c-54e3-80e7-6bac9f40c32e
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: string
+		lineageTag: 1035c52a-a21a-511c-8dbf-87800510f9a2
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_group
+		dataType: string
+		lineageTag: 0a89442e-5079-5aa0-ae6c-2f96c96a7e09
+		summarizeBy: none
+		sourceColumn: zone_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: a548f7fa-0e70-5c54-8d4f-934b474cddab
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_of_day
+		dataType: int64
+		formatString: 0
+		lineageTag: a6f2bee3-a3d4-5b5b-aa8b-5971c4f954c4
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickups
+		dataType: int64
+		formatString: #,##0
+		lineageTag: db7c9db3-326e-5660-95d4-d2a53b0c4663
+		summarizeBy: sum
+		sourceColumn: pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_period
+		dataType: string
+		lineageTag: 970d540b-5ee2-5023-a68f-d2707baffd8c
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column hourly_share_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3cbf9be4-808e-5a59-94d3-6cc1d39cb275
+		summarizeBy: none
+		sourceColumn: hourly_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold_cluster_hourly_profile' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_hourly_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+				Source
+
+	annotation PBI_ResultType = Table

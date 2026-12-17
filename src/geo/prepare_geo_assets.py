@@ -45,9 +45,9 @@ def build_geo_assets(
     lookup_path = METADATA_DIR / "taxi_zone_lookup.csv"
 
     if not shp_path.exists():
-        raise FileNotFoundError(f"Missing shapefile at {shp_path}. Run src.ingestion first.")
+        raise FileNotFoundError(f"Missing shapefile at {shp_path}. Run src.etl.ingestion first.")
     if not lookup_path.exists():
-        raise FileNotFoundError(f"Missing lookup CSV at {lookup_path}. Run src.ingestion first.")
+        raise FileNotFoundError(f"Missing lookup CSV at {lookup_path}. Run src.etl.ingestion first.")
 
     logger.info(f"Reading shapefile: {shp_path}")
     gdf = gpd.read_file(shp_path)
@@ -147,6 +147,20 @@ def build_geo_assets(
             "wkt",
         ]
     ].sort_values("location_id").reset_index(drop=True)
+
+    # Preserve cluster enrichment if Zone Clustering Gold marts already exist
+    cluster_assign_path = GOLD_DIR / "clustering" / "gold_cluster_zone_assignments.parquet"
+    if cluster_assign_path.exists():
+        c_df = pd.read_parquet(cluster_assign_path)
+        ref_p = "Full Year 2025" if "Full Year 2025" in c_df["time_period"].values else c_df["time_period"].iloc[0]
+        km_ref = c_df[(c_df["time_period"] == ref_p) & (c_df["algorithm"] == "K-Means")][
+            ["location_id", "cluster_id", "zone_group"]
+        ].rename(columns={"zone_group": "cluster_group"})
+        km_ref["cluster_label"] = km_ref["cluster_id"] + ": " + km_ref["cluster_group"]
+        dim_zone = dim_zone.merge(km_ref, on="location_id", how="left")
+        dim_zone["cluster_id"] = dim_zone["cluster_id"].fillna("Unassigned")
+        dim_zone["cluster_group"] = dim_zone["cluster_group"].fillna("Unassigned / No Activity")
+        dim_zone["cluster_label"] = dim_zone["cluster_label"].fillna("Unassigned")
 
     dim_zone_path = POWERBI_GOLD_DIR / "dim_taxi_zone.parquet"
     dim_zone.to_parquet(dim_zone_path, index=False)

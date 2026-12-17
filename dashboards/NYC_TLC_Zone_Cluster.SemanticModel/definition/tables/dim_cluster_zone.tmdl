@@ -1,0 +1,54 @@
+table dim_cluster_zone
+	lineageTag: 89ed5ec4-b8ec-5de5-9b61-b6419a7a33d0
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2505c9db-2a83-5c61-af8e-74e31d1e106f
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: d1c31517-1a35-59ae-84ab-4c827c18f5e2
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_name
+		dataType: string
+		lineageTag: c1d951cf-af85-5596-97dc-7b08c3372dae
+		summarizeBy: none
+		sourceColumn: zone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_zone
+		dataType: string
+		lineageTag: 198aa68c-d927-5082-8720-3df56f56e12a
+		summarizeBy: none
+		sourceColumn: service_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_geometry
+		dataType: boolean
+		formatString: "TRUE";"TRUE";"FALSE"
+		lineageTag: 3478ac72-4fe8-54ca-a780-f9391cca48ee
+		summarizeBy: none
+		sourceColumn: has_geometry
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_cluster_zone' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_zone.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+				Source
+
+	annotation PBI_ResultType = Table

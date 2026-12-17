@@ -2,3 +2,7 @@ pyspark
 duckdb
 pyarrow
 pandas
+numpy
+scikit-learn
+streamlit
+plotly

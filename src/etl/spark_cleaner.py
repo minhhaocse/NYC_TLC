@@ -23,7 +23,7 @@ def ensure_windows_hadoop_env() -> None:
     os.environ["PYSPARK_DRIVER_PYTHON"] = "python"
 
     if os.name == "nt":
-        project_root = Path(__file__).resolve().parent.parent
+        project_root = Path(__file__).resolve().parents[2]
         hadoop_home = project_root / "tools" / "hadoop"
         bin_dir = hadoop_home / "bin"
         bin_dir.mkdir(parents=True, exist_ok=True)
