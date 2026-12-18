@@ -1,12 +1,12 @@
 """Power BI Project (PBIP + TMDL + PBIR) Generator for Zone Cluster Outlook.
 
-Generates a ready-to-open Power BI Project in `dashboards/`:
+Generates a ready-to-open Power BI Project in `dashboards/cluster/`:
 - `NYC_TLC_Zone_Cluster.pbip`
 - `NYC_TLC_Zone_Cluster.SemanticModel/` (TMDL 1601 Star Schema + DAX Measures)
-- `NYC_TLC_Zone_Cluster.Report/` (PBIR 2.0.0 2-page report + hover tooltip)
+- `NYC_TLC_Zone_Cluster.Report/` (PBIR 2.0.0 3-page report + hover tooltip)
 
 Reuses the Fluent2 base theme, custom light theme, and NYC Taxi Zone TopoJSON
-directly from `dashboards/NYC_TLC_Geographic_Backup_v1.pbix`.
+directly from `dashboards/geographic/NYC_TLC_Geographic_Backup_v1.pbix`.
 """
 
 import argparse
@@ -31,13 +31,14 @@ logging.basicConfig(
 logger = logging.getLogger("BuildClusterPBIP")
 
 DASHBOARDS_DIR = PROJECT_ROOT / "dashboards"
-BACKUP_PBIX_PATH = DASHBOARDS_DIR / "NYC_TLC_Geographic_Backup_v1.pbix"
+CLUSTER_DASHBOARD_DIR = DASHBOARDS_DIR / "cluster"
+BACKUP_PBIX_PATH = DASHBOARDS_DIR / "geographic" / "NYC_TLC_Geographic_Backup_v1.pbix"
 CLUSTER_GOLD_DIR = GOLD_DIR / "clustering"
 
 PROJECT_NAME = "NYC_TLC_Zone_Cluster"
-PBIP_FILE = DASHBOARDS_DIR / f"{PROJECT_NAME}.pbip"
-SM_DIR = DASHBOARDS_DIR / f"{PROJECT_NAME}.SemanticModel"
-RPT_DIR = DASHBOARDS_DIR / f"{PROJECT_NAME}.Report"
+PBIP_FILE = CLUSTER_DASHBOARD_DIR / f"{PROJECT_NAME}.pbip"
+SM_DIR = CLUSTER_DASHBOARD_DIR / f"{PROJECT_NAME}.SemanticModel"
+RPT_DIR = CLUSTER_DASHBOARD_DIR / f"{PROJECT_NAME}.Report"
 
 UUID_NS = uuid.UUID("7f3d5a1c-4b2e-4f10-9a8d-202512170001")
 

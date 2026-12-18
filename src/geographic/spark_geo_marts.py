@@ -227,7 +227,7 @@ def build_od_matrix_mart(
     dim_zone_path = POWERBI_GOLD_DIR / "dim_taxi_zone.parquet"
     if not dim_zone_path.exists():
         raise FileNotFoundError(
-            f"Missing {dim_zone_path}. Run `python -m src.geo.prepare_geo_assets` first!"
+            f"Missing {dim_zone_path}. Run `python -m src.geographic.prepare_geo_assets` first!"
         )
 
     logger.info(f"Building gold_geo_od_matrix.parquet (min_od_trips >= {min_od_trips})...")
