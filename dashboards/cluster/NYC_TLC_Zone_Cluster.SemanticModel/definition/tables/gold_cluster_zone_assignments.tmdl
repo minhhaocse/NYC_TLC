@@ -226,7 +226,7 @@ table gold_cluster_zone_assignments
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_zone_assignments' = m
+	partition gold_cluster_zone_assignments = m
 		mode: import
 		source =
 			let

@@ -6,11 +6,11 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["pClusterGoldFolderPath", "dim_cluster_period", "dim_cluster_algorithm", "dim_cluster_zone", "dim_cluster_feature", "dim_metric_selector", "gold_cluster_zone_assignments", "gold_cluster_centroids", "gold_cluster_profile_long", "gold_cluster_kpis", "gold_cluster_elbow", "gold_cluster_hourly_profile", "_Measures"]
+	annotation PBI_QueryOrder = ["pClusterGoldFolderPath", "dim_cluster_period", "dim_cluster_algorithm", "dim_cluster_zone", "dim_cluster_feature", "dim_metric_selector", "gold_cluster_zone_assignments", "gold_cluster_centroids", "gold_cluster_profile_long", "gold_cluster_kpis", "gold_cluster_elbow", "gold_cluster_hourly_profile", "_Measures"]
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+	annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBIDesktopVersion = 2.139.0.0
+	annotation PBIDesktopVersion = 2.139.0.0
 
 ref table dim_cluster_period
 ref table dim_cluster_algorithm
@@ -24,5 +24,3 @@ ref table gold_cluster_kpis
 ref table gold_cluster_elbow
 ref table gold_cluster_hourly_profile
 ref table _Measures
-
-ref cultureInfo en-US

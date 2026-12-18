@@ -27,7 +27,7 @@ table dim_cluster_feature
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'dim_cluster_feature' = m
+	partition dim_cluster_feature = m
 		mode: import
 		source =
 			let

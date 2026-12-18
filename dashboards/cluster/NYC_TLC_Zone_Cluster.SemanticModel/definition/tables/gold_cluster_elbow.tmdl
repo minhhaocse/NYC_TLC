@@ -36,7 +36,7 @@ table gold_cluster_elbow
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_elbow' = m
+	partition gold_cluster_elbow = m
 		mode: import
 		source =
 			let

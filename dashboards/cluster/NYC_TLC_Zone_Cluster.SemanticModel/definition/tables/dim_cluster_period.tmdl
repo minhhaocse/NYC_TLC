@@ -27,7 +27,7 @@ table dim_cluster_period
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'dim_cluster_period' = m
+	partition dim_cluster_period = m
 		mode: import
 		source =
 			let

@@ -36,14 +36,14 @@ table dim_cluster_zone
 
 	column has_geometry
 		dataType: boolean
-		formatString: "TRUE";"TRUE";"FALSE"
+		formatString: """TRUE"";""TRUE"";""FALSE"""
 		lineageTag: 3478ac72-4fe8-54ca-a780-f9391cca48ee
 		summarizeBy: none
 		sourceColumn: has_geometry
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'dim_cluster_zone' = m
+	partition dim_cluster_zone = m
 		mode: import
 		source =
 			let

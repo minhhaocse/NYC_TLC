@@ -84,7 +84,7 @@ table gold_cluster_profile_long
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_profile_long' = m
+	partition gold_cluster_profile_long = m
 		mode: import
 		source =
 			let

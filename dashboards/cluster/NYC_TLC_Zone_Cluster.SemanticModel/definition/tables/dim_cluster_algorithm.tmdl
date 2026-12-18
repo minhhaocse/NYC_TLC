@@ -19,7 +19,7 @@ table dim_cluster_algorithm
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'dim_cluster_algorithm' = m
+	partition dim_cluster_algorithm = m
 		mode: import
 		source =
 			let

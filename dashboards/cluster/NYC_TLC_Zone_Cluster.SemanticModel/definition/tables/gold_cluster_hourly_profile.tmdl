@@ -68,7 +68,7 @@ table gold_cluster_hourly_profile
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_hourly_profile' = m
+	partition gold_cluster_hourly_profile = m
 		mode: import
 		source =
 			let

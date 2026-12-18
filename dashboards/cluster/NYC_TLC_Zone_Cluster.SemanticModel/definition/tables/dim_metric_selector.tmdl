@@ -27,7 +27,7 @@ table dim_metric_selector
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'dim_metric_selector' = m
+	partition dim_metric_selector = m
 		mode: import
 		source =
 			let

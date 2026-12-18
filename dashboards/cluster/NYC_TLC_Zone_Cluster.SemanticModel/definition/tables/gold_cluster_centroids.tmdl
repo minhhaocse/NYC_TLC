@@ -200,7 +200,7 @@ table gold_cluster_centroids
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_centroids' = m
+	partition gold_cluster_centroids = m
 		mode: import
 		source =
 			let

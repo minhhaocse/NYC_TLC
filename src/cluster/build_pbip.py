@@ -81,7 +81,7 @@ def write_json(path: Path, obj: Any) -> None:
 def build_parquet_partition_m(parquet_filename: str) -> List[str]:
     """Builds tab-indented Power Query M source reading a Parquet via pClusterGoldFolderPath."""
     return [
-        f"\tpartition '{parquet_filename.removesuffix('.parquet')}' = m",
+        f"\tpartition {parquet_filename.removesuffix('.parquet')} = m",
         "\t\tmode: import",
         "\t\tsource =",
         "\t\t\tlet",
@@ -345,11 +345,6 @@ def write_semantic_model() -> None:
         "database\n\tcompatibilityLevel: 1601\n",
     )
 
-    write_text(
-        def_dir / "cultures" / "en-US.tmdl",
-        "cultureInfo en-US\n",
-    )
-
     default_gold_path = str(CLUSTER_GOLD_DIR.resolve())
     write_text(
         def_dir / "expressions.tmdl",
@@ -392,7 +387,7 @@ def write_semantic_model() -> None:
                 ("borough", "string", {}),
                 ("zone_name", "string", {}),
                 ("service_zone", "string", {}),
-                ("has_geometry", "boolean", {"formatString": "\"TRUE\";\"TRUE\";\"FALSE\""}),
+                ("has_geometry", "boolean", {"formatString": '"""TRUE"";""TRUE"";""FALSE"""'}),
             ],
         ),
         (
@@ -573,17 +568,15 @@ def write_semantic_model() -> None:
         "\t\tlegacyRedirects",
         "\t\treturnErrorValuesAsNull",
         "",
-        "annotation PBI_QueryOrder = " + json.dumps(["pClusterGoldFolderPath"] + all_tables),
+        "\tannotation PBI_QueryOrder = " + json.dumps(["pClusterGoldFolderPath"] + all_tables),
         "",
-        'annotation __PBI_TimeIntelligenceEnabled = 1',
+        "\tannotation __PBI_TimeIntelligenceEnabled = 1",
         "",
-        "annotation PBIDesktopVersion = 2.139.0.0",
+        "\tannotation PBIDesktopVersion = 2.139.0.0",
         "",
     ]
     for t in all_tables:
         model_lines.append(f"ref table {t}")
-    model_lines.append("")
-    model_lines.append("ref cultureInfo en-US")
     model_lines.append("")
     write_text(def_dir / "model.tmdl", "\n".join(model_lines))
     logger.info("Generated SemanticModel (TMDL) at %s", SM_DIR)

@@ -97,7 +97,7 @@ table gold_cluster_kpis
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'gold_cluster_kpis' = m
+	partition gold_cluster_kpis = m
 		mode: import
 		source =
 			let
