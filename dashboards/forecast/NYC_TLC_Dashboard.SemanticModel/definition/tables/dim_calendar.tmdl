@@ -1,0 +1,47 @@
+table dim_calendar
+	lineageTag: 7b9c2648-7122-5186-b6a1-d28dd1a5680c
+
+	column year_month
+		dataType: string
+		lineageTag: c47e6c20-7514-549f-839a-b6a247569950
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column year
+		dataType: int64
+		lineageTag: e9461bb0-c8f3-558c-8043-33d85781a864
+		summarizeBy: none
+		sourceColumn: year
+
+	column month_num
+		dataType: int64
+		lineageTag: 43e0d484-ef53-598f-a40f-4032444cd50d
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month_label
+		dataType: string
+		lineageTag: 84dac67f-b255-5e40-8747-4c6cf109f9f5
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: month_label
+
+	column quarter
+		dataType: string
+		lineageTag: ec6a04a4-cb46-554c-9d23-7a9d839bbef1
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column sort_order
+		dataType: int64
+		lineageTag: 12bf4dba-5a0b-5015-b76f-821a33c229b3
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition 'dim_calendar-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_calendar.parquet"))
+				in
+					Source

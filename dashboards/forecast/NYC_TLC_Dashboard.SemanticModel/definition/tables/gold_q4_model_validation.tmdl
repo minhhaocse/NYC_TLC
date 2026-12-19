@@ -1,0 +1,83 @@
+table gold_q4_model_validation
+	lineageTag: 7995f498-fa05-5876-8129-5cf9b138f528
+
+	column eval_split
+		dataType: string
+		lineageTag: c62411a7-dbbd-5593-9193-01b9d0981a76
+		summarizeBy: none
+		sourceColumn: eval_split
+
+	column model_name
+		dataType: string
+		lineageTag: aeacdeb6-eec8-56e5-9ccc-e6387a86bf31
+		summarizeBy: none
+		sortByColumn: model_order
+		sourceColumn: model_name
+
+	column model_order
+		dataType: int64
+		lineageTag: 3fa264af-92b5-50b2-85f6-eae0f39bd78e
+		summarizeBy: none
+		sourceColumn: model_order
+
+	column is_baseline
+		dataType: boolean
+		lineageTag: 2f32e0de-e676-5295-974b-89bf3b09f18b
+		summarizeBy: none
+		sourceColumn: is_baseline
+
+	column year_month
+		dataType: string
+		lineageTag: b0cc3881-ab1b-5d6e-9391-1e9b8a08ab7b
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column zone_id
+		dataType: int64
+		lineageTag: 10f39a91-e5dd-53c2-b3e5-3d5e11accb1a
+		summarizeBy: none
+		sourceColumn: zone_id
+
+	column actual_trips
+		dataType: double
+		lineageTag: 3f37b0c0-e6c7-5773-a3c0-ccf1e490f51d
+		summarizeBy: none
+		sourceColumn: actual_trips
+
+	column predicted_trips
+		dataType: double
+		lineageTag: 6c5df987-4f2b-5df4-97f3-d4791599c484
+		summarizeBy: none
+		sourceColumn: predicted_trips
+
+	column abs_error
+		dataType: double
+		lineageTag: a12e8b14-305f-508b-8006-dc860ae619e0
+		summarizeBy: none
+		sourceColumn: abs_error
+
+	column sq_error
+		dataType: double
+		lineageTag: 37452791-2524-549c-8b30-f93777507937
+		summarizeBy: none
+		sourceColumn: sq_error
+
+	column signed_error
+		dataType: double
+		lineageTag: dece6881-b354-5a77-b4ab-f1fbeda95b5a
+		summarizeBy: none
+		sourceColumn: signed_error
+
+	column in_p80_band
+		dataType: int64
+		lineageTag: a7d54dec-9c0f-559a-945e-31856d7ec4e7
+		summarizeBy: none
+		sourceColumn: in_p80_band
+
+	partition 'gold_q4_model_validation-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_model_validation.parquet"))
+				in
+					Source

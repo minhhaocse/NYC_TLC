@@ -1,0 +1,73 @@
+relationship 74c4e716-459b-54e3-89cc-f2959ed679c8
+	fromColumn: gold_geo_zone_activity.year_month
+	toColumn: dim_calendar.year_month
+
+relationship 903dd832-f5c8-5e6b-9442-d5d360bad4b3
+	fromColumn: gold_geo_zone_activity.fleet_type
+	toColumn: dim_fleet.fleet_type
+
+relationship 5dbbb5e1-cd84-5d0a-a49e-53aa6a9cca29
+	fromColumn: gold_geo_zone_activity.day_type
+	toColumn: dim_day_type.day_type
+
+relationship fbe3d8ee-a35e-5655-ae03-e73edfc5c298
+	fromColumn: gold_geo_zone_activity.time_bucket
+	toColumn: dim_time_bucket.time_bucket
+
+relationship f28594e8-6ca5-517f-b936-024e5b0ebecb
+	fromColumn: gold_geo_zone_activity.zone_id
+	toColumn: dim_taxi_zone.location_id
+
+relationship 6e20835e-6006-5739-847f-e1bf7f6575e4
+	fromColumn: gold_geo_od_matrix.year_month
+	toColumn: dim_calendar.year_month
+
+relationship f718d1bd-7898-557c-bfd8-176904907ef6
+	fromColumn: gold_geo_od_matrix.fleet_type
+	toColumn: dim_fleet.fleet_type
+
+relationship 8f92f395-0ada-5895-8b3b-0cd23c813494
+	fromColumn: gold_geo_od_matrix.pickup_zone_id
+	toColumn: dim_taxi_zone.location_id
+
+relationship 96e1b511-f989-597e-8ca1-800f1b76a45f
+	fromColumn: gold_q4_zone_forecast.year_month
+	toColumn: dim_calendar.year_month
+
+relationship 13e22f01-8cda-5ac9-a1bb-36cb67e161cf
+	fromColumn: gold_q4_zone_forecast.fleet_type
+	toColumn: dim_fleet.fleet_type
+
+relationship 13f6edfd-6216-520c-8bf8-de6ab1476f0b
+	fromColumn: gold_q4_zone_forecast.zone_id
+	toColumn: dim_taxi_zone.location_id
+
+relationship fef0a99c-2585-584e-936f-b18c7efe6872
+	fromColumn: gold_q4_model_validation.year_month
+	toColumn: dim_calendar.year_month
+
+relationship d2da9abe-8238-5f19-ae6a-2ac59f95d67a
+	fromColumn: gold_q4_model_validation.zone_id
+	toColumn: dim_taxi_zone.location_id
+
+relationship 6893588d-b3fe-51e5-9892-210f4e0c5361
+	fromColumn: gold_q4_shift_capacity.zone_id
+	toColumn: dim_taxi_zone.location_id
+
+relationship 4661585f-8c61-5351-aec4-1278f037f7eb
+	fromColumn: gold_q4_shift_capacity.fleet_type
+	toColumn: dim_fleet.fleet_type
+
+relationship 1ed3ea45-30e1-5c33-afe8-67e7d59a799d
+	fromColumn: gold_q4_shift_capacity.day_type
+	toColumn: dim_day_type.day_type
+
+relationship a167043c-2ef0-5a11-aebe-0557500d807e
+	fromColumn: gold_q4_shift_capacity.time_bucket
+	toColumn: dim_time_bucket.time_bucket
+
+relationship 3e297f2e-0fcf-5276-a942-a676697a5169
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
+	fromColumn: gold_q4_zone_risk_action.zone_id
+	toColumn: dim_taxi_zone.location_id

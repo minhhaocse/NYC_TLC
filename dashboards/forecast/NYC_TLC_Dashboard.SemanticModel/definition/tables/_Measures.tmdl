@@ -1,0 +1,290 @@
+table _Measures
+	lineageTag: 8ee5be76-ceaf-5b6e-bfae-10b00a009872
+
+	measure 'Total Pickups' = SUM(gold_geo_zone_activity[pickup_trips])
+		formatString: #,##0
+		displayFolder: 01_Core_KPIs
+		lineageTag: 1781e68b-2ad0-5560-86be-8036dbd5c452
+
+	measure 'Total Dropoffs' = SUM(gold_geo_zone_activity[dropoff_trips])
+		formatString: #,##0
+		displayFolder: 01_Core_KPIs
+		lineageTag: a828fade-be16-5b0f-8407-249b076e9b06
+
+	measure 'Total Revenue (USD)' = SUM(gold_geo_zone_activity[sum_revenue_usd])
+		formatString: \$#,##0.00
+		displayFolder: 01_Core_KPIs
+		lineageTag: 9a9b3216-c362-575b-8265-484491fa9e7a
+
+	measure 'Avg Fare (USD)' = DIVIDE(SUM(gold_geo_zone_activity[sum_fare_usd]), SUM(gold_geo_zone_activity[fare_valid_trips]))
+		formatString: \$#,##0.00
+		displayFolder: 01_Core_KPIs
+		lineageTag: 42aafc7f-c3ff-5ace-bea5-59a9d8ff4dae
+
+	measure 'Avg Distance (km)' = DIVIDE(SUM(gold_geo_zone_activity[sum_distance_km]), SUM(gold_geo_zone_activity[distance_valid_trips]))
+		formatString: #,##0.00
+		displayFolder: 01_Core_KPIs
+		lineageTag: 1be972b2-a3b6-57e0-8cfd-7fbadc386a05
+
+	measure 'Avg Duration (min)' = DIVIDE(SUM(gold_geo_zone_activity[sum_duration_minutes]), [Total Pickups])
+		formatString: #,##0.00
+		displayFolder: 01_Core_KPIs
+		lineageTag: 3e4c8c40-0427-56c5-9319-57e676208bc9
+
+	measure 'Avg Speed (km/h)' = DIVIDE(SUM(gold_geo_zone_activity[sum_speed_kmh]), SUM(gold_geo_zone_activity[speed_valid_trips]))
+		formatString: #,##0.00
+		displayFolder: 01_Core_KPIs
+		lineageTag: 541eb70f-15d8-5799-8e38-6a4693d494a0
+
+	measure 'Pickup Density (Trips per km2)' =
+			VAR _Pickups = [Total Pickups]
+			VAR _Area = SUM(dim_taxi_zone[area_km2])
+			RETURN
+			DIVIDE(_Pickups, _Area)
+		formatString: #,##0
+		displayFolder: 01_Core_KPIs
+		lineageTag: 8523185b-df2c-57cb-b521-9d7b3d3ff723
+
+	measure 'Selected Zone Title' =
+			IF(
+				HASONEVALUE(dim_taxi_zone[zone_name]),
+				SELECTEDVALUE(dim_taxi_zone[zone_name]) & " (" & SELECTEDVALUE(dim_taxi_zone[borough]) & ")",
+				"All Selected Zones (Click a zone on the map)"
+			)
+		displayFolder: 01_Core_KPIs
+		lineageTag: 2e10b84f-34c4-5382-9d3b-ded06ee3c5f3
+
+	measure 'Zone Share of Borough (%)' =
+			VAR _CurrentPickups = [Total Pickups]
+			VAR _CurrentBoroughs = VALUES(dim_taxi_zone[borough])
+			VAR _BoroughPickups =
+				CALCULATE(
+					[Total Pickups],
+					REMOVEFILTERS(dim_taxi_zone),
+					_CurrentBoroughs
+				)
+			RETURN
+			DIVIDE(_CurrentPickups, _BoroughPickups)
+		formatString: 0.0%
+		displayFolder: 01_Core_KPIs
+		lineageTag: 044393c2-4e89-5fd8-bab9-40ec6166a97b
+
+	measure 'Pickups Prev Month' =
+			IF(
+				HASONEVALUE(dim_calendar[year_month]),
+				VAR _CurrentOrder = SELECTEDVALUE(dim_calendar[sort_order])
+				VAR _PrevOrder =
+					CALCULATE(
+						MAX(dim_calendar[sort_order]),
+						REMOVEFILTERS(dim_calendar),
+						dim_calendar[sort_order] < _CurrentOrder
+					)
+				RETURN
+				IF(
+					NOT ISBLANK(_PrevOrder),
+					CALCULATE(
+						[Total Pickups],
+						REMOVEFILTERS(dim_calendar),
+						dim_calendar[sort_order] = _PrevOrder
+					)
+				)
+			)
+		formatString: #,##0
+		displayFolder: 01_Core_KPIs
+		lineageTag: 2e89f118-b7ef-5f6b-bca2-052ae54383f9
+
+	measure 'Pickups MoM (%)' = DIVIDE([Total Pickups] - [Pickups Prev Month], [Pickups Prev Month])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 01_Core_KPIs
+		lineageTag: 709e3785-a576-5d54-89e5-9d9bee52925e
+
+	measure 'Zone Rank in Borough' =
+			IF(
+				ISINSCOPE(dim_taxi_zone[zone_name]) && NOT ISBLANK([Selected Rank Metric]),
+				RANKX(ALLSELECTED(dim_taxi_zone[zone_name]), [Selected Rank Metric], , DESC, DENSE)
+			)
+		formatString: 0
+		displayFolder: 02_Ranking_TopN
+		lineageTag: f3977abf-de44-541d-96c8-ca4099484daf
+
+	measure 'Top N Filter Flag' =
+			VAR _TopN = SELECTEDVALUE('Top N Value'[Top N Value], 10)
+			VAR _Rank = [Zone Rank in Borough]
+			RETURN
+			IF(NOT ISBLANK(_Rank) && _Rank <= _TopN, 1, 0)
+		formatString: 0
+		displayFolder: 02_Ranking_TopN
+		lineageTag: 2598f42d-39f6-578a-aa0e-df9016758564
+
+	measure 'Intra-Borough Flow Share (%)' =
+			DIVIDE(
+				CALCULATE([OD Trips], gold_geo_od_matrix[is_intra_borough] = TRUE()),
+				[OD Trips]
+			)
+		formatString: 0.0%
+		displayFolder: 03_OD_Corridors
+		lineageTag: 9b58c7dd-8e12-5af6-9f0d-534bb7ce6be7
+
+	measure 'Net Flow Status' =
+			VAR _Net = [Net Flow]
+			RETURN
+			SWITCH(
+				TRUE(),
+				ISBLANK(_Net), BLANK(),
+				_Net > 500, "High Deficit (Need Drivers)",
+				_Net < -500, "High Surplus (Excess Empty Cabs)",
+				"Balanced Zone"
+			)
+		displayFolder: 04_NetFlow_Dispatch
+		lineageTag: 14471693-a11a-5ae3-a4c0-d85acd59b7e3
+
+	measure 'Prescriptive Dispatch Advisory' =
+			VAR _CurrentBoroughs = VALUES(dim_taxi_zone[borough])
+			VAR _ZonesInBorough =
+				FILTER(
+					CALCULATETABLE(
+						VALUES(dim_taxi_zone[zone_name]),
+						REMOVEFILTERS(dim_taxi_zone),
+						_CurrentBoroughs,
+						dim_taxi_zone[has_geometry] = TRUE()
+					),
+					NOT ISBLANK([Net Flow])
+				)
+			VAR _DeficitZones = FILTER(_ZonesInBorough, [Net Flow] > 0)
+			VAR _SurplusZones = FILTER(_ZonesInBorough, [Net Flow] < 0)
+			VAR _TopDeficit = TOPN(1, _DeficitZones, [Net Flow], DESC)
+			VAR _TopSurplus = TOPN(1, _SurplusZones, [Net Flow], ASC)
+			VAR _DefName = MAXX(_TopDeficit, dim_taxi_zone[zone_name])
+			VAR _DefVal = MAXX(_TopDeficit, [Net Flow])
+			VAR _SurName = MAXX(_TopSurplus, dim_taxi_zone[zone_name])
+			VAR _SurVal = ABS(MAXX(_TopSurplus, [Net Flow]))
+			RETURN
+			SWITCH(
+				TRUE(),
+				NOT ISBLANK(_DefName) && NOT ISBLANK(_SurName),
+					"DISPATCH ACTION: Reposition idle drivers from [" & _SurName & "] (+" & FORMAT(_SurVal, "#,##0") & " surplus dropoffs) toward [" & _DefName & "] (" & FORMAT(_DefVal, "#,##0") & " unmet pickup deficit).",
+				NOT ISBLANK(_DefName),
+					"ALERT: All zones in this filter show pickup deficit — highest shortage at [" & _DefName & "] (" & FORMAT(_DefVal, "#,##0") & "). Pull cabs from neighboring boroughs.",
+				NOT ISBLANK(_SurName),
+					"SURPLUS: Excess empty vehicles in scope — peak staging surplus at [" & _SurName & "] (+" & FORMAT(_SurVal, "#,##0") & ").",
+				"Select a borough or time window to compute dispatch recommendations."
+			)
+		displayFolder: 04_NetFlow_Dispatch
+		lineageTag: f2fc734f-e55a-5cc4-a671-3f8c7059df92
+
+	measure 'CBD Fee Share of Revenue (%)' = DIVIDE([Total CBD Congestion Fee (USD)], [Total Revenue (USD)])
+		formatString: 0.0%
+		displayFolder: 05_Congestion_CBD
+		lineageTag: 856b5a1f-2fec-5c31-bbe6-c0812f359ac3
+
+	measure 'Congestion Tier' =
+			VAR _Spd = [Avg Speed (km/h)]
+			RETURN
+			SWITCH(
+				TRUE(),
+				ISBLANK(_Spd), BLANK(),
+				_Spd < 15, "Severe (< 15 km/h)",
+				_Spd <= 25, "Moderate (15-25 km/h)",
+				"Smooth (> 25 km/h)"
+			)
+		displayFolder: 05_Congestion_CBD
+		lineageTag: 5f0d171a-9c57-540b-a0d7-cbd49f242b31
+
+	measure 'OD Trips' = SUM(gold_geo_od_matrix[trip_count])
+		formatString: #,##0
+		displayFolder: 03_OD_Corridors
+		lineageTag: 416ca662-e35b-5e01-aaf9-23babfe4f661
+
+	measure 'OD Total Outflow All Destinations' =
+			CALCULATE(
+				[OD Trips],
+				REMOVEFILTERS(
+					gold_geo_od_matrix[dropoff_zone_id],
+					gold_geo_od_matrix[dropoff_zone_name],
+					gold_geo_od_matrix[dropoff_borough]
+				)
+			)
+		formatString: #,##0
+		displayFolder: 03_OD_Corridors
+		lineageTag: 7066185c-79e6-5a21-88e6-9386badfed8f
+
+	measure 'OD Share of Outflow (%)' = DIVIDE([OD Trips], [OD Total Outflow All Destinations])
+		formatString: 0.0%
+		displayFolder: 03_OD_Corridors
+		lineageTag: 57792d8f-7570-55cf-a49a-11f94c5713f2
+
+	measure 'OD Avg Distance (km)' = DIVIDE(SUM(gold_geo_od_matrix[sum_distance_km]), SUM(gold_geo_od_matrix[distance_valid_trips]))
+		formatString: #,##0.00
+		displayFolder: 03_OD_Corridors
+		lineageTag: 752fb018-dc92-5cd1-a03b-8297c6320728
+
+	measure 'OD Avg Duration (min)' = DIVIDE(SUM(gold_geo_od_matrix[sum_duration_minutes]), [OD Trips])
+		formatString: #,##0.00
+		displayFolder: 03_OD_Corridors
+		lineageTag: 5c9cd208-1987-5747-98fc-3575bb4b5761
+
+	measure 'OD Avg Speed (km/h)' = DIVIDE(SUM(gold_geo_od_matrix[sum_speed_kmh]), SUM(gold_geo_od_matrix[speed_valid_trips]))
+		formatString: #,##0.00
+		displayFolder: 03_OD_Corridors
+		lineageTag: 1a859d8d-31e0-58e2-a8b7-bd2c67ef0042
+
+	measure 'OD Avg Fare (USD)' = DIVIDE(SUM(gold_geo_od_matrix[sum_fare_usd]), SUM(gold_geo_od_matrix[fare_valid_trips]))
+		formatString: \$#,##0.00
+		displayFolder: 03_OD_Corridors
+		lineageTag: 391581ab-6e8d-5090-a03a-5b1d796ef011
+
+	measure 'OD Rank' =
+			IF(
+				ISINSCOPE(gold_geo_od_matrix[dropoff_zone_name]) && NOT ISBLANK([OD Trips]),
+				RANKX(
+					ALLSELECTED(gold_geo_od_matrix[dropoff_zone_name], gold_geo_od_matrix[dropoff_borough]),
+					[OD Trips],
+					,
+					DESC,
+					DENSE
+				)
+			)
+		formatString: 0
+		displayFolder: 03_OD_Corridors
+		lineageTag: 41cfa0d8-d531-51e1-9632-e129df96a73d
+
+	measure 'OD Top 10 Flag' = IF(NOT ISBLANK([OD Rank]) && [OD Rank] <= 10, 1, 0)
+		formatString: 0
+		displayFolder: 03_OD_Corridors
+		lineageTag: 5f3b1799-c6a4-5f06-aff3-7d10de407d27
+
+	measure 'Net Flow' = [Total Pickups] - [Total Dropoffs]
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 04_NetFlow_Dispatch
+		lineageTag: 554d9320-c800-5b95-b4e2-6b58f2876c5b
+
+	measure 'Imbalance Ratio (%)' = DIVIDE([Net Flow], [Total Pickups] + [Total Dropoffs])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04_NetFlow_Dispatch
+		lineageTag: 7a8e80f4-906b-5fec-b4f2-a8f587680026
+
+	measure 'Avg App Wait Time (min)' = DIVIDE(SUM(gold_geo_zone_activity[sum_wait_minutes]), SUM(gold_geo_zone_activity[wait_valid_trips]))
+		formatString: #,##0.00
+		displayFolder: 05_Congestion_CBD
+		lineageTag: af9ab92f-01c2-5a6b-a881-320ed0a50741
+
+	measure 'Total CBD Congestion Fee (USD)' = SUM(gold_geo_zone_activity[sum_cbd_fee_usd])
+		formatString: \$#,##0.00
+		displayFolder: 05_Congestion_CBD
+		lineageTag: e22ac609-7102-5287-8a0b-529621cd3a5f
+
+	measure 'CBD Trip Penetration (%)' = DIVIDE(SUM(gold_geo_zone_activity[cbd_charged_trips]), [Total Pickups])
+		formatString: 0.0%
+		displayFolder: 05_Congestion_CBD
+		lineageTag: 7ffad24f-908b-5efa-9da1-8354abe156d4
+
+	column Placeholder
+		dataType: int64
+		lineageTag: 1a124e83-956e-5f89-a6a1-838918e6835e
+		summarizeBy: none
+		isHidden
+		sourceColumn: [Value]
+
+	partition '_Measures-partition' = calculated
+		mode: import
+		source = SELECTCOLUMNS({1}, "Value", [Value])

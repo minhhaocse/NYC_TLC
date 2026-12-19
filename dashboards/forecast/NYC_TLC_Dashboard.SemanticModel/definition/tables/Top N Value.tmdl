@@ -1,0 +1,16 @@
+table 'Top N Value'
+	lineageTag: fae4e148-3aa3-5eb9-a892-25b39a8f6061
+
+	measure 'Top N Value Value' = SELECTEDVALUE('Top N Value'[Top N Value], 10)
+		formatString: 0
+		lineageTag: 8114e44d-804a-53b8-96b6-813f9c06c321
+
+	column 'Top N Value'
+		dataType: int64
+		lineageTag: 601c0ae7-9835-570b-b3de-0ec11051eb73
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Top N Value-partition' = calculated
+		mode: import
+		source = GENERATESERIES(5, 25, 5)

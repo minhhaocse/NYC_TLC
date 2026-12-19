@@ -1,0 +1,130 @@
+table gold_geo_zone_activity
+	lineageTag: 8b88801a-a7ac-516d-bf87-fc9a3a63319f
+
+	column year_month
+		dataType: string
+		lineageTag: 80cdffe2-46d2-58be-816f-474f08e4ffb8
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column fleet_type
+		dataType: string
+		lineageTag: 57aff4fb-f4ef-5ec2-880e-f1314148384a
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+	column day_type
+		dataType: string
+		lineageTag: 8d18c2cd-ad47-5830-a2a9-8d92fe385cc3
+		summarizeBy: none
+		sourceColumn: day_type
+
+	column time_bucket
+		dataType: string
+		lineageTag: ecc5d2e9-da54-5631-ac63-3f7344645789
+		summarizeBy: none
+		sourceColumn: time_bucket
+
+	column zone_id
+		dataType: int64
+		lineageTag: 1f2eb6fe-2907-57d1-aab4-50611029ca16
+		summarizeBy: none
+		sourceColumn: zone_id
+
+	column pickup_trips
+		dataType: int64
+		lineageTag: 87235f34-91e8-5302-8514-c7f73cff62bd
+		summarizeBy: none
+		sourceColumn: pickup_trips
+
+	column distance_valid_trips
+		dataType: int64
+		lineageTag: 67be0cd1-5500-5812-a352-47055ae08caf
+		summarizeBy: none
+		sourceColumn: distance_valid_trips
+
+	column sum_distance_km
+		dataType: double
+		lineageTag: 12be977f-2eed-5d92-a245-489f94c23665
+		summarizeBy: none
+		sourceColumn: sum_distance_km
+
+	column sum_duration_minutes
+		dataType: double
+		lineageTag: 700e167e-2582-5d01-9380-5ab9e093c442
+		summarizeBy: none
+		sourceColumn: sum_duration_minutes
+
+	column speed_valid_trips
+		dataType: int64
+		lineageTag: 48bd4548-c4d4-50f3-b5e4-cb62b5ce48d1
+		summarizeBy: none
+		sourceColumn: speed_valid_trips
+
+	column sum_speed_kmh
+		dataType: double
+		lineageTag: 9a39f921-7a31-5fdd-998f-82139257fd34
+		summarizeBy: none
+		sourceColumn: sum_speed_kmh
+
+	column wait_valid_trips
+		dataType: int64
+		lineageTag: e38041b7-0fed-5557-ae62-640e8334e219
+		summarizeBy: none
+		sourceColumn: wait_valid_trips
+
+	column sum_wait_minutes
+		dataType: double
+		lineageTag: 18954e36-d645-5833-84ae-a968ed7426b2
+		summarizeBy: none
+		sourceColumn: sum_wait_minutes
+
+	column fare_valid_trips
+		dataType: int64
+		lineageTag: 35226964-0a25-510c-81ae-2b3d5d23e7f9
+		summarizeBy: none
+		sourceColumn: fare_valid_trips
+
+	column sum_fare_usd
+		dataType: double
+		lineageTag: 867fa499-e863-5705-9898-b672453788cb
+		summarizeBy: none
+		sourceColumn: sum_fare_usd
+
+	column sum_tip_usd
+		dataType: double
+		lineageTag: 065d1c48-50db-58a8-aff1-2f3770fcb7ac
+		summarizeBy: none
+		sourceColumn: sum_tip_usd
+
+	column sum_cbd_fee_usd
+		dataType: double
+		lineageTag: 49a3bf73-3f45-5045-a563-ab4390e7097f
+		summarizeBy: none
+		sourceColumn: sum_cbd_fee_usd
+
+	column cbd_charged_trips
+		dataType: int64
+		lineageTag: 16e409dd-f44a-54ad-a91c-e4a2ecf3e79b
+		summarizeBy: none
+		sourceColumn: cbd_charged_trips
+
+	column sum_revenue_usd
+		dataType: double
+		lineageTag: f4b39043-a860-52df-97a2-53472b4aa6e0
+		summarizeBy: none
+		sourceColumn: sum_revenue_usd
+
+	column dropoff_trips
+		dataType: int64
+		lineageTag: 3b5afd9d-e63f-5ff5-987c-0f51b27f12e4
+		summarizeBy: none
+		sourceColumn: dropoff_trips
+
+	partition 'gold_geo_zone_activity-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_geo_zone_activity.parquet"))
+				in
+					Source

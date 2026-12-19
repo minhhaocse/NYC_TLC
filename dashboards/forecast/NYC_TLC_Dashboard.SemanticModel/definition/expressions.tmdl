@@ -1,0 +1,2 @@
+expression pGoldFolderPath = "C:\Users\hoang\Downloads\NYC_TLC\data\gold\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b0cb9c0d-3212-50d6-99fa-a640d37a7462

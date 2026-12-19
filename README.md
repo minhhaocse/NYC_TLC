@@ -38,14 +38,15 @@ flowchart TD
         GeoMarts --> GoldPBI
 
         SilverParquet --> HistMarts["src/historical/ (Page 1 Planned)"]
-        SilverParquet --> FcstMarts["src/forecast/ (Page 4 Planned)"]
+        GoldPBI --> FcstML["src/forecast/q4_demand_forecast.py<br/>(Seasonal + Ridge Ensemble & Little's Law)"]
+        FcstML --> GoldFcst["data/gold/powerbi/<br/>• gold_q4_* (4 Parquets + summary JSON)"]
     end
 
     subgraph BI ["5. Power BI Serving Suite (dashboards/)"]
         GoldPBI --> P1["1. dashboards/historical/<br/>Historical Overview (Planned)"]
         GoldPBI --> P2["2. dashboards/geographic/<br/>Geographic Analysis (.pbix)"]
         GoldCluster --> P3["3. dashboards/cluster/<br/>Zone Cluster Outlook (.pbip)"]
-        GoldPBI --> P4["4. dashboards/forecast/<br/>Q4 Demand Forecast (Planned)"]
+        GoldFcst --> P4["4. dashboards/forecast/<br/>Q4 Demand Forecast (.pbix / .pbip)"]
     end
 ```
 
@@ -53,7 +54,7 @@ flowchart TD
 1. **Bronze Layer (`data/bronze/`):** Immutable raw Parquet files streamed directly from NYC TLC CloudFront servers with on-the-fly **SHA-256** verification recorded in `ingest_manifest.json`.
 2. **Silver Layer (`data/silver/trips/`):** Harmonizes all fleets into a unified relational schema with engineered metric features (`trip_distance_km`, `speed_kmh`, `trip_duration_minutes`, `wait_time_minutes`), enforcing boundary & logic Quality Gates (`0.5 min <= duration <= 12 hours`, `speed <= 100 mph`, non-negative fares/tips/wait times, `UNKNOWN_ZONE_ID = 264`), partitioned by `(year, month, fleet_type)`.
 3. **Gold Layer (`data/gold/`):** Pre-aggregated, compact Star Schema Parquet marts eliminating Spark JVM startup inside BI tools:
-   - `data/gold/powerbi/` — GIS boundaries (`GeoJSON`, `TopoJSON`), `dim_taxi_zone.parquet` (enriched with Full Year 2025 `cluster_id`), `dim_calendar`, `dim_fleet`, `dim_day_type`, `dim_time_bucket`, `gold_geo_zone_activity`, and `gold_geo_od_matrix`.
+   - `data/gold/powerbi/` — GIS boundaries (`GeoJSON`, `TopoJSON`), `dim_taxi_zone.parquet` (enriched with Full Year 2025 `cluster_id`), `dim_calendar`, `dim_fleet`, `dim_day_type`, `dim_time_bucket`, `gold_geo_zone_activity`, `gold_geo_od_matrix`, plus the 4 Q4 Forecast marts (`gold_q4_zone_forecast`, `gold_q4_model_validation`, `gold_q4_shift_capacity`, `gold_q4_zone_risk_action`) and `q4_forecast_summary.json`.
    - `data/gold/clustering/` — 14 compact Star Schema Parquets powering **Zone Cluster Outlook** (`gold_cluster_zone_assignments`, `gold_cluster_centroids`, `gold_cluster_profile_long`, `gold_cluster_kpis`, `gold_cluster_elbow`, `gold_cluster_hourly_profile`, and 5 dimension tables).
 
 ---
@@ -64,17 +65,17 @@ flowchart TD
 NYC_TLC/
 ├── dashboards/                         # BI Deliverables (4 Analytical Pages)
 │   ├── historical/                     # Page 1: Historical Overview (Planned)
-│   │   └── README.md
 │   ├── geographic/                     # Page 2: Geographic Analysis
-│   │   ├── README.md
 │   │   └── NYC_TLC_Geographic_Backup_v1.pbix
 │   ├── cluster/                        # Page 3: Zone Cluster Outlook
-│   │   ├── README.md
 │   │   ├── NYC_TLC_Zone_Cluster.pbip
 │   │   ├── NYC_TLC_Zone_Cluster.Report/
 │   │   └── NYC_TLC_Zone_Cluster.SemanticModel/
-│   └── forecast/                       # Page 4: Q4 Demand Forecast (Planned)
-│       └── README.md
+│   └── forecast/                       # Page 4: Q4 Demand Forecast
+│       ├── NYC_TLC_Q4_Demand_Forecast.pbix
+│       ├── NYC_TLC_Dashboard.pbip
+│       ├── NYC_TLC_Dashboard.Report/
+│       └── NYC_TLC_Dashboard.SemanticModel/
 ├── data/
 │   ├── bronze/                         # Raw Parquet + ingest_manifest.json (gitignored)
 │   ├── silver/                         # Partitioned Silver Parquet + quality_audit_*.json (gitignored)
@@ -98,7 +99,9 @@ NYC_TLC/
 │   │   ├── spark_cluster_marts.py      # PySpark 6-feature Function Vectors + 1.5xIQR filtering
 │   │   ├── cluster_model.py            # StandardScaler, K-Means (K=4), DBSCAN & dim_taxi_zone enrichment
 │   │   └── build_pbip.py               # Power BI Project (.pbip + TMDL + PBIR) generator
-│   └── forecast/                       # Page 4 Q4 Demand Forecast modeling (scaffold)
+│   └── forecast/                       # Page 4 Q4 Demand Forecast ML & PBIP
+│       ├── q4_demand_forecast.py       # Seasonal + Ridge Ensemble, Little's Law & Risk Matrix
+│       └── build_powerbi_q4_project.py # 3-tab Power BI Project (.pbip + TMDL + PBIR) generator
 ├── requirements.txt
 └── run_pipeline.py                     # CLI orchestrator for Bronze -> Silver -> Base Gold
 ```
@@ -155,6 +158,10 @@ python -m src.geographic.spark_geo_marts --month all --min-od-trips 5
 python -m src.cluster.spark_cluster_marts --year 2025 --fleets yellow green fhvhv
 python -m src.cluster.cluster_model
 python -m src.cluster.build_pbip
+
+# 4. Q4 Demand Forecast (Page 4)
+python -m src.forecast.q4_demand_forecast
+python -m src.forecast.build_powerbi_q4_project --verify
 ```
 
 ---
@@ -186,16 +193,31 @@ Processed across **36** partitioned Hive folders (`10.58 GB` Parquet on disk) wi
 - **DBSCAN (`eps = 1.30, min_samples = 5`):** `2` dense clusters + `29` extreme-hub/outlier zones (`-1`), Non-Noise Silhouette = `0.4417`.
 - **Cross-Page Enrichment:** [dim_taxi_zone.parquet](data/gold/powerbi/dim_taxi_zone.parquet) (`265` rows) is enriched with `cluster_id`, `cluster_group`, and `cluster_label` (`C0=28`, `C1=31`, `C2=32`, `C3=170`, `Unassigned=4`).
 
+### Q4 Demand Forecast (`Oct – Dec 2025` Blind Holdout — 263 Geographic Zones)
+
+Trained strictly on `Jan – Sep 2025` actuals with zero leakage of `Oct – Dec 2025` actuals:
+
+| Model | Type | MAE (trips/zone-mo) | WAPE (%) | RMSE | Bias (%) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `Baseline: Last-Month Naive` | Benchmark | `8,818.1` | `9.12%` | `12,616.7` | `-7.76%` |
+| `Baseline: 3-Month Moving Avg` | Benchmark | `9,607.0` | `9.94%` | `15,914.6` | `-9.02%` |
+| `Panel Ridge ML (Calendar)` | ML Model | `9,043.9` | `9.36%` | `16,176.9` | `-7.68%` |
+| `Non-Summer Day-Type Seasonal` | Statistical | `6,276.7` | `6.49%` | `9,722.6` | `-4.85%` |
+| **`Hybrid Ensemble (Champion)`** | **CV-Tuned Champion** | **`6,276.7`** | **`6.49%`** | **`9,722.6`** | **`-4.85%`** |
+
+- **Error Reduction:** **`-28.8%` MAE** vs. Last-Month Naive and **`-34.7%` MAE** vs. 3-Month Moving Avg.
+- **Q4 Projections & Reconciliation:** `77,869,095` P50 Q4 trips (`0.00000%` max cross-table diff, `PASS`), `$1.947B` projected Q4 gross revenue, and `$37.68M` projected 2025 Manhattan CBD Congestion Relief Zone fees.
+
 ---
 
 ## 6. Dashboard Suite Guide (`dashboards/`)
 
-| Page | Folder | Status | Description & Docs |
+| Page | Folder | Status | Description |
 | :--- | :--- | :---: | :--- |
-| **1. Historical Overview** | `dashboards/historical/` | Planned | Monthly/fleet trends & MoM unit economics ([dashboards/historical/README.md](dashboards/historical/README.md)) |
-| **2. Geographic Analysis** | `dashboards/geographic/` | Complete | 3-page Power BI spatial & 2025 CBD suite ([dashboards/geographic/README.md](dashboards/geographic/README.md)) |
-| **3. Zone Cluster Outlook** | `dashboards/cluster/` | Complete | Power BI `.pbip` K-Means & DBSCAN suite ([dashboards/cluster/README.md](dashboards/cluster/README.md)) |
-| **4. Q4 Demand Forecast** | `dashboards/forecast/` | Planned | Hourly Q4 demand forecasting with XGBoost ([dashboards/forecast/README.md](dashboards/forecast/README.md)) |
+| **1. Historical Overview** | `dashboards/historical/` | Planned | Monthly/fleet trends & MoM unit economics |
+| **2. Geographic Analysis** | `dashboards/geographic/` | Complete | 3-page Power BI spatial & 2025 CBD suite |
+| **3. Zone Cluster Outlook** | `dashboards/cluster/` | Complete | Power BI `.pbip` K-Means & DBSCAN suite |
+| **4. Q4 Demand Forecast** | `dashboards/forecast/` | Complete | Power BI `.pbix` / `.pbip` Q4 forecast, Little's Law & risk ops |
 
 ### Large-File Notice (GitHub 100 MB Limit)
 Because GitHub enforces a **100 MB per-file limit**, `dashboards/geographic/NYC_TLC_Geographic.pbix` (`~115.6 MB`) and `data/gold/powerbi/gold_geo_od_matrix.parquet` (`~120.6 MB`) are gitignored and must be copied locally or regenerated via `python -m src.geographic.spark_geo_marts --month all --min-od-trips 5`.
@@ -205,6 +227,8 @@ Because GitHub enforces a **100 MB per-file limit**, `dashboards/geographic/NYC_
   Go to **Home → Transform data → Edit parameters** → set **`pGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\powerbi` (no trailing `\`) → click **Refresh**.
 - **Zone Cluster Outlook (`dashboards/cluster/NYC_TLC_Zone_Cluster.pbip`):**
   Go to **Home → Transform data → Edit parameters** → set **`pClusterGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\clustering` (no trailing `\`) → click **Refresh** → **File → Save as → `.pbix`**.
+- **Q4 Demand Forecast (`dashboards/forecast/NYC_TLC_Q4_Demand_Forecast.pbix` or `NYC_TLC_Dashboard.pbip`):**
+  Go to **Home → Transform data → Edit parameters** → set **`pGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\powerbi` (no trailing `\`) → click **Refresh** → *(optional)* **File → Save as → `.pbix`**.
 
 ---
 

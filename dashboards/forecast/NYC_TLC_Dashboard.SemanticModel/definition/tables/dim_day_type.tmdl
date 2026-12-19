@@ -1,0 +1,23 @@
+table dim_day_type
+	lineageTag: 0e086136-4148-5d4b-8a63-39b2cbe67935
+
+	column day_type
+		dataType: string
+		lineageTag: 052379a0-0c12-5b86-9677-8a0ca27b66bd
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: day_type
+
+	column sort_order
+		dataType: int64
+		lineageTag: 02630508-b107-58e0-a9e4-c54711393080
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition 'dim_day_type-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_day_type.parquet"))
+				in
+					Source

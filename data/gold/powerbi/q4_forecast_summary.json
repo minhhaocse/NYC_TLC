@@ -1,0 +1,92 @@
+{
+  "ensemble_weights": {
+    "non_summer_day_type_seasonal": 1.0,
+    "panel_ridge_ml": 0.0
+  },
+  "reconciliation": {
+    "zone_fleet_q4_sum": 77869095.07,
+    "risk_q4_sum": 77869095.07000001,
+    "shift_q4_sum": 77869096.23000002,
+    "validation_champ_sum": 77869095.14,
+    "max_rel_diff_pct": 1.4896796029069917e-06,
+    "passed": true
+  },
+  "metrics_by_split": {
+    "Walk-Forward CV (Q3 Jul-Sep)": {
+      "Baseline: Last-Month Naive": {
+        "mae": 5497.622306717364,
+        "wape_pct": 6.251097333453946,
+        "rmse": 11297.272161634555,
+        "bias_pct": 0.7389904461608126
+      },
+      "Baseline: 3-Month Moving Avg": {
+        "mae": 6133.12209547951,
+        "wape_pct": 6.973695360984437,
+        "rmse": 11847.71611251149,
+        "bias_pct": 3.5888357714125743
+      },
+      "Non-Summer Day-Type Seasonal": {
+        "mae": 6243.420204248714,
+        "wape_pct": 7.0991103449802875,
+        "rmse": 12273.19176383604,
+        "bias_pct": 5.8440224391601445
+      },
+      "Panel Ridge ML (Calendar)": {
+        "mae": 10160.30104673694,
+        "wape_pct": 11.552818152447857,
+        "rmse": 20146.696079700872,
+        "bias_pct": 6.7270270314574745
+      },
+      "Hybrid Ensemble (Champion)": {
+        "mae": 6243.420204248714,
+        "wape_pct": 7.0991103449802875,
+        "rmse": 12273.19176383604,
+        "bias_pct": 5.8440224391601445,
+        "p80_coverage_pct": 79.21419518377694
+      }
+    },
+    "Out-of-Sample Holdout (Q4 Oct-Dec)": {
+      "Baseline: Last-Month Naive": {
+        "mae": 8818.083650190114,
+        "wape_pct": 9.122715398331973,
+        "rmse": 12616.684453662749,
+        "bias_pct": -7.756374820906473
+      },
+      "Baseline: 3-Month Moving Avg": {
+        "mae": 9606.986903253064,
+        "wape_pct": 9.938872302712937,
+        "rmse": 15914.63243202798,
+        "bias_pct": -9.015261576497176
+      },
+      "Non-Summer Day-Type Seasonal": {
+        "mae": 6276.739763879974,
+        "wape_pct": 6.493577603341959,
+        "rmse": 9722.616719769234,
+        "bias_pct": -4.849509937814577
+      },
+      "Panel Ridge ML (Calendar)": {
+        "mae": 9043.899661536874,
+        "wape_pct": 9.356332506722477,
+        "rmse": 16176.857734135085,
+        "bias_pct": -7.683633888027702
+      },
+      "Hybrid Ensemble (Champion)": {
+        "mae": 6276.739763879974,
+        "wape_pct": 6.493577603341959,
+        "rmse": 9722.616719769234,
+        "bias_pct": -4.849509937814577,
+        "p80_coverage_pct": 69.96197718631178
+      }
+    }
+  },
+  "error_reduction_pct": {
+    "vs_last_month_naive": 28.81968449296067,
+    "vs_3_month_moving_avg": 34.66484521016075
+  },
+  "q4_totals": {
+    "forecast_p50_trips": 77869095.07,
+    "actual_q4_trips": 81765469.0,
+    "predicted_revenue_usd": 1947196822.26,
+    "predicted_cbd_fee_usd": 37684295.03
+  }
+}

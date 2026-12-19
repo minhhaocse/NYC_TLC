@@ -1,0 +1,29 @@
+table dim_fleet
+	lineageTag: b9eee26d-f011-5f07-bb5c-917cac607f11
+
+	column fleet_type
+		dataType: string
+		lineageTag: b99ab67b-2245-5e53-912d-5dc5d751d43f
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+	column fleet_label
+		dataType: string
+		lineageTag: 35b13212-8aef-59ae-b159-1ead8f92c61b
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: fleet_label
+
+	column sort_order
+		dataType: int64
+		lineageTag: ed33364a-5f14-5349-819b-7532c9bfc311
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition 'dim_fleet-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_fleet.parquet"))
+				in
+					Source

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "q4op0000000000000008",
+  "position": {
+    "x": 16,
+    "y": 80,
+    "z": 8000,
+    "height": 104,
+    "width": 1140,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Scenario Q4 Pickups"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Scenario Q4 Pickups",
+              "nativeQueryRef": "Scenario Q4 Pickups"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Scenario Q4 Revenue (USD)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Scenario Q4 Revenue (USD)",
+              "nativeQueryRef": "Scenario Q4 Revenue (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Scenario Q4 CBD Fee (USD)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Scenario Q4 CBD Fee (USD)",
+              "nativeQueryRef": "Scenario Q4 CBD Fee (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Scenario Vehicles Needed"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Scenario Vehicles Needed",
+              "nativeQueryRef": "Q4 Scenario Vehicles Needed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Scenario Additional Vehicles"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Scenario Additional Vehicles",
+              "nativeQueryRef": "Scenario Additional Vehicles"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table'"
+                }
+              }
+            },
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "5L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

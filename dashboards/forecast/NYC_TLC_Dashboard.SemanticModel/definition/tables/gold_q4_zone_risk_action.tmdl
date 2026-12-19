@@ -1,0 +1,124 @@
+table gold_q4_zone_risk_action
+	lineageTag: f9a55fd8-ae3d-5765-9456-926c5ebc6947
+
+	column zone_id
+		dataType: int64
+		lineageTag: 70a13e71-4f65-5673-b4a5-82e7b4031057
+		summarizeBy: none
+		sourceColumn: zone_id
+
+	column q1q3_avg_monthly_trips
+		dataType: double
+		lineageTag: 36b4a032-65ae-56df-af4e-424233cdea61
+		summarizeBy: none
+		sourceColumn: q1q3_avg_monthly_trips
+
+	column q4_forecast_total_trips
+		dataType: double
+		lineageTag: 64cf8ae4-681a-5c05-b5fe-a74e5e0ea66c
+		summarizeBy: none
+		sourceColumn: q4_forecast_total_trips
+
+	column q4_actual_total_trips
+		dataType: double
+		lineageTag: d4ea3da4-bdb5-5dff-b87e-8b470d3c9227
+		summarizeBy: none
+		sourceColumn: q4_actual_total_trips
+
+	column q4_forecast_p10_total
+		dataType: double
+		lineageTag: 7767e254-7aa9-5024-9a41-a8c1aab5ef0a
+		summarizeBy: none
+		sourceColumn: q4_forecast_p10_total
+
+	column q4_forecast_p90_total
+		dataType: double
+		lineageTag: f8e2cd00-725f-5359-bfb8-8f4ce3665247
+		summarizeBy: none
+		sourceColumn: q4_forecast_p90_total
+
+	column q4_lift_pct
+		dataType: double
+		lineageTag: 0e024b3c-38eb-5292-babb-03a6e5730cad
+		summarizeBy: none
+		sourceColumn: q4_lift_pct
+
+	column uncertainty_band_pct
+		dataType: double
+		lineageTag: 0a27c6ce-766a-5aeb-8729-05bd1009cf29
+		summarizeBy: none
+		sourceColumn: uncertainty_band_pct
+
+	column q4_predicted_net_flow
+		dataType: double
+		lineageTag: 52578db4-b910-544a-a135-e3818dcd8aff
+		summarizeBy: none
+		sourceColumn: q4_predicted_net_flow
+
+	column q4_predicted_avg_speed_kmh
+		dataType: double
+		lineageTag: 58a3fc5b-f58a-5679-bdec-e818eb61a000
+		summarizeBy: none
+		sourceColumn: q4_predicted_avg_speed_kmh
+
+	column q4_predicted_avg_wait_min
+		dataType: double
+		lineageTag: 998b93f1-5324-5baf-ba17-c5db98cc2619
+		summarizeBy: none
+		sourceColumn: q4_predicted_avg_wait_min
+
+	column q4_predicted_revenue_usd
+		dataType: double
+		lineageTag: bae74d77-eccd-5d57-a87f-21453ecb3142
+		summarizeBy: none
+		sourceColumn: q4_predicted_revenue_usd
+
+	column q4_predicted_cbd_fee_usd
+		dataType: double
+		lineageTag: d95a8ca4-590e-507d-9c54-6f5c536f80e7
+		summarizeBy: none
+		sourceColumn: q4_predicted_cbd_fee_usd
+
+	column q4_peak_vehicles_needed
+		dataType: double
+		lineageTag: 3206c6bd-1030-5584-b899-49a2d5165f66
+		summarizeBy: none
+		sourceColumn: q4_peak_vehicles_needed
+
+	column q4_peak_vehicles_delta
+		dataType: double
+		lineageTag: 0b20b6ad-d407-5381-b98c-d8a8f7dffe28
+		summarizeBy: none
+		sourceColumn: q4_peak_vehicles_delta
+
+	column q4_stress_score
+		dataType: double
+		lineageTag: 6dba02b0-a7cd-506a-8a50-2f185bda48e4
+		summarizeBy: none
+		sourceColumn: q4_stress_score
+
+	column action_priority_rank
+		dataType: int64
+		lineageTag: a3580dc7-968d-5645-b4c0-e1ada31266e7
+		summarizeBy: none
+		sourceColumn: action_priority_rank
+
+	column recommended_action
+		dataType: string
+		lineageTag: d5056d29-138a-5155-84fd-2c82c0bee744
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+	column action_rationale
+		dataType: string
+		lineageTag: 65dd714c-cfc9-5045-a789-d93204e229ac
+		summarizeBy: none
+		sourceColumn: action_rationale
+
+	partition 'gold_q4_zone_risk_action-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_zone_risk_action.parquet"))
+				in
+					Source

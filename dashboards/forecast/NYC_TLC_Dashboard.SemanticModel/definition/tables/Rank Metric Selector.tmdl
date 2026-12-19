@@ -1,0 +1,32 @@
+table 'Rank Metric Selector'
+	lineageTag: 0d2259c3-09f2-54a7-9f43-9673b11d0622
+
+	measure 'Selected Rank Metric' =
+			VAR _Choice = SELECTEDVALUE('Rank Metric Selector'[Metric Name], "Pickups")
+			RETURN
+			SWITCH(
+				_Choice,
+				"Revenue", [Total Revenue (USD)],
+				"Avg Speed", [Avg Speed (km/h)],
+				"Density per km2", [Pickup Density (Trips per km2)],
+				[Total Pickups]
+			)
+		formatString: #,##0
+		lineageTag: 92379649-3399-5384-a113-245d0087ea96
+
+	column 'Metric Name'
+		dataType: string
+		lineageTag: 0ab0eb12-43a3-5f34-9709-fa0d10d41e5e
+		summarizeBy: none
+		sortByColumn: 'Sort Order'
+		sourceColumn: [Metric Name]
+
+	column 'Sort Order'
+		dataType: int64
+		lineageTag: d692de6a-d918-5e07-889e-29b7bd912828
+		summarizeBy: none
+		sourceColumn: [Sort Order]
+
+	partition 'Rank Metric Selector-partition' = calculated
+		mode: import
+		source = DATATABLE("Metric Name", STRING, "Sort Order", INTEGER, {{"Pickups", 1}, {"Revenue", 2}, {"Avg Speed", 3}, {"Density per km2", 4}})

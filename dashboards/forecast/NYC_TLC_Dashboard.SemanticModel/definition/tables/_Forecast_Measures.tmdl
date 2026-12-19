@@ -1,0 +1,207 @@
+table _Forecast_Measures
+	lineageTag: d4433ba3-fccc-5b18-bdca-52943190a894
+
+	measure 'Historical Pickups (Q1-Q3)' = SUM(gold_q4_zone_forecast[historical_trips])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 5646a450-aec3-5648-a360-8786690778b5
+
+	measure 'Q4 Forecast Pickups (P50)' = SUM(gold_q4_zone_forecast[forecast_q4_only_p50])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: b353d29f-141c-5063-85b5-8057571a498f
+
+	measure 'Q4 Forecast P10 (Lower)' = SUM(gold_q4_zone_forecast[forecast_q4_only_p10])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: c09c6a67-a03b-54be-b65a-101836abac06
+
+	measure 'Q4 Forecast P90 (Upper)' = SUM(gold_q4_zone_forecast[forecast_q4_only_p90])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: ed45d436-54de-5ff6-8c33-f73b815d0cda
+
+	measure 'Q4 Actual Pickups' = CALCULATE(SUM(gold_q4_zone_forecast[actual_trips]), gold_q4_zone_forecast[horizon_type] = "Q4 Forecast")
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: f08548a9-df74-59fc-ad3f-26f0b54c57c4
+
+	measure 'Chart Forecast Line (P50)' = SUM(gold_q4_zone_forecast[chart_forecast_p50])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 46f118e7-0b49-5e25-929e-300ec213b59f
+
+	measure 'Chart Forecast Lower (P10)' = SUM(gold_q4_zone_forecast[chart_forecast_p10])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 90a8c084-fbda-5def-ae64-8308c4c5ee82
+
+	measure 'Chart Forecast Upper (P90)' = SUM(gold_q4_zone_forecast[chart_forecast_p90])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 53a5a4d3-5d03-5497-b7fb-1fabb44a6243
+
+	measure 'Q4 Naive Baseline Pickups' = SUM(gold_q4_zone_forecast[baseline_naive_trips])
+		formatString: #,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 75f48621-49ae-575b-8f1f-947c48332c21
+
+	measure 'Q4 Lift vs Q1-Q3 (%)' =
+			VAR _Q4 = [Q4 Forecast Pickups (P50)]
+			VAR _Base = SUM(gold_q4_zone_forecast[q1q3_equiv_trips])
+			RETURN
+			DIVIDE(_Q4 - _Base, _Base)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: e5eb8e5a-7de5-5345-8bdc-d76be93e0e7c
+
+	measure 'Forecast Uncertainty Band (%)' = DIVIDE([Q4 Forecast P90 (Upper)] - [Q4 Forecast P10 (Lower)], 2 * [Q4 Forecast Pickups (P50)])
+		formatString: 0.0%
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 73684416-3f3e-5955-b7c6-57be7586bca5
+
+	measure 'Q4 Predicted Revenue (USD)' = SUM(gold_q4_zone_forecast[predicted_revenue_usd])
+		formatString: \$#,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 620b98d2-3a71-5b45-b0a0-83addbe95263
+
+	measure 'Q4 Predicted CBD Fee (USD)' = SUM(gold_q4_zone_forecast[predicted_cbd_fee_usd])
+		formatString: \$#,##0
+		displayFolder: 01_Q4_Forecast_KPIs
+		lineageTag: 4a8686ac-aad3-5e57-b5b0-f925f14daac7
+
+	measure 'Model MAE' = CALCULATE(AVERAGE(gold_q4_model_validation[abs_error]), dim_taxi_zone[has_geometry] = TRUE())
+		formatString: #,##0
+		displayFolder: 02_Validation_MAE
+		lineageTag: 2e6bd560-7294-5d38-a26c-7ce5aa752016
+
+	measure 'Model WAPE (%)' = CALCULATE(DIVIDE(SUM(gold_q4_model_validation[abs_error]), SUM(gold_q4_model_validation[actual_trips])), dim_taxi_zone[has_geometry] = TRUE())
+		formatString: 0.00%
+		displayFolder: 02_Validation_MAE
+		lineageTag: cdbe13d1-6471-5d5d-a5f5-48cdaddc6f1d
+
+	measure 'Model RMSE' = CALCULATE(SQRT(AVERAGE(gold_q4_model_validation[sq_error])), dim_taxi_zone[has_geometry] = TRUE())
+		formatString: #,##0
+		displayFolder: 02_Validation_MAE
+		lineageTag: fa0604df-0512-5286-ba90-0cc0c9981c83
+
+	measure 'Champion Model MAE' = CALCULATE([Model MAE], gold_q4_model_validation[model_name] = "Hybrid Ensemble (Champion)")
+		formatString: #,##0
+		displayFolder: 02_Validation_MAE
+		lineageTag: bf933ff0-3054-51be-bedb-afbfd5927a92
+
+	measure 'Baseline Naive MAE' = CALCULATE([Model MAE], gold_q4_model_validation[model_name] = "Baseline: Last-Month Naive")
+		formatString: #,##0
+		displayFolder: 02_Validation_MAE
+		lineageTag: 0e342725-b570-529d-b591-06fde604fed0
+
+	measure 'MAE Reduction vs Baseline (%)' =
+			VAR _Base = [Baseline Naive MAE]
+			VAR _Champ = [Champion Model MAE]
+			RETURN
+			DIVIDE(_Base - _Champ, _Base)
+		formatString: -0.0%;+0.0%;0.0%
+		displayFolder: 02_Validation_MAE
+		lineageTag: 8672635d-d40b-5aef-a3a6-b25b425e6aa8
+
+	measure 'P80 Interval Coverage (%)' = CALCULATE(AVERAGE(gold_q4_model_validation[in_p80_band]), gold_q4_model_validation[model_name] = "Hybrid Ensemble (Champion)", dim_taxi_zone[has_geometry] = TRUE())
+		formatString: 0.0%
+		displayFolder: 02_Validation_MAE
+		lineageTag: 7120d9f7-f326-57b7-aaae-36b74e2d9dbf
+
+	measure 'Q1-Q3 Peak Vehicles Needed' = SUM(gold_q4_shift_capacity[q1q3_active_vehicles_needed])
+		formatString: #,##0
+		displayFolder: 03_Fleet_Capacity
+		lineageTag: 193091bc-9a75-5dae-8cbe-69d2412ca0d5
+
+	measure 'Q4 Base Vehicles Needed' = SUM(gold_q4_shift_capacity[q4_active_vehicles_needed])
+		formatString: #,##0
+		displayFolder: 03_Fleet_Capacity
+		lineageTag: e6b517c6-cb98-5b09-a7b2-d978761d51ac
+
+	measure 'Q4 Base Additional Vehicles' = SUM(gold_q4_shift_capacity[additional_vehicles_needed])
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 03_Fleet_Capacity
+		lineageTag: 17b41018-21f6-510b-969f-3b0e0db87fd8
+
+	measure 'Q4 Predicted Wait (min)' =
+			DIVIDE(
+				SUMX(gold_q4_shift_capacity, gold_q4_shift_capacity[q4_predicted_wait_min] * gold_q4_shift_capacity[q4_forecast_monthly_trips]),
+				SUM(gold_q4_shift_capacity[q4_forecast_monthly_trips])
+			)
+		formatString: 0.00
+		displayFolder: 03_Fleet_Capacity
+		lineageTag: 18978c07-9516-55d7-8174-540cd7d3f495
+
+	measure 'Q4 Predicted Speed (km/h)' =
+			DIVIDE(
+				SUMX(gold_q4_shift_capacity, gold_q4_shift_capacity[q4_predicted_speed_kmh] * gold_q4_shift_capacity[q4_forecast_monthly_trips]),
+				SUM(gold_q4_shift_capacity[q4_forecast_monthly_trips])
+			)
+		formatString: 0.00
+		displayFolder: 03_Fleet_Capacity
+		lineageTag: a0878bee-864b-5d8a-8a6d-bd1b23ed1b87
+
+	measure 'Scenario Q4 Pickups' = [Q4 Forecast Pickups (P50)] * (1 + [Scenario Shock Value])
+		formatString: #,##0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: efd66864-5d5b-51a0-9cb7-b83e940b1fc7
+
+	measure 'Scenario Q4 Revenue (USD)' = [Q4 Predicted Revenue (USD)] * (1 + [Scenario Shock Value])
+		formatString: \$#,##0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: feb9c102-7c40-52f6-9078-9d972d777147
+
+	measure 'Scenario Q4 CBD Fee (USD)' = [Q4 Predicted CBD Fee (USD)] * (1 + [Scenario Shock Value])
+		formatString: \$#,##0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: 52c3b229-d7fc-5ce4-b899-8853bf346859
+
+	measure 'Q4 Scenario Vehicles Needed' = [Q4 Base Vehicles Needed] * (1 + [Scenario Shock Value])
+		formatString: #,##0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: dab64957-f06c-5262-89b8-e734b3d08196
+
+	measure 'Scenario Additional Vehicles' = [Q4 Scenario Vehicles Needed] - [Q1-Q3 Peak Vehicles Needed]
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: 73617e95-9c42-5f20-9d6b-86528bcd9aa6
+
+	measure 'Q4 Predicted Net Flow' = SUM(gold_q4_zone_risk_action[q4_predicted_net_flow])
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: df769d36-0bf2-53d1-aa32-8e3fc7634810
+
+	measure 'Zone Q4 Stress Score' = AVERAGE(gold_q4_zone_risk_action[q4_stress_score])
+		formatString: 0.0
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: 4af158ca-72f5-587c-bbd8-159de2068e57
+
+	measure 'Selected Forecast Zone Title' =
+			IF(
+				HASONEVALUE(dim_taxi_zone[zone_name]),
+				SELECTEDVALUE(dim_taxi_zone[zone_name]) & " (" & SELECTEDVALUE(dim_taxi_zone[borough]) & ")  |  Q4 Lift: " & FORMAT([Q4 Lift vs Q1-Q3 (%)], "+0.0%;-0.0%;0.0%"),
+				"NYC Citywide Q4 Forecast (Click any zone on the map or table to inspect)"
+			)
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: f6af12a8-159f-5fab-845b-1d3adc05a84a
+
+	measure 'Forecast Action Advisory' =
+			IF(
+				HASONEVALUE(dim_taxi_zone[zone_name]),
+				SELECTEDVALUE(gold_q4_zone_risk_action[recommended_action]) & ": " & SELECTEDVALUE(gold_q4_zone_risk_action[action_rationale]),
+				"OPS ADVISORY (Shock " & FORMAT([Scenario Shock Value], "+0%;-0%;0%") & "): Reallocate surplus vehicles from contraction zones (Queens/Bronx outer hubs) to Manhattan/Brooklyn Evening Rush surges (" & FORMAT([Scenario Additional Vehicles], "+#,##0;-#,##0;0") & " shift vehicles)."
+			)
+		displayFolder: 04_Risk_And_WhatIf
+		lineageTag: 0d2edf08-dc60-5806-9212-2f02959f449f
+
+	column Placeholder
+		dataType: int64
+		lineageTag: d8b04bd7-a256-56ca-ab99-f3996848adeb
+		summarizeBy: none
+		isHidden
+		sourceColumn: [Value]
+
+	partition '_Forecast_Measures-partition' = calculated
+		mode: import
+		source = SELECTCOLUMNS({1}, "Value", [Value])

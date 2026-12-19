@@ -1,0 +1,150 @@
+table gold_geo_od_matrix
+	lineageTag: 584e665f-f708-5936-88d6-7885873ebcef
+
+	column year_month
+		dataType: string
+		lineageTag: 5400d890-1d79-5b69-bdae-615089596b63
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column fleet_type
+		dataType: string
+		lineageTag: e429d73d-7ffa-58a8-84ff-1218e5f41d67
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+	column pickup_zone_id
+		dataType: int64
+		lineageTag: 3f9eea91-60ce-5152-8361-3c8896daa286
+		summarizeBy: none
+		sourceColumn: pickup_zone_id
+
+	column dropoff_zone_id
+		dataType: int64
+		lineageTag: b65f48ec-276e-5ae2-9609-06fac333b1ba
+		summarizeBy: none
+		sourceColumn: dropoff_zone_id
+
+	column trip_count
+		dataType: int64
+		lineageTag: 951a2b67-ff65-502b-ae39-7f799826ef92
+		summarizeBy: none
+		sourceColumn: trip_count
+
+	column distance_valid_trips
+		dataType: int64
+		lineageTag: 57b3c48b-126f-56bc-a67f-1c7234a27a24
+		summarizeBy: none
+		sourceColumn: distance_valid_trips
+
+	column sum_distance_km
+		dataType: double
+		lineageTag: 91bd468f-c89e-57fe-9c7f-f194e0229463
+		summarizeBy: none
+		sourceColumn: sum_distance_km
+
+	column sum_duration_minutes
+		dataType: double
+		lineageTag: e02da388-735a-51dc-a8a2-d97f180a81b5
+		summarizeBy: none
+		sourceColumn: sum_duration_minutes
+
+	column speed_valid_trips
+		dataType: int64
+		lineageTag: 54d9dd2c-b2f2-598a-a789-fd4ac7c6feb0
+		summarizeBy: none
+		sourceColumn: speed_valid_trips
+
+	column sum_speed_kmh
+		dataType: double
+		lineageTag: c66dc666-ede0-571c-9af7-3ae943cd1a27
+		summarizeBy: none
+		sourceColumn: sum_speed_kmh
+
+	column fare_valid_trips
+		dataType: int64
+		lineageTag: 7d8ef34f-4bd8-5656-9257-b42931270fb9
+		summarizeBy: none
+		sourceColumn: fare_valid_trips
+
+	column sum_fare_usd
+		dataType: double
+		lineageTag: 62feef3f-63fd-5664-867a-aa2773d1f863
+		summarizeBy: none
+		sourceColumn: sum_fare_usd
+
+	column sum_revenue_usd
+		dataType: double
+		lineageTag: f774dbb5-4cfd-5631-ba1f-5f00dd563d57
+		summarizeBy: none
+		sourceColumn: sum_revenue_usd
+
+	column pickup_lat
+		dataType: double
+		lineageTag: 54f52b05-261e-57b8-b8ef-c9493ec072e7
+		summarizeBy: none
+		sourceColumn: pickup_lat
+
+	column pickup_lon
+		dataType: double
+		lineageTag: e48edb17-956a-5754-b3a7-c1f9ed8f892e
+		summarizeBy: none
+		sourceColumn: pickup_lon
+
+	column dropoff_borough
+		dataType: string
+		lineageTag: 0dc75f87-ee0a-5f4d-a663-34c5b6c50490
+		summarizeBy: none
+		sourceColumn: dropoff_borough
+
+	column dropoff_zone_name
+		dataType: string
+		lineageTag: 84d3331f-d7a7-5952-9a77-4f47dac72d50
+		summarizeBy: none
+		sourceColumn: dropoff_zone_name
+
+	column dropoff_lat
+		dataType: double
+		lineageTag: 541441f9-2d2e-59de-a6d1-f94042be3782
+		summarizeBy: none
+		sourceColumn: dropoff_lat
+
+	column dropoff_lon
+		dataType: double
+		lineageTag: 7fe746ee-2c93-5a15-a66d-ff546bb01640
+		summarizeBy: none
+		sourceColumn: dropoff_lon
+
+	column is_intra_borough
+		dataType: boolean
+		lineageTag: 39446184-56eb-51e7-a51e-05c3cea67861
+		summarizeBy: none
+		sourceColumn: is_intra_borough
+
+	column is_self_loop
+		dataType: boolean
+		lineageTag: 7b6e4925-e5ab-5328-abde-891763fbdbde
+		summarizeBy: none
+		sourceColumn: is_self_loop
+
+	partition 'gold_geo_od_matrix-partition' = m
+		mode: import
+		source =
+				let
+					Files = Folder.Contents(pGoldFolderPath),
+					Matched = Table.SelectRows(Files, each Text.Lower([Name]) = "gold_geo_od_matrix.parquet"),
+					EmptySchema = #table(
+						type table [
+							year_month = text, fleet_type = text,
+							pickup_zone_id = Int64.Type, dropoff_zone_id = Int64.Type, trip_count = Int64.Type,
+							distance_valid_trips = Int64.Type, sum_distance_km = number, sum_duration_minutes = number,
+							speed_valid_trips = Int64.Type, sum_speed_kmh = number, fare_valid_trips = Int64.Type,
+							sum_fare_usd = number, sum_revenue_usd = number, pickup_lat = number, pickup_lon = number,
+							dropoff_borough = text, dropoff_zone_name = text, dropoff_lat = number, dropoff_lon = number,
+							is_intra_borough = logical, is_self_loop = logical
+						],
+						{}
+					),
+					Source = if Table.IsEmpty(Matched) then EmptySchema else Parquet.Document(Matched{0}[Content])
+				in
+					Source

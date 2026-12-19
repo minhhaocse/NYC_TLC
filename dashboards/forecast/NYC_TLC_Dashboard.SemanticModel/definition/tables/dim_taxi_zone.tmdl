@@ -1,0 +1,70 @@
+table dim_taxi_zone
+	lineageTag: 2900c33c-305f-5ae7-be47-522d5fcd2b7e
+
+	column location_id
+		dataType: int64
+		lineageTag: 4eda84b7-f535-5d88-afdf-ef25540088cc
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column borough
+		dataType: string
+		lineageTag: 25a65010-22a7-515b-b7cf-504be3bf7aab
+		summarizeBy: none
+		sourceColumn: borough
+
+	column zone_name
+		dataType: string
+		lineageTag: 5527bb6e-6459-585e-8b53-626d333fd7c0
+		summarizeBy: none
+		sourceColumn: zone_name
+
+	column service_zone
+		dataType: string
+		lineageTag: 7f5c5424-701c-595a-bade-a55af4b1b100
+		summarizeBy: none
+		sourceColumn: service_zone
+
+	column centroid_lat
+		dataType: double
+		lineageTag: 80d05332-11ce-5de5-8866-1f3ca06a79da
+		summarizeBy: none
+		sourceColumn: centroid_lat
+
+	column centroid_lon
+		dataType: double
+		lineageTag: e5c8cda5-5936-5e06-bef2-dab6d711dff3
+		summarizeBy: none
+		sourceColumn: centroid_lon
+
+	column area_km2
+		dataType: double
+		lineageTag: 7bd0aa18-4fac-5576-89fb-82f96bbc7dff
+		summarizeBy: none
+		sourceColumn: area_km2
+
+	column is_airport
+		dataType: boolean
+		lineageTag: e7247b56-8cfb-5858-b0b1-23e7c8dda6d3
+		summarizeBy: none
+		sourceColumn: is_airport
+
+	column has_geometry
+		dataType: boolean
+		lineageTag: 2811a652-a26c-511e-9e6f-c378eaf42c7d
+		summarizeBy: none
+		sourceColumn: has_geometry
+
+	column wkt
+		dataType: string
+		lineageTag: 27c9dc1d-ab76-5fd8-a38c-5e3b08640461
+		summarizeBy: none
+		sourceColumn: wkt
+
+	partition 'dim_taxi_zone-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_taxi_zone.parquet"))
+				in
+					Source

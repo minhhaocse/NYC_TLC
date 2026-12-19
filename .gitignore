@@ -18,11 +18,13 @@ logs/*.log
 venv/
 .idea/
 .vscode/
+.venv/
 
 # Keep GIS metadata shapefiles & sample gold for dashboards
 !data/metadata/
 !data/metadata/**
 !data/gold/sample_zone_daily_metrics.parquet
 # Large Power BI & OD Mart files (> 100MB GitHub limit)
-dashboards/geographic/NYC_TLC_Geographic.pbix
 data/gold/powerbi/gold_geo_od_matrix.parquet
+
+video/

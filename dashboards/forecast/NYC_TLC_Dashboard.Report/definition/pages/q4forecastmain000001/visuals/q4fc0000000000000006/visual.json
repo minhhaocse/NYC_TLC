@@ -1,0 +1,160 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "q4fc0000000000000006",
+  "position": {
+    "x": 16,
+    "y": 80,
+    "z": 6000,
+    "height": 104,
+    "width": 1180,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Forecast Pickups (P50)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Forecast Pickups (P50)",
+              "nativeQueryRef": "Q4 Forecast Pickups (P50)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Lift vs Q1-Q3 (%)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Lift vs Q1-Q3 (%)",
+              "nativeQueryRef": "Q4 Lift vs Q1-Q3 (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Forecast Uncertainty Band (%)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Forecast Uncertainty Band (%)",
+              "nativeQueryRef": "Forecast Uncertainty Band (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Champion Model MAE"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Champion Model MAE",
+              "nativeQueryRef": "Champion Model MAE"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "MAE Reduction vs Baseline (%)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.MAE Reduction vs Baseline (%)",
+              "nativeQueryRef": "MAE Reduction vs Baseline (%)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table'"
+                }
+              }
+            },
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "5L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

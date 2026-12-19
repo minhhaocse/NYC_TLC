@@ -1,0 +1,30 @@
+table dim_time_bucket
+	lineageTag: 5cedaada-3b81-513a-859c-9a71b4095794
+
+	column time_bucket
+		dataType: string
+		lineageTag: 0c091e37-31ac-5487-8b2d-a7a5c63c4e9a
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: time_bucket
+
+	column time_bucket_label
+		dataType: string
+		lineageTag: d4d9abce-a741-52b1-9cab-2e36926239e4
+		summarizeBy: none
+		sortByColumn: sort_order
+		sourceColumn: time_bucket_label
+
+	column sort_order
+		dataType: int64
+		lineageTag: 800b36a3-edee-5efd-96b1-8f99f9169cdd
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition 'dim_time_bucket-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_time_bucket.parquet"))
+				in
+					Source
