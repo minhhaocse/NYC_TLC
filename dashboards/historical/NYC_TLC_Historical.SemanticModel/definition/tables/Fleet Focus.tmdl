@@ -1,0 +1,13 @@
+table 'Fleet Focus'
+	lineageTag: 93f4b5c6-1d2e-4f3a-8b9c-0d1e2f3a4b5c
+
+	column Service
+		dataType: string
+		lineageTag: 93f4b5c6-1d2e-4f3a-8b9c-0d1e2f3a4b5d
+		summarizeBy: none
+		sourceColumn: Service
+
+	partition 'Fleet Focus' = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(#"Monthly Fleet",{"Service"}))
+

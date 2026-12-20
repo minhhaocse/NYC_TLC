@@ -1,0 +1,139 @@
+% =============================================================================
+% chapters/ch3_hist_geo.tex — Historical & Geographic Analytics (Monochrome)
+% =============================================================================
+
+\chapter{Historical and Geographic Analytics}
+\label{ch:hist_geo}
+
+This chapter presents the \textbf{Descriptive} and \textbf{Diagnostic} pillars of the unified Power BI platform: \textbf{Module~3.1 (Historical Overview)} establishes data trustworthiness and separates true market momentum from calendar or release artifacts, while \textbf{Module~3.2 (Geographic Analysis)} exposes borough-level concentration, origin--destination rebalancing friction, and 2025 Manhattan CBD congestion relief dynamics.
+
+\section{Historical Overview (Module 3.1)}
+\label{sec:hist}
+
+\textbf{Core Business Question:} \emph{``What happened to NYC for-hire demand across all four fleets from January 2025 through September 2026, what truly drove September 2026 growth, and can executives trust the underlying Silver data?''}
+
+In Power BI, Module~3.1 structures this answer across four dedicated report pages (\emph{02 · Demand Story}, \emph{03 · Drivers \& Calendar}, \emph{04 · Data Reliability}, and \emph{05 · Fleet Playbook}) linked into a four-step executive workflow: \textbf{Guardrails $\rightarrow$ Macro Story $\rightarrow$ Driver Attribution $\rightarrow$ Audit Proof}.
+
+\subsection{Methodological Safeguards}
+
+Two analytical guardrails govern all historical KPIs across Module~3.1:
+\begin{enumerate}
+  \item \textbf{Comparable Fleet Rule:} Because the September 2026 Traditional FHV release was unavailable (83 of 84 monthly datasets published), raw 4-fleet MoM comparisons would artificially deflate growth. All headline MoM and YoY comparisons lock strictly to the three continuously published fleets: \textbf{Yellow + Green + HV-FHV}.
+  \item \textbf{February 2026 Calendar Paradox:} Raw monthly pickups dropped \textbf{$-5.62\%$} from January~2026 to February~2026 because February has only 28 calendar days. Normalizing by calendar days completely reverses the conclusion: daily trip intensity actually \textbf{rose $+4.49\%$}, jumping six positions in 2026 monthly rank. All trend visuals in the Power BI dashboard therefore pair total volume with daily-rate normalization.
+\end{enumerate}
+
+Table~\ref{tab:cal-paradox} quantifies the February~2026 Calendar Paradox as reported in the \emph{Drivers \& Calendar} Power BI view.
+
+\begin{table}[H]
+\centering
+\caption{February 2026 Calendar Paradox: total vs.\ daily rate}
+\label{tab:cal-paradox}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.2cm} R{2.4cm} R{2.3cm} R{2.6cm} Y @{}}
+\toprule
+\textbf{Metric} & \textbf{Jan 2026} & \textbf{Feb 2026} & \textbf{MoM Change} & \textbf{2026 Rank} \\
+\midrule
+Total Monthly Pickups & 24.19M & 22.83M & $-5.62\%$ & Dropped to \textbf{\#9/9} (lowest) \\
+Daily Pickup Rate & 780,000/day & 815,328/day & \textbf{$+4.49\%$} & Jumped to \textbf{\#3/9} (\textbf{+6 ranks}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Demand Trends and Fleet Attribution}
+
+Across the full 21-month window (January~2025 to September~2026), the Delta Lake Silver layer records \textbf{546.39 million clean trips} out of \textbf{558.31 million raw records}. Table~\ref{tab:sep2026-attribution} decomposes \textbf{September 2026} comparable-scope performance (\textbf{24,437,055 pickups}, daily rate \textbf{814,569/day} vs.\ August's \textbf{756,490/day}) into exact MoM and YoY fleet contributions.
+
+\begin{table}[H]
+\centering
+\caption{September 2026 comparable-scope fleet attribution}
+\label{tab:sep2026-attribution}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.0cm} R{2.4cm} R{2.8cm} R{2.8cm} Y @{}}
+\toprule
+\textbf{Fleet} & \textbf{MoM Change (Trips)} & \textbf{MoM (\%)} & \textbf{YoY Change} & \textbf{Share and Attribution} \\
+\midrule
+\textbf{Yellow Taxi} & $+504{,}273$ & $+15.98\%$ & $-168\text{K}$ ($-4.39\%$) & Drove \textbf{51.2\%} of MoM rebound (post-summer business travel) \\
+\textbf{HV-FHV (Uber/Lyft)} & $+476{,}048$ & $+2.35\%$ & $+1.55\text{M}$ ($+8.07\%$) & Commands \textbf{84.84\%} share ($+1.65\text{ pp}$ YoY); drives long-run growth \\
+\textbf{Green Taxi} & $+5{,}533$ & $+14.40\%$ & $-6.04\%$ & Small outer-borough niche; seasonal rebound only \\
+\midrule
+\textbf{Comparable Total} & \textbf{$+985{,}854$} & \textbf{$+4.20\%$} & \textbf{$+1{,}377{,}881$ ($+5.98\%$)} & \textbf{24,437,055} pickups (\textbf{814,569/d} vs.\ Aug 756,490/d) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Cyclical Rebound vs.\ Structural Shift.} The \emph{Drivers \& Calendar} Power BI view exposes a sharp divergence between short-term and structural drivers. \textbf{MoM}, Yellow Taxi led the September~2026 rebound (\textbf{51.2\%} of added rides) as Midtown commuting and corporate travel resumed after August. \textbf{YoY}, however, \textbf{HV-FHV accounted for more than 100\% of net market expansion} ($+1.55\text{M}$ rides, $+8.07\%$), offsetting Yellow ($-168\text{K}$, $-4.39\%$) and Green ($-6.04\%$) erosion.
+
+\subsection{Silver Quality Audit and Fleet Playbook}
+
+The \emph{Data Reliability} Power BI page establishes complete trust in downstream KPIs with a zero-difference accounting identity reconciling raw Bronze ingestion against clean Silver trips and Module~3.2 geographic totals (\textbf{Diff = 0}):
+
+\begin{equation}
+  \underbrace{558.31\text{M}}_{\text{Raw Bronze (83 releases)}}
+  \;=\;
+  \underbrace{546.39\text{M}}_{\text{Clean Silver (97.87\%)}}
+  \;+\;
+  \underbrace{11.92\text{M}}_{\text{Anomalies (2.13\%)}}
+  \;+\;
+  \underbrace{754}_{\text{Outside-Month}}
+  \label{eq:quality-identity}
+\end{equation}
+
+Notably, \textbf{Yellow Taxi taximeter logs generate 53.65\% of all filtered anomalies} despite representing a minority of total trip volume---flagging in-cab hardware meters (zero-distance taps, negative adjustment entries, and unclosed meter runs) as the primary QA remediation target compared to app-based HV-FHV GPS telemetry.
+
+The \emph{Fleet Playbook} page pairs per-fleet Silver retention rates---Traditional FHV (\textbf{99.13\%}), HV-FHV (\textbf{98.76\%}), Green Taxi (\textbf{94.12\%}), and Yellow Taxi (\textbf{93.47\%})---with fleet-specific operational guidance:
+\begin{itemize}
+  \item \textbf{Yellow Taxi:} Capture autumn and spring weekday corporate rebounds along Midtown and airport corridors while strengthening taximeter validation to cut hardware meter anomalies.
+  \item \textbf{HV-FHV (Uber/Lyft):} Sustain structural citywide dominance (84.84\% comparable share) through dynamic outer-borough driver supply balancing.
+  \item \textbf{Green Taxi:} Focus on niche commuter feeder routes in Upper Manhattan, Queens, and Brooklyn where Yellow street-hail presence is restricted.
+  \item \textbf{Traditional FHV:} Flag publication lags explicitly inside governance checks so missing monthly releases never distort executive comparisons.
+\end{itemize}
+
+\section{Geographic Analysis (Module 3.2)}
+\label{sec:geo}
+
+\textbf{Core Business Question:} \emph{``Where are trips and revenues concentrated across NYC's 263 physical Taxi Zones, which origin--destination corridors drive rebalancing friction, and how has the 2025 Manhattan CBD Congestion Relief Zone impacted travel speeds and fee exposure?''}
+
+In Power BI, Module~3.2 serves two primary stakeholder groups---Fleet Operations \& Dispatch managers (optimizing vehicle positioning) and Urban Mobility \& Policy analysts (evaluating congestion pricing)---across three interactive spatial pages: \emph{06 · Geo Demand \& Fleet}, \emph{07 · Geo Net Flow \& OD}, and \emph{08 · Geo Congestion \& CBD}. All maps use official NYC Taxi Zone boundaries reprojected from NY State Plane (EPSG:2263) to WGS84 (EPSG:4326) and paired with a 6.80-million-row origin--destination (OD) fact mart inside Databricks Gold.
+
+\subsection{Spatial Demand and Fleet Share}
+
+Across the full 21-month unified geographic universe (Figure~\ref{fig:app2-geo-demand}), the platform tracks \textbf{546.4 million total pickups} (reconciled at zero difference with Silver), of which \textbf{531,887,437 trips} map to \textbf{6.80 million} active origin--destination (OD) corridors totaling \textbf{\$15.65 billion} in gross revenue. Table~\ref{tab:geo-macro} summarizes the core diagnostic findings displayed across the Power BI \emph{Geo Demand \& Fleet} and \emph{Congestion \& CBD} views.
+
+\begin{table}[H]
+\centering
+\caption{Macro spatial demand and revenue diagnostics}
+\label{tab:geo-macro}
+\small
+\begin{tabularx}{\textwidth}{@{} L{4.2cm} R{3.0cm} Y @{}}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Key Finding} \\
+\midrule
+Total Geographic Pickups & \textbf{546.4M} & Full 21-month universe reconciled at zero difference with Delta Lake Silver. \\
+OD-Matched Trips & \textbf{531.89M} & Across \textbf{6,800,364} active OD corridors (4 ZSTD partitions combined). \\
+Total Gross Revenue & \textbf{\$15.65B} & Combined fare, tip, surcharge, toll, and CBD fee revenue across active fleets. \\
+Avg.\ Fare / Distance & \textbf{\$25.97 / 7.55 km} & Citywide 21-month average across all four fleets (Figure~\ref{fig:app2-geo-demand}). \\
+Fleet Share (All 4 Fleets) & \textbf{78.23\% HV-FHV} & Followed by Yellow (13.89\%), Trad.\ FHV (7.71\%), and Green (0.17\%). \\
+CBD Fees / Penetration & \textbf{\$254.07M / 36.08\%} & Cumulative 2025+ Manhattan CBD Congestion Relief Zone fees (Figure~\ref{fig:app2-geo-cbd}). \\
+Avg.\ Speed / App Wait & \textbf{20.88 km/h / 5.09 min} & Citywide congestion baseline; peak bottlenecks drop below 18~km/h. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Interactive choropleth and Top-N visuals highlight sharp spatial concentration: \textbf{LaGuardia Airport (10.7M pickups)}, \textbf{JFK Airport (10.3M)}, and \textbf{Midtown Center (8.2M)} lead all 263 physical zones (followed by Times Square/Theatre District 7.3M and East Village 6.9M), while outer-borough neighborhoods show flatter, commuter-driven profiles. Weekday demand surges during midday and evening rush windows, whereas weekend activity concentrates across midday leisure and late-night entertainment hours.
+
+\subsection{Origin--Destination Flows and Net Imbalance}
+
+The \emph{Geo Net Flow \& OD} Power BI page (Figure~\ref{fig:app2-geo-netflow}) computes each zone's \textbf{Net Flow} ($\text{Pickups} - \text{Dropoffs}$) across \textbf{546.4M} pickups and dropoffs to pinpoint directional driver imbalances and generate automated dispatch recommendations:
+\begin{itemize}
+  \item \textbf{Automated Rebalancing Action:} The live dispatch banner highlights repositioning idle drivers from \textbf{Newark Airport (EWR, $+$3,026,658 surplus dropoffs)} toward \textbf{JFK Airport (1,299,830 unmet pickup deficit)}.
+  \item \textbf{Top Outbound Corridors:} \textbf{LaGuardia Airport (9.31M trips, 35.43~km/h)}, \textbf{JFK Airport (8.76M, 35.14~km/h)}, and \textbf{Midtown Center (6.70M, 14.50~km/h)} lead citywide outbound flows---exposing stark speed penalties in dense Manhattan cores versus highway airport connectors.
+  \item \textbf{Inter-Borough Mobility Matrix:} Most trips remain intra-borough---\textbf{Manhattan $\rightarrow$ Manhattan (166.54M)}, \textbf{Brooklyn $\rightarrow$ Brooklyn (90.80M)}, and \textbf{Queens $\rightarrow$ Queens (64.03M)}---while \textbf{Manhattan $\rightarrow$ EWR (2.43M)} operates as a strongly one-way outbound corridor driving deadhead return imbalance.
+\end{itemize}
+
+\subsection{Manhattan CBD Fees and Speed Diagnostics}
+
+Launched in January 2025, New York City's Manhattan CBD Congestion Relief Zone imposes tolling on vehicles entering Manhattan south of 60th Street. Across the unified 21-month model (Figure~\ref{fig:app2-geo-cbd}), tracked CBD congestion fees total \textbf{\$254.07 million} with \textbf{36.08\%} trip penetration, alongside a citywide baseline \textbf{average speed of 20.88~km/h} and \textbf{average app wait time of 5.09~minutes}.
+
+The \emph{Congestion Quadrant} (Trip Speed vs.\ App Wait Time) flags priority urban bottlenecks as zones with \textbf{average speed $<$ 18~km/h and app wait time $>$ 4.5~minutes}, isolating dense Midtown and Lower Manhattan corridors during weekday morning and evening rushes.
+
+\textbf{Urban Mobility Policy Diagnostic.} Speed diagnostics confirm persistent weekday rush-hour degradation inside the Manhattan CBD core and major airport feeder arterials compared to outer-borough routes, compressing vehicle turnover rates and raising effective passenger wait times. Tracking \textbf{\$254.07M} in CBD fees by fleet and time bucket equips urban planners to evaluate whether congestion pricing accelerates peak corridor speeds without pricing out essential outer-borough trips.

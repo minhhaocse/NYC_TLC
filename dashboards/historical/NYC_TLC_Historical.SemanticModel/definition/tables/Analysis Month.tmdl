@@ -1,0 +1,33 @@
+table 'Analysis Month'
+	lineageTag: b1431a8a-eda1-44ab-ac3f-938318b0b310
+
+	column MonthStart
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: 10882799-8db8-4236-8ec8-fe155aad6840
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 214df8ac-46f3-470e-9c63-ec26f2331e57
+			defaultHierarchy: LocalDateTable_c4286c24-b7f2-40b3-8829-ab66ffd30a7b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 999f119b-d850-437c-b446-afcc35f99d34
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthStart
+
+	partition 'Analysis Month' = m
+		mode: import
+		source =
+				let
+				    Dates = Table.Distinct(Table.SelectColumns(#"Monthly Fleet",{"MonthStart"})),
+				    Labels = Table.AddColumn(Dates,"Month",each Date.ToText([MonthStart],"MMMM yyyy","en-US"),type text)
+				in
+				    Labels
+

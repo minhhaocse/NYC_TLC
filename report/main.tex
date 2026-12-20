@@ -1,0 +1,58 @@
+% =============================================================================
+% main.tex — CO4033 Final Project Report (Group 06, HCMUT)
+% Theme cloned from Group 08 CO4031 reference report template
+% Compile with MiKTeX: pdflatex main.tex (run twice-thrice for LastPage / TOC)
+% =============================================================================
+
+\documentclass[11pt,a4paper,oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+% --- Cover Page (unnumbered, no running header/footer) ---
+\input{chapters/cover}
+
+% --- Front Matter (roman numerals matching Group 08 order) ---
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{chapters/abstract}
+\input{chapters/abstract_vn}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/abbreviations}
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\clearpage
+
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\clearpage
+
+% --- Main Content (arabic numerals) ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_architecture}
+\input{chapters/ch3_hist_geo}
+\input{chapters/ch4_cluster_forecast}
+\input{chapters/ch5_conclusion}
+\input{chapters/references}
+
+% --- Appendix (styled as "Appendix 1: <Title>", tables A1.1, A1.2 matching Group 08) ---
+\appendix
+\renewcommand{\thechapter}{\arabic{chapter}}
+\titleformat{\chapter}[block]
+  {\normalfont\Large\bfseries\color{black}\raggedright}
+  {Appendix \thechapter:\ }{0pt}{}
+  [\vspace{4pt}{\color{black}\titlerule[0.5pt]}]
+\renewcommand{\thetable}{A\thechapter.\arabic{table}}
+\renewcommand{\thefigure}{A\thechapter.\arabic{figure}}
+\input{chapters/appendix_teamwork}
+\input{chapters/appendix_captures}
+
+\end{document}

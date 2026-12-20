@@ -1,0 +1,13 @@
+table 'Fleet Scope'
+	lineageTag: 80dc3da9-6c22-482d-86e3-5e31343c5cbc
+
+	column Service
+		dataType: string
+		lineageTag: dd008197-729e-4bc1-a14f-e5b8ffff2fc5
+		summarizeBy: none
+		sourceColumn: Service
+
+	partition 'Fleet Scope' = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(#"Monthly Fleet",{"Service"}))
+

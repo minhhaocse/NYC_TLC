@@ -1,0 +1,116 @@
+% =============================================================================
+% chapters/ch4_cluster_forecast.tex — Clustering & Forecasting (Monochrome)
+% =============================================================================
+
+\chapter{Zone Clustering and Demand Forecasting}
+\label{ch:cluster_forecast}
+
+This chapter presents the \textbf{Prescriptive} and \textbf{Predictive} machine learning pillars executed by the dual \textbf{Spark MLlib / Python} analytics engines over the Delta Lake Silver and Databricks Gold layers: \textbf{Module~3.3 (Zone Cluster Outlook)} uncovers latent urban behavioral archetypes across NYC Taxi Zones, while \textbf{Module~3.4 (Q4 Demand Forecast)} delivers leakage-free demand predictions coupled with Little's Law shift capacity planning and stress risk scoring.
+
+\section{Zone Cluster Outlook (Module 3.3)}
+\label{sec:cluster}
+
+\textbf{Core Business Question:} \emph{``Which NYC Taxi Zones behave similarly in demand intensity, trip economics, and temporal rhythm---independent of physical proximity---and what fleet dispatch strategy fits each zone group?''}
+
+In Power BI, Module~3.3 spans three interactive pages (\emph{09 · Spatial Segmentation}, \emph{10 · Profiles \& Fleet Ops}, and \emph{11 · Validation \& 24h Rhythm}). An algorithm toggle switches seamlessly between centroid-based \textbf{K-Means} (full-coverage operational dispatch segmentation) and density-based \textbf{DBSCAN} (anomaly-aware verification benchmark isolating extreme hubs).
+
+\subsection{Behavioral Function Vector}
+
+During Spark feature engineering, raw trip records (Yellow, Green, and HV-FHV) are cleaned of missing values, invalid fares ($\le 0$), and extreme distance and fare outliers using Tukey's \textbf{$1.5\times$IQR rule}. Records are aggregated by pickup zone into a \textbf{6-feature behavioral Function Vector} intentionally \emph{excluding} latitude and longitude so clustering groups zones by \emph{urban function} rather than map proximity:
+
+\begin{enumerate}
+  \item \textbf{Average daily pickups:} $\text{Total Pickups} / \text{Total Days}$ (zone demand intensity).
+  \item \textbf{Pickup-to-dropoff ratio:} $\text{Total Pickups} / \text{Total Dropoffs}$ (net outflow vs.\ inflow imbalance).
+  \item \textbf{Average trip distance:} Mean trip distance in km and mi (long-haul vs.\ short urban hops).
+  \item \textbf{Average tip percentage:} Mean tip-to-fare ratio (rider generosity and corporate card mix).
+  \item \textbf{Weekday rush share:} Percentage of pickups occurring Mon--Fri during 07:00--10:00 and 16:00--19:00.
+  \item \textbf{Late-night weekend share:} Percentage of pickups occurring Fri--Sun during 22:00--04:00.
+\end{enumerate}
+
+Out of 265 lookup IDs, \textbf{261 active zones} possess valid post-IQR trip volume for clustering. The four unassigned IDs are 264 (Unknown), 265 (Outside of NYC), and two car-free ferry-only island zones (103 and 104: Governor's Island, Ellis Island, and Liberty Island). Prior to modeling, Z-score standardization (Eq.~\eqref{eq:zscore}) scales all six features to zero mean and unit variance so high-volume counts do not overpower percentage shares.
+
+\subsection{Clustering Models and Validation}
+
+Two complementary unsupervised algorithms are executed across \textbf{31 continuous periods} (Full 21-month span, Full Year 2025, YTD 2026, quarters, and monthly snapshots; Full-Year~2025 baseline totals \textbf{259,673,095} post-IQR trips, Figure~\ref{fig:app2-cluster-spatial}):
+\begin{itemize}
+  \item \textbf{Primary Model --- K-Means ($K = 4$):} Initialized via \emph{k-means++} with 10 random restarts and fixed random seed for reproducibility. Provides \textbf{100\% coverage} of all 261 active zones for operational dispatch assignment. Full-Year~2025 validation achieves \textbf{Silhouette Score = 0.3753} and \textbf{Within-Cluster SSE = 785.31} (minimum cluster size across all periods = 17 zones).
+  \item \textbf{Density Benchmark --- DBSCAN ($\varepsilon = 1.30$, $\text{min\_samples} = 5$):} Discovers dense baseline clusters without fixing $K$ and isolates extreme hubs and anomalous zones under the executive label \emph{OUT} (replacing numeric $-1$). Full-Year~2025 DBSCAN produces \textbf{2 dense clusters} plus \textbf{29 extreme-hub outliers (\emph{OUT})} with a \textbf{non-noise Silhouette Score = 0.4417}.
+\end{itemize}
+
+\subsection{Cluster Profiles and Fleet Dispatch}
+
+Table~\ref{tab:cluster-profiles} reports the verified Full-Year~2025 K-Means centroid profiles alongside recommended fleet dispatch strategies displayed uniformly across the Databricks Gold Star Schema and the Power BI \emph{Profiles \& Fleet Ops} view.
+
+\begin{table}[H]
+\centering
+\caption{Full-Year 2025 K-Means ($K=4$) cluster profiles}
+\label{tab:cluster-profiles}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} C{0.6cm} L{2.05cm} C{0.75cm} R{0.92cm} R{1.0cm} R{0.95cm} R{0.78cm} R{0.95cm} R{0.95cm} Y @{}}
+\toprule
+\textbf{ID} & \textbf{Zone Group} & \textbf{Zones} & \textbf{Pickup Share} & \textbf{Daily Pickups} & \textbf{Avg Dist. (km)} & \textbf{Avg Tip} & \textbf{Wkday Rush} & \textbf{Wknd Night} & \textbf{Dispatch Strategy} \\
+\midrule
+\textbf{C0} & Airports \& Long-Haul & 28 & 3.05\% & 802.8 & 7.47 & 5.59\% & 20.40\% & 9.81\% & Stage airport/corridor queues; long-haul driver rotation. \\
+\textbf{C1} & High-Demand Core & 31 & 28.18\% & 6,468.3 & 4.65 & 11.15\% & 24.56\% & 8.21\% & Maximize rush-hour turnover; fast curb cycling. \\
+\textbf{C2} & Nightlife \& Entertainment & 32 & 22.32\% & 4,963.1 & 5.49 & 5.57\% & 18.36\% & 16.44\% & Surge supply during 22:00--03:00 Fri--Sun windows. \\
+\textbf{C3} & Residential \& Outer Bor. & 170 & 46.44\% & 1,955.1 & 5.83 & 3.16\% & 26.50\% & 8.14\% & Scheduled morning bookings \& feeder routing. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The 24-hour pickup share curves on the \emph{Validation \& 24h Rhythm} page confirm distinct diurnal signatures: \textbf{C1 (High-Demand Core)} maintains elevated business-day demand with the highest tip rate (11.15\%), \textbf{C2 (Nightlife \& Entertainment)} spikes sharply past 22:00 on weekends (16.44\% late-night share), \textbf{C0 (Airports \& Long-Haul)} exhibits the longest average distance (7.47~km / 4.64~mi) with steady flight-bank arrivals, and \textbf{C3 (Residential \& Outer Boroughs)} dominates zone count (170 zones, 46.44\% total pickups) with strong morning commute peaks (26.50\% weekday rush share). All 31 periods consistently use the finalized cluster taxonomy (\emph{C0 Airports \& Long-Haul}, \emph{C1 High-Demand Core}, \emph{C2 Nightlife \& Entertainment}, \emph{C3 Residential \& Outer Boroughs}, and DBSCAN \emph{OUT}), and assignments enrich the shared \textbf{Zone dimension} inside Databricks Gold for cross-module slicing.
+
+\section{Q4 Demand Forecast (Module 3.4)}
+\label{sec:forecast}
+
+\textbf{Core Business Question:} \emph{``How much trip demand should operators expect in Q4 2025 at zone and shift granularity, which forecasting model generalizes best without data leakage, and how many active vehicles are required under normal and shock scenarios?''}
+
+Fourth-quarter urban mobility experiences pronounced seasonal volatility driven by four overlapping calendar regimes: October peak business travel and commuting, the late-November Thanksgiving dip, the December holiday shopping and tourism surge, and the late-December winter break lull. These shifts affect airports, Midtown offices, residential neighborhoods, and outer sites asymmetrically, making zone-level predictive modeling essential for proactive fleet staffing.
+
+\subsection{Validation Design and Model Benchmark}
+
+Executed inside the dual analytics layer over the Databricks Gold demand mart, the forecasting engine enforces strict \textbf{zero-leakage temporal validation}:
+\begin{itemize}
+  \item \textbf{Training Window:} Exclusively January--September~2025 historical actuals.
+  \item \textbf{Blind Holdout Window:} October--December~2025 (Q4~2025) evaluated across \textbf{263 geographic zones} at \emph{Zone $\times$ Fleet $\times$ Month} granularity.
+\end{itemize}
+
+Five candidate models---spanning naive benchmarks, regularized linear ML, seasonal statistical modeling, and cross-validated ensembling---are compared using Eq.~\eqref{eq:forecast-metrics} (Table~\ref{tab:forecast-benchmark}).
+
+\begin{table}[H]
+\centering
+\caption{Q4 2025 blind holdout model benchmark}
+\label{tab:forecast-benchmark}
+\small
+\begin{tabularx}{\textwidth}{@{} Y L{2.2cm} R{2.0cm} R{1.4cm} R{1.6cm} R{1.4cm} @{}}
+\toprule
+\textbf{Model} & \textbf{Type} & \textbf{MAE (Trips)} & \textbf{WAPE} & \textbf{RMSE} & \textbf{Bias} \\
+\midrule
+Baseline: Last-Month Naive & Benchmark & 8,818.1 & 9.12\% & 12,616.7 & $-7.76\%$ \\
+Baseline: 3-Month Moving Avg & Benchmark & 9,607.0 & 9.94\% & 15,914.6 & $-9.02\%$ \\
+Panel Ridge ML (Calendar) & ML Model & 9,043.9 & 9.36\% & 16,176.9 & $-7.68\%$ \\
+Non-Summer Day-Type Seasonal & Statistical & 6,276.7 & 6.49\% & 9,722.6 & $-4.85\%$ \\
+\textbf{Hybrid Ensemble (Champion)} & \textbf{CV-Tuned} & \textbf{6,276.7} & \textbf{6.49\%} & \textbf{9,722.6} & \textbf{$-4.85\%$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Champion Model Performance and Zero-Diff Reconciliation.} The CV-tuned \textbf{Hybrid Ensemble} reduces MAE by \textbf{$-28.8\%$} relative to Last-Month Naive and \textbf{$-34.7\%$} relative to the 3-Month Moving Average, achieving \textbf{6.49\% WAPE} across all 263 geographic zones. Excluding anomalous summer dip months preserves true autumn weekday/weekend demand ratios, explaining why the Non-Summer Day-Type Seasonal signal outperforms Panel Ridge ML. Automated cross-table reconciliation confirms \textbf{0.00000\% max discrepancy} across all four Q4 forecast marts.
+
+\subsection{Capacity Planning and Shock Simulation}
+
+In Power BI, Module~3.4 spans \emph{12 · Q4 Forecast \& Validation} and \emph{13 · Q4 Fleet \& Risk Ops} (plus a zone-level hover tooltip). At the aggregate Q4~2025 level, the model delivers probabilistic \textbf{P10 / P50 / P90} demand bands and financial projections:
+\begin{itemize}
+  \item \textbf{Projected Q4 2025 P50 Trips:} \textbf{77,869,095} total trips (P10--P90 interval: \textbf{70.11M to 85.62M}, capturing \textbf{98.8\%} of zones within the band).
+  \item \textbf{Projected Q4 2025 Gross Revenue:} \textbf{\$1.947 billion}.
+  \item \textbf{Projected Q4 2025 CBD Congestion Fees:} \textbf{\$37.68 million} (Figure~\ref{fig:app2-forecast-main}).
+\end{itemize}
+
+To convert demand forecasts into executable operational schedules, the \emph{Q4 Fleet \& Risk Ops} page (Figure~\ref{fig:app2-forecast-ops}) integrates three decision-support mechanisms:
+\begin{enumerate}
+  \item \textbf{Little's Law Shift Capacity ($L = \lambda \cdot W$):} For every \emph{Zone $\times$ Fleet $\times$ Day Type $\times$ Time Bucket} segment, predicted hourly arrival rate $\lambda$ is multiplied by expected trip-plus-turnaround duration $W$ to compute the minimum concurrently active vehicle fleet $L$. Across Q4~2025, the system requires \textbf{11,015 average active vehicles}, peaking at \textbf{15,989 concurrent vehicles during Weekday Evening Rush} versus \textbf{5,297 at Night} (a \textbf{3.02$\times$} peak-to-trough ratio).
+  \item \textbf{Composite Stress Risk Score (0--100) \& Driver Reallocation:} Combines predicted demand intensity, peak volatility, uncertainty width ($P90 - P10$), and capacity strain to classify high-stress zones. Repositioning surplus drivers from \textbf{Newark Airport (EWR)} to \textbf{Midtown Center and JFK Airport} closes the \textbf{71K--213K} monthly deficit and yields an estimated \textbf{\$4.2M--\$8.9M} in avoided idle/deadhead costs.
+  \item \textbf{Interactive What-If Shock Simulator:} A disconnected scenario parameter allows operations leads to stress-test demand shocks (winter storms, holiday surges, or transit outages) from \textbf{$-15\%$ to $+30\%$}---including a \textbf{$+20\%$ surge stress test}---and immediately observe recalculated shift fleet requirements and escalated stressed-zone counts.
+\end{enumerate}

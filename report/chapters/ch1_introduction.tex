@@ -1,0 +1,169 @@
+% =============================================================================
+% chapters/ch1_introduction.tex — Introduction
+% =============================================================================
+
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Problem Context and Dataset}
+
+Metropolitan mobility operators, regulators, and urban planners in New York City face an increasingly complex coordination challenge. Every month, hundreds of millions of passenger trips are recorded across four distinct for-hire fleets regulated by the \textbf{New York City Taxi \& Limousine Commission (TLC)}: iconic Yellow Medallion Taxis, Green Boro Taxis serving outer-borough and upper-Manhattan corridors, Traditional For-Hire Vehicles (FHV), and High-Volume For-Hire Vehicles (HV-FHV, primarily Uber and Lyft)~\cite{nyctlc}. Despite open availability on the TLC public distribution portal, turning raw multi-gigabyte trip releases into trustworthy, cross-fleet, decision-ready business intelligence poses substantial engineering and analytical challenges:
+
+\begin{enumerate}
+  \item \textbf{Schema heterogeneity:} Yellow, Green, FHV, and HV-FHV releases use inconsistent attribute names, timestamp keys, fare components, and fee indicators.
+  \item \textbf{Sensor and logging anomalies:} Taximeter resets, negative fares, extreme distances, zero-duration trips, and out-of-range timestamps distort naive aggregations.
+  \item \textbf{Policy and calendar distortions:} The rollout of the 2025 Manhattan Central Business District (CBD) Congestion Relief Zone tolling program, variable month lengths (e.g., 28-day February), and missing fleet releases (September 2026 Traditional FHV) introduce confounding effects that mislead raw trend comparisons.
+  \item \textbf{Scale versus interactivity trade-off:} Standard desktop BI tools struggle to ingest over half a billion raw rows directly, requiring pre-aggregated columnar Star Schema marts backed by distributed lakehouse engines.
+\end{enumerate}
+
+To address these challenges systematically, Group~06 built the \textbf{NYC Taxi Mobility Business Intelligence System} spanning \textbf{21 consecutive months} (\textbf{January 2025 -- September 2026}). Table~\ref{tab:dataset-overview} summarizes the verified dataset scope and metadata inventory.
+
+\begin{table}[H]
+\centering
+\caption{NYC TLC dataset scope and metadata (Jan 2025 -- Sep 2026)}
+\label{tab:dataset-overview}
+\small
+\begin{tabularx}{\textwidth}{@{} L{4.2cm} Y @{}}
+\toprule
+\textbf{Attribute} & \textbf{Specification} \\
+\midrule
+Source Provider & NYC Taxi \& Limousine Commission (monthly trips, live telemetry \& GIS boundaries) \\
+Temporal Coverage & 21 consecutive months: January 2025 through September 2026 \\
+Monthly Release Coverage & \textbf{83 of 84} fleet--month datasets (Sep 2026 Traditional FHV unavailable) \\
+Trip Fleets Included & Yellow Taxi, Green Taxi, Traditional FHV, High-Volume FHV (HV-FHV: Uber/Lyft) \\
+Raw Records (Bronze) & \textbf{558.31 million} trip rows (SHA-256 verified inside RustFS Bronze Layer) \\
+Clean Records (Silver) & \textbf{546.39 million} trips retained (\textbf{97.87\%} retention; 11.92M anomalies + 754 outside-month quarantined) \\
+Geographic Valid Universe & \textbf{546.39M} total pickups (\textbf{531.89M} OD-matched; \textbf{6.80M} OD corridors; \$25.97 avg.\ fare, 7.55~km avg.\ dist.) \\
+Spatial Lookup Table & \textbf{265 total IDs} = \textbf{263 official physical zones} (1--263) + 264 (Unknown) + 265 (Outside of NYC) \\
+Clustered Active Zones & \textbf{261 active zones} (excluding 264/265 and car-free island zones 103/104) \\
+GIS Boundary Reference & NY State Plane (EPSG:2263) reprojected to WGS84 (EPSG:4326) \\
+Policy Fee Tracked & \textbf{\$254.07M} in tracked 2025+ Manhattan CBD Congestion Relief Zone fees \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Zone Count Definitions (265 vs.\ 263 vs.\ 261).} Across the platform, three distinct zone counts appear accurately depending on the analytical layer: \textbf{265} represents all TLC lookup IDs (1--265), \textbf{263} represents official physical NYC Taxi Zone polygons (1--263) excluding catch-all codes 264 (Unknown) and 265 (Outside of NYC), and \textbf{261} represents active clustered zones in Module~3.3 after excluding 264/265 and the two car-free ferry-only island zones (103 and 104: Governor's Island, Ellis Island, and Liberty Island), which contain insufficient valid trip volume for behavioral profiling.
+
+\section{Big Data 4Vs Analysis}
+
+Following the Big Data foundations established in \textbf{CO4033 Chapter~1}~\cite{chau_ch1} and Bahga \& Madisetti~\cite{bahga2019}, Table~\ref{tab:four-vs} classifies the NYC TLC dataset along the four canonical Big Data dimensions---Volume, Velocity, Variety, and Veracity---explaining why single-machine spreadsheets or flat scripts are insufficient.
+
+\begin{table}[H]
+\centering
+\caption{NYC TLC dataset under the Big Data 4Vs framework}
+\label{tab:four-vs}
+\small
+\begin{tabularx}{\textwidth}{@{} L{2.4cm} L{4.2cm} Y @{}}
+\toprule
+\textbf{Dimension} & \textbf{Observed Magnitude} & \textbf{Architectural Response} \\
+\midrule
+\textbf{Volume} & 558.31M raw rows ($\sim$26.6M trips/month avg.); 6.80M OD corridors; 10.58~GB Silver baseline & Exceeds spreadsheet limits (1.04M rows) by $>$500$\times$. Handled by distributed \textbf{Apache Spark}, \textbf{Delta Lake} columnar storage, and \textbf{Databricks} Star Schema pre-aggregation. \\
+\addlinespace
+\textbf{Velocity} & Monthly batch releases (83 datasets) paired with live hourly trip telemetry streams & Combined ingestion via \textbf{Apache Kafka} (real-time stream broker) and \textbf{Apache Airflow} (scheduled batch orchestration) with incremental year/month partitioning. \\
+\addlinespace
+\textbf{Variety} & 4 distinct tabular schemas + spatial lookup table + vector GIS boundaries (EPSG:2263) & Resolved via Spark Broadcast Hash Joins, schema harmonization into 28 unified attributes, CRS reprojection to EPSG:4326, and dual-unit conversion (mi/km). \\
+\addlinespace
+\textbf{Veracity} & 11.92M anomalous rows (2.13\%) + 754 outside-month rows; missing Sep 2026 Trad.\ FHV release & Enforced via Delta Lake ACID transactions, physical quality gates, null imputation, comparable-fleet guardrails, and $1.5\times$IQR outlier filtering. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Theoretical Foundations}
+
+This project integrates core principles taught across the CO4033 curriculum~\cite{chau_ch1,chau_ch2,chau_ch3,chau_ch4,chau_ch5,chau_dm} into an executable enterprise lakehouse.
+
+\subsection{Analytics Maturity Spectrum}
+
+As formalized in \textbf{CO4033 Chapters~2 and~3}~\cite{chau_ch2,chau_ch3} and Sharda et~al.~\cite{sharda2021}, enterprise analytics progresses through four complementary tiers answering progressively higher-value business questions. Each module of our unified Power BI platform maps directly to one tier (Table~\ref{tab:maturity-map}).
+
+\begin{table}[H]
+\centering
+\caption{Platform modules by analytics maturity tier}
+\label{tab:maturity-map}
+\small
+\begin{tabularx}{\textwidth}{@{} L{2.4cm} L{3.3cm} L{3.1cm} Y @{}}
+\toprule
+\textbf{Tier} & \textbf{Guiding Question} & \textbf{Platform Module} & \textbf{Core Techniques Applied} \\
+\midrule
+\textbf{Descriptive} & What happened and is the data trustworthy? & \textbf{3.1 Historical Overview} (Pages 02--05) & Monthly/daily rollups, Comparable Fleet Rule, Calendar Paradox normalization, Silver audit ledger \\
+\addlinespace
+\textbf{Diagnostic} & Where do bottlenecks, imbalances, and tolls occur? & \textbf{3.2 Geographic Analysis} (Pages 06--08) & GIS choropleths, net pickup--dropoff flow, 6.80M OD matrix, speed \& CBD fee diagnostics \\
+\addlinespace
+\textbf{Prescriptive} & How should each zone be operated and dispatched? & \textbf{3.3 Zone Cluster Outlook} (Pages 09--11) & Z-score standardization, K-Means ($K=4$), DBSCAN benchmark, fleet staging playbooks \\
+\addlinespace
+\textbf{Predictive} & What will Q4 demand be, and where is stress risk highest? & \textbf{3.4 Q4 Demand Forecast} (Pages 12--13) & 5-model zero-leakage benchmark, Hybrid Ensemble, Little's Law capacity, what-if shock testing \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Medallion Lakehouse and Star Schema}
+
+Drawing from \textbf{CO4033 Chapter~4} (Business Intelligence Systems)~\cite{chau_ch4} and modern lakehouse design, data storage follows a three-layer \textbf{Medallion Architecture}:
+\begin{itemize}
+  \item \textbf{Bronze Layer (RustFS):} Immutable raw Parquet releases and reference lookup tables preserving full source lineage with SHA-256 verification.
+  \item \textbf{Silver Layer (Delta Lake):} Cleansed, enriched, ACID-compliant Delta / Parquet tables enforcing physical quality gates, null imputation, and outlier removal.
+  \item \textbf{Gold Layer (Databricks):} Business-facing \textbf{dimensional Star Schemas}~\cite{sharda2021,laudon2021} separating compact descriptive dimensions (Zone enriched with Cluster ID, Time, Calendar, Fleet, Day Type, and Time Bucket) from pre-aggregated fact tables (Hourly Demand, Geographic Activity, OD Corridors, Clustering Profiles, and Q4 Demand Predictions). This supports rapid OLAP slicing and cross-module filtering inside Power BI.
+\end{itemize}
+
+\subsection{K-Means and DBSCAN Clustering}
+
+From the CO4033 \textbf{Data Mining Techniques} lectures~\cite{chau_dm} and Han et~al.~\cite{han2012}, unsupervised zone segmentation discovers latent urban functions purely from behavioral features (omitting latitude and longitude so clusters capture \emph{function}, not proximity). Because raw trip counts and percentage shares span incompatible scales, Z-score standardization normalizes each feature $j$ across zones $i$:
+\begin{equation}
+  z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}
+  \label{eq:zscore}
+\end{equation}
+\textbf{K-Means} partitions standardized vectors into $K$ clusters minimizing within-cluster sum of squared errors (inertia):
+\begin{equation}
+  \text{SSE} = \sum_{k=1}^{K} \sum_{z_i \in C_k} \lVert z_i - \mu_k \rVert_2^2
+  \label{eq:kmeans-sse}
+\end{equation}
+Cluster cohesion and separation are evaluated via the \textbf{Silhouette Score} $s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))} \in [-1, 1]$. To prevent extreme hubs (e.g., airports or Midtown transit cores) from distorting centroid placement, \textbf{DBSCAN}~\cite{ester1996} serves as a density-based benchmark, grouping points with at least $\text{minPts}$ neighbors within radius $\varepsilon$ and isolating extreme anomalies as outliers (\emph{OUT}).
+
+\subsection{Demand Forecasting and Little's Law}
+
+Time-series demand forecasting strictly separates historical training windows from blind future holdouts to eliminate data leakage. Model accuracy is quantified via \textbf{Mean Absolute Error (MAE)}, \textbf{Weighted Absolute Percentage Error (WAPE)}, \textbf{Root Mean Squared Error (RMSE)}, and \textbf{Bias}:
+\begin{equation}
+  \text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|, \qquad
+  \text{WAPE} = \frac{\sum_{i=1}^{n}|y_i - \hat{y}_i|}{\sum_{i=1}^{n}y_i}, \qquad
+  \text{Bias} = \frac{\sum_{i=1}^{n}(\hat{y}_i - y_i)}{\sum_{i=1}^{n}y_i}
+  \label{eq:forecast-metrics}
+\end{equation}
+To convert predicted trip counts into actionable fleet supply requirements, the platform applies \textbf{Little's Law}~\cite{little1961} from queueing theory:
+\begin{equation}
+  L = \lambda \cdot W
+  \label{eq:littles-law}
+\end{equation}
+where $L$ denotes the expected number of concurrently active vehicles required in a shift, $\lambda$ is the forecasted trip arrival rate (trips per hour), and $W$ is the mean occupied plus turnaround service duration (hours).
+
+\section{Stakeholders and Scope}
+
+In alignment with \textbf{CO4033 Chapter~5} (Big Data Analytics in Business)~\cite{chau_ch5}, each analytical module directly serves a distinct decision-making persona (Table~\ref{tab:stakeholders}).
+
+\begin{table}[H]
+\centering
+\caption{Stakeholder personas and BI modules}
+\label{tab:stakeholders}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} L{3.0cm} Y @{}}
+\toprule
+\textbf{Stakeholder Persona} & \textbf{Primary Module} & \textbf{Key Decisions Supported} \\
+\midrule
+Fleet Operators \& Dispatchers & 3.1 Historical Overview & Track true MoM/YoY fleet momentum, avoid calendar distortions, monitor taximeter anomaly rates, benchmark market share shifts. \\
+\addlinespace
+Traffic \& Urban Mobility Planners & 3.2 Geographic Analysis & Diagnose pickup/dropoff net flow asymmetries, map OD corridor bottlenecks, measure Manhattan CBD congestion fee exposure and speed impacts. \\
+\addlinespace
+Capacity \& Supply Strategists & 3.3 Zone Cluster Outlook & Group 261 active zones into actionable behavioral archetypes, deploy airport queues, rush-hour turnover, and late-night staging strategies. \\
+\addlinespace
+Operations \& Forecasting Leads & 3.4 Q4 Demand Forecast & Plan Q4 driver shifts using P10/P50/P90 bands and Little's Law, prioritize high-stress zones (0--100 risk score), stress-test demand shocks. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Report Structure.} This report is organized as follows:
+\begin{itemize}
+  \item \textbf{Chapter~\ref{ch:intro} (Introduction):} Problem context, NYC TLC dataset scope, Big Data 4Vs characterization, CO4033 theoretical foundations, and stakeholder personas.
+  \item \textbf{Chapter~\ref{ch:architecture} (System Architecture and Data Pipeline):} Completed eight-layer Medallion Lakehouse architecture, five-stage data pipeline, Silver quality gates, and unified Power BI semantic model.
+  \item \textbf{Chapter~\ref{ch:hist_geo} (Historical and Geographic Analytics):} Descriptive historical trends, methodological safeguards, Silver quality audit (Module~3.1), spatial demand concentration, origin--destination net flows, and Manhattan CBD fee diagnostics (Module~3.2).
+  \item \textbf{Chapter~\ref{ch:cluster_forecast} (Zone Clustering and Demand Forecasting):} Unsupervised behavioral zone segmentation using K-Means and DBSCAN (Module~3.3), leakage-free Q4 demand forecasting, Little's Law shift capacity sizing, and shock simulation (Module~3.4).
+  \item \textbf{Chapter~\ref{ch:conclusion} (Conclusion and Future Work):} Consolidated achievement scorecard, operational and modeling limitations, and future extensions, followed by References, \textbf{Appendix~\ref{app:teamwork}} (Teamwork Report), and \textbf{Appendix~\ref{app:captures}} (Additional Interface Captures).
+\end{itemize}

@@ -1,0 +1,55 @@
+% =============================================================================
+% chapters/appendix_teamwork.tex — Appendix 1: Teamwork Report (100% each)
+% =============================================================================
+
+\chapter{Teamwork Report}
+\label{app:teamwork}
+
+This appendix summarizes the four Group~06 members' agreed responsibilities, concrete deliverables, and milestone verification for the CO4033 submission.
+
+\section{Member Contributions}
+
+Table~\ref{tab:teamwork} records the division of work, student identifiers, deliverables, and contribution level across all four team members.
+
+\begin{table}[H]
+\centering
+\caption{Group 06 member roles and contribution}
+\label{tab:teamwork}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{} L{3.1cm} C{1.45cm} Y C{1.95cm} @{}}
+\toprule
+\textbf{Member} & \textbf{Student ID} & \textbf{Responsibilities and Deliverables} & \textbf{Contribution} \\
+\midrule
+\textbf{\vn{Nguyễn Đặng Minh Trường}} & 2353262 & Kafka/Airflow ingestion \& orchestration, RustFS Bronze layer, Spark quality gates, Delta Lake Silver reconciliation ledger, Module~3.1 Historical Overview (Pages~02--05), and Project Hub integration. & 100\% \\
+\textbf{\vn{Lê Minh Hào}} & 2310846 & GIS boundary reprojection, Spark broadcast hash joins, Databricks Gold Star Schema \& 4-part ZSTD OD partitioning, Module~3.2 Geographic Analysis (Pages~06--08), and CBD congestion diagnostics. & 100\% \\
+\textbf{\vn{Vũ Hoàng Long}} & 2352707 & Spark feature engineering ($1.5\times$IQR filtering, Z-score scaling), Spark MLlib / Python K-Means ($K=4$) and DBSCAN (\emph{OUT}), Zone dimension enrichment, Module~3.3 (Pages~09--11), and final report. & 100\% \\
+\textbf{\vn{Võ Việt Huy}} & 2352417 & Q4 demand forecasting engine, five-model zero-leakage holdout benchmark, Little's Law shift capacity sizing, composite stress risk matrix, and Module~3.4 Q4 Demand Forecast (Pages~12--13). & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Project Milestones}
+
+Table~\ref{tab:milestones} summarizes the five engineering milestones and corresponding verification gates passed during Semester~1, 2026--2027.
+
+\begin{table}[H]
+\centering
+\caption{Key project milestones (Semester 1, 2026--2027)}
+\label{tab:milestones}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{} L{2.8cm} L{3.2cm} Y @{}}
+\toprule
+\textbf{Phase} & \textbf{Key Output} & \textbf{Verification Gate Passed} \\
+\midrule
+Phase 1: Ingestion & Kafka, Airflow \& RustFS & 83/84 monthly releases + telemetry streams verified; 558.31M raw rows stored. \\
+Phase 2: Lakehouse & Spark \& Delta Silver & Broadcast joins \& $1.5\times$IQR filtering; 546.39M clean (97.87\% retention, 0-diff). \\
+Phase 3: Geo \& OD & Databricks Gold Marts & 6.80M OD corridors compressed to 4 ZSTD partitions; zero lost rows. \\
+Phase 4: ML Engines & Clustering \& Forecast & K-Means Sil.\ 0.3753 / DBSCAN 0.4417; 6.49\% WAPE zero-leakage Q4 holdout. \\
+Phase 5: Serving & Unified BI \& Report & 14 Power BI pages, 467 visuals, 36 tables, 36 relationships; final CO4033 report. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "NYC_TLC_Historical"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "86471c35-610c-45cb-9fd6-ca6762c8efd3"
+  }
+}

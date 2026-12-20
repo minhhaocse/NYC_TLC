@@ -1,0 +1,54 @@
+% =============================================================================
+% chapters/ch5_conclusion.tex — Conclusion and Future Work (Completed System)
+% =============================================================================
+
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Summary of Achievements}
+
+This project delivered a completed, end-to-end \textbf{NYC Taxi Mobility Business Intelligence System} integrating hybrid \textbf{Apache Kafka} and \textbf{Apache Airflow} ingestion, \textbf{RustFS} Bronze storage, \textbf{Apache Spark} batch and structured streaming processing, ACID-compliant \textbf{Delta Lake} Silver tables, dual \textbf{Spark MLlib / Python} analytics engines, a \textbf{Databricks} Gold Star Schema warehouse, and a unified \textbf{Microsoft Power BI} executive suite (\textbf{14 pages, 467 visuals, 36 tables, 36 relationships}). Across \textbf{21 months} of real-world urban mobility data (January~2025 -- September~2026, \textbf{558.31 million raw records}), the platform supports executive decision-making across all four analytics maturity tiers.
+
+Table~\ref{tab:scorecard} consolidates the verified headline achievements across all four BI modules.
+
+\begin{table}[H]
+\centering
+\caption{Platform achievement scorecard across modules}
+\label{tab:scorecard}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.1cm} L{2.4cm} L{3.4cm} Y @{}}
+\toprule
+\textbf{Module} & \textbf{Maturity Tier} & \textbf{Key Metric} & \textbf{Decision Impact} \\
+\midrule
+\textbf{3.1 Historical Overview} & Descriptive & 546.39M clean (97.87\%); 0-diff ledger & Eliminates calendar \& missing-release distortions (Feb 2026 paradox; Sep 2026 FHV rule). \\
+\addlinespace
+\textbf{3.2 Geographic Analysis} & Diagnostic & 546.4M pickups; 6.80M OD pairs; \$254.07M CBD & Maps 36.08\% CBD penetration, 20.88~km/h avg.\ speed, and EWR$\to$JFK rebalancing. \\
+\addlinespace
+\textbf{3.3 Zone Cluster Outlook} & Prescriptive & 261 active zones; K-Means Sil.\ 0.3753 & Replaces ad-hoc dispatch with 4 behavioral playbooks + DBSCAN (\emph{OUT}) hub isolation. \\
+\addlinespace
+\textbf{3.4 Q4 Demand Forecast} & Predictive & 6.49\% WAPE; $-28.8\%$ MAE vs.\ Naive & Zero-leakage Q4 forecasts (77.87M P50), Little's Law shift sizing \& shock testing. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations and Lessons Learned}
+
+While the end-to-end platform meets every architectural and analytical objective, four operational and modeling limitations remain noteworthy:
+
+\begin{enumerate}
+  \item \textbf{Exogenous Weather, Event, and Transit Outage Signals:} Current demand forecasting models capture calendar seasonality and day-type behavior accurately, yet external shocks such as heavy precipitation, major stadium events, and sudden subway disruptions are not yet encoded as explicit exogenous features.
+  \item \textbf{Upstream Yellow Taxi Taximeter Noise:} Yellow Taxi taximeter logs still generate \textbf{53.65\%} of all Silver anomalies despite representing a smaller trip share than app-based fleets. Although Delta Lake quality gates cleanly quarantine corrupted rows, upstream hardware validation remains essential at the source.
+  \item \textbf{Sparse Cold-Start Zone--Hour Variance:} Low-volume outer-borough zones exhibit higher relative percentage forecast error during overnight hours due to sparse observations, requiring broader spatial smoothing or hierarchical pooling.
+  \item \textbf{High-Cardinality OD Corridor Footprint:} Serving \textbf{6.80 million} zone-to-zone OD corridors across four fleets and multiple time buckets demands careful ZSTD partitioning and aggregation boundaries to preserve sub-second interactive BI latency under heavy concurrency.
+\end{enumerate}
+
+\section{Future Work}
+
+Building on the completed Medallion Lakehouse foundation, four high-impact extensions are planned for future iterations:
+
+\begin{itemize}
+  \item \textbf{Exogenous Weather and Public-Event Enrichment:} Stream hourly NOAA weather observations, school and federal holiday calendars, and major NYC event schedules through Kafka into the Silver Delta layer to sharpen extreme-day forecast accuracy.
+  \item \textbf{Sub-Hourly Surge and Rebalancing Alerts:} Extend Module~3.4 from monthly zone forecasts to 15-minute and hourly operational horizons triggering proactive driver repositioning alerts ahead of airport flight-bank and nightlife surges.
+  \item \textbf{Spatio-Temporal Graph Neural Networks:} Evaluate graph-based deep learning over the 6.80M OD corridor network to capture cross-zone spillover effects caused by localized congestion and bridge or tunnel closures.
+  \item \textbf{Automated Concept-Drift Monitoring:} Track rolling WAPE, Bias, and Silhouette stability continuously inside Databricks workflows, automatically triggering Spark MLlib and ensemble retraining whenever urban travel patterns shift materially.
+\end{itemize}

@@ -1,0 +1,274 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6d16973fd0058267bf63",
+  "displayName": "01 · Demand Story",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "181L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "1596d41c10a021aca2bc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "406a77860f678aceeb5e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p2d_storycard000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k5mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1k5sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "p1sharedonut00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "06c5839efca269ff7bb1",
+      "target": "0d6f886a7c85659058fb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "1596d41c10a021aca2bc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "406a77860f678aceeb5e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p2d_storycard000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k5mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "p1k5sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "06c5839efca269ff7bb1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1sharedonut00000001",
+      "target": "0d6f886a7c85659058fb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "1596d41c10a021aca2bc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "406a77860f678aceeb5e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p2d_storycard000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k5mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1k5sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "06c5839efca269ff7bb1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d6f886a7c85659058fb",
+      "target": "p1sharedonut00000001",
+      "type": "NoFilter"
+    }
+  ]
+}

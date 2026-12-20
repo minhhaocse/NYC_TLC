@@ -1,0 +1,14 @@
+relationship 7c8d2616-1df9-4e24-99c0-3602b7b5988e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FleetHistory.MonthStart
+	toColumn: LocalDateTable_7fe274ed-c7dd-4a3a-a7a7-89b6ed11e09b.Date
+
+relationship a02b903c-eb39-4814-b3d1-c65ee3db7370
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Monthly Fleet'.MonthStart
+	toColumn: LocalDateTable_4367bb3c-9d0f-4e09-b7cc-5d6daf0ac221.Date
+
+relationship 214df8ac-46f3-470e-9c63-ec26f2331e57
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Analysis Month'.MonthStart
+	toColumn: LocalDateTable_c4286c24-b7f2-40b3-8829-ab66ffd30a7b.Date

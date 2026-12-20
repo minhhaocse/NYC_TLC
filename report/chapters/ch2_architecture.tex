@@ -1,0 +1,108 @@
+% =============================================================================
+% chapters/ch2_architecture.tex — Completed Proposed Architecture (Monochrome)
+% =============================================================================
+
+\chapter{System Architecture and Data Pipeline}
+\label{ch:architecture}
+
+This chapter presents the completed eight-layer Medallion Lakehouse architecture and five-stage end-to-end data pipeline powering the NYC Taxi Mobility Business Intelligence System.
+
+\section{Medallion Lakehouse Architecture}
+
+Figure~\ref{fig:sys-arch} illustrates the complete production architecture integrating hybrid stream-and-batch ingestion (\textbf{Apache Kafka} and \textbf{Apache Airflow}), object storage (\textbf{RustFS} Bronze Layer), distributed \textbf{Apache Spark} batch and structured streaming processing with Broadcast Hash Joins and executor memory caching, ACID-compliant \textbf{Delta Lake} Silver tables, dual \textbf{Spark MLlib / Python} analytics engines, a \textbf{Databricks} Gold Star Schema warehouse, and a unified four-module \textbf{Microsoft Power BI} suite.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/fig_sys_arch.png}
+\caption{Eight-layer Medallion Lakehouse system architecture}
+\label{fig:sys-arch}
+\end{figure}
+
+Table~\ref{tab:tech-stack} summarizes each architectural layer and its operational responsibility inside the completed platform.
+
+\begin{table}[H]
+\centering
+\caption{Core technology stack and selection rationale}
+\label{tab:tech-stack}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.2cm} L{3.4cm} Y @{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Role in System} \\
+\midrule
+Ingestion \& Orch. & Apache Kafka \& Apache Airflow & Kafka streams live hourly trip telemetry; Airflow schedules idempotent monthly TLC batch downloads with SHA-256 verification. \\
+\addlinespace
+Bronze Storage & RustFS (Object Storage) & Retains immutable raw Parquet datasets partitioned by year and month alongside spatial lookup tables and GIS boundaries. \\
+\addlinespace
+Processing Engine & Apache Spark (Batch \& Streaming) & Executes $1.5\times$IQR outlier filtering, null imputation, broadcast hash joins with zone metadata, feature engineering, and executor memory caching. \\
+\addlinespace
+Silver Storage & Delta Lake (ACID Parquet) & Stores cleansed, unified 28-attribute trip tables with ACID guarantees, schema enforcement, time travel, and 97.87\% retention audits. \\
+\addlinespace
+Analytics \& ML & Spark MLlib \& Python (scikit-learn, NumPy) & Runs distributed K-Means ($K=4$) and DBSCAN zone clustering alongside the five-model Q4 forecasting ensemble and Little's Law sizing. \\
+\addlinespace
+Gold \& BI Serving & Databricks Star Schema \& Power BI & Exposes pre-aggregated hourly demand, OD corridor, cluster, and forecast marts serving 14 interactive Power BI pages (467 visuals). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Five-Stage Data Pipeline}
+
+Figure~\ref{fig:five-stage} condenses the operational transformation flow into five sequential stages with two automated write-back loops: clustering enriches the shared Zone dimension with behavioral Cluster IDs, while forecasting writes Q4 predictions back into the Gold Star Schema warehouse.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/fig_five_stage.png}
+\caption{Five-stage NYC TLC end-to-end data pipeline}
+\label{fig:five-stage}
+\end{figure}
+
+\subsection{Silver Quality Gates}
+
+Inside the Apache Spark cleansing stage, heterogeneous raw trip releases are harmonized into a \textbf{28-attribute unified Delta schema} with derived metric fields (trip distance in kilometers, average speed in km/h, trip duration in minutes, and passenger wait time). Records violating physical or business constraints (Table~\ref{tab:quality-gates}) are filtered out and tallied in Delta audit logs, guaranteeing \textbf{zero-difference reconciliation} between raw Bronze counts and clean Silver trips.
+
+\begin{table}[H]
+\centering
+\caption{Silver layer physical and logic quality gates}
+\label{tab:quality-gates}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.6cm} L{4.2cm} Y @{}}
+\toprule
+\textbf{Rule} & \textbf{Threshold / Action} & \textbf{Anomaly Filtered} \\
+\midrule
+Trip Duration & $0.5\text{ min} \le \text{duration} \le 720\text{ min}$ (12 h) & Zero-second accidental taps and unclosed multi-day meter runs. \\
+Average Trip Speed & $\text{speed} \le 100\text{ mph}$ ($160.9\text{ km/h}$) & GPS teleportation glitches and corrupted distance counters. \\
+Monetary Non-Negativity & Fare, tip, tolls, CBD fee $\ge 0$ & Reversed adjustments, negative refunds, and taximeter resets. \\
+Missing Location IDs & Imputed / mapped to Unknown (ID 264) & Preserves valid fare totals without dropping entire trip records. \\
+Wait Time Check (HV-FHV) & Wait time $\ge 0$ min & Inverted request-to-pickup timestamps from mobile dispatch clocks. \\
+Outside-Month Quarantine & Strictly match reporting month & Quarantines \textbf{754} stale/future-dated rows bleeding across releases. \\
+Cluster Outlier Filter & Tukey $1.5\times$IQR (distance \& fare) & Applied prior to Z-score scaling inside Spark feature engineering. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Portable Gold Layer}
+
+The full 21-month origin--destination (OD) fact mart contains \textbf{6,800,364 rows} representing \textbf{531,887,437 valid trips}. To keep analytical artifacts compact and responsive across both Databricks SQL warehouses and desktop BI imports, the Gold layer applies \textbf{ZSTD columnar compression} and horizontally partitions the OD fact mart into \textbf{four sequential time partitions} covering January~2025 through September~2026 (150.5~MB combined). Power BI unions all four partitions transparently during refresh with \textbf{zero lost rows}.
+
+\section{Unified Semantic Model}
+
+All four analytical modules are unified inside a single Microsoft Power BI semantic model backed by \textbf{36 tables}, \textbf{36 star-schema relationships}, \textbf{14 report pages} (13 visible plus 1 hidden hover tooltip), and \textbf{467 visuals}. Parameterized warehouse connections decouple storage from report layout, enabling consistent cross-module filtering. Table~\ref{tab:unified-pages} summarizes the complete page inventory.
+
+\begin{table}[H]
+\centering
+\caption{Unified Power BI project page inventory}
+\label{tab:unified-pages}
+\small
+\begin{tabularx}{\textwidth}{@{} L{3.0cm} L{4.2cm} C{1.6cm} Y @{}}
+\toprule
+\textbf{Module} & \textbf{Pages} & \textbf{Visuals} & \textbf{Purpose} \\
+\midrule
+Project Hub & 01 · Project Hub & 76 & Live system pulse KPIs, pipeline overview, and module launcher. \\
+3.1 Historical & 02--05 (Demand, Drivers, Quality, Fleet) & 201 & Comparable-fleet trends, Calendar Paradox, zero-diff Silver ledger, fleet playbooks. \\
+3.2 Geographic & 06--08 (Demand, Net Flow, CBD) & 90 & GIS choropleths, 6.80M OD matrix, rebalancing friction, CBD fees \& speed. \\
+3.3 Clusters & 09--11 (Spatial, Profiles, 24h) & 56 & K-Means ($K=4$) / DBSCAN (\emph{OUT}) maps, Z-score profiles, 24h rhythm. \\
+3.4 Forecast & 12--13 + Zone Hover Tooltip & 44 & P10/P50/P90 forecasts, 5-model holdout, Little's Law ops, what-if shocks. \\
+\midrule
+\textbf{Total} & \textbf{14 pages (13 visible + 1 tooltip)} & \textbf{467} & \textbf{36 semantic model tables, 36 Star Schema relationships.} \\
+\bottomrule
+\end{tabularx}
+\end{table}

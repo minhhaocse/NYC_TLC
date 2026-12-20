@@ -1,0 +1,150 @@
+% =============================================================================
+% preamble.tex — Monochrome Academic Theme Matching Group 08 Template
+% Compatible with MiKTeX (pdflatex default; xelatex/lualatex also supported)
+% =============================================================================
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5,T1]{fontenc}
+  \usepackage{lmodern}
+  \DeclareRobustCommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+  \newenvironment{vnblock}{\fontencoding{T5}\selectfont}{}
+\else
+  \usepackage{fontspec}
+  \DeclareRobustCommand{\vn}[1]{#1}
+  \newenvironment{vnblock}{}{}
+\fi
+
+% Page geometry (A4 matching Group 08 template; space for BK logo header & ruled footer)
+\usepackage[
+  a4paper,
+  top=2.6cm,
+  bottom=2.3cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=34pt,
+  headsep=14pt,
+  footskip=26pt
+]{geometry}
+
+% Typography & spacing (clean Computer Modern / Latin Modern serif)
+\usepackage{microtype}
+\linespread{1.08}
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2.5pt, topsep=4pt}
+
+% Pure monochrome grayscale palette (no blue boxes or colored accents)
+\usepackage[table]{xcolor}
+\definecolor{diagfill}{HTML}{F5F5F5}
+\definecolor{diagborder}{HTML}{333333}
+\definecolor{diagmuted}{HTML}{666666}
+
+% Graphics, floats, captions (regular serif captions matching Group 08 template)
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small, labelfont=rm, textfont=rm, labelsep=colon, skip=6pt]{caption}
+\usepackage{subcaption}
+
+% Tables, math & lastpage counter
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{lastpage}
+
+% Custom column types for clean ragged-right tabularx tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% TikZ vector diagrams
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc}
+
+% Chapter & Section headings (pure black inline title + thin rule)
+\usepackage{titlesec}
+\titleformat{\chapter}[block]
+  {\normalfont\Large\bfseries\color{black}\raggedright}
+  {Chapter \thechapter:\ }{0pt}{}
+  [\vspace{4pt}{\color{black}\titlerule[0.5pt]}]
+\titlespacing*{\chapter}{0pt}{6pt}{14pt}
+
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\Large\bfseries\color{black}\raggedright}
+  {}{0pt}{}
+  [\vspace{4pt}{\color{black}\titlerule[0.5pt]}]
+\titlespacing*{name=\chapter,numberless}{0pt}{6pt}{14pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{black}}
+  {\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{black}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{black}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2pt}
+
+% Running headers & footers (identical on fancy AND plain pages)
+\usepackage{fancyhdr}
+\newcommand{\hcmutheaderleft}{%
+  \begin{tabular}{@{}m{0.95cm}@{\hspace{0.35cm}}l@{}}%
+    \includegraphics[height=0.82cm]{images/hcmut_logo.png} &%
+    {\ttfamily\bfseries\footnotesize\begin{tabular}{@{}l@{}}%
+      VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY\\%
+      HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY%
+    \end{tabular}}%
+  \end{tabular}%
+}
+\newcommand{\hcmutfooterleft}{{\ttfamily\scriptsize Big Data Analytics and Business Intelligence (CO4033) - Group 06}}
+\newcommand{\hcmutfooterright}{{\ttfamily\scriptsize Page \thepage/\pageref*{LastPage}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\hcmutheaderleft}
+\fancyfoot[L]{\hcmutfooterleft}
+\fancyfoot[R]{\hcmutfooterright}
+\renewcommand{\headrulewidth}{0.55pt}
+\renewcommand{\footrulewidth}{0.55pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\hcmutheaderleft}
+  \fancyfoot[L]{\hcmutfooterleft}
+  \fancyfoot[R]{\hcmutfooterright}
+  \renewcommand{\headrulewidth}{0.55pt}
+  \renewcommand{\footrulewidth}{0.55pt}
+}
+
+% Avoid harsh underfull/overfull lines
+\setlength{\emergencystretch}{2em}
+
+% Convenience macros
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\kpi}[1]{\textbf{#1}}
+
+% Hyperlinks (all black monochrome styling)
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdfusetitle
+]{hyperref}
+\hypersetup{
+  pdftitle={NYC Taxi Mobility Business Intelligence System},
+  pdfauthor={Group 06 - HCMUT CO4033},
+  pdfsubject={Big Data Analytics and Business Intelligence Final Report}
+}

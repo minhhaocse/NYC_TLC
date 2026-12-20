@@ -1,0 +1,6 @@
+expression pGoldFolderPath = "c:\Users\hoang\Downloads\NYC_TLC\data\gold\unified" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 537d652b-8c3d-5e3d-8a8e-5763d66ad003
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

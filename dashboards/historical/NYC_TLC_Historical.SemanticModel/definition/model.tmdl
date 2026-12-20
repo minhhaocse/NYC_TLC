@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["FleetHistory","Monthly Fleet","Analysis Month","Fleet Scope","Fleet Focus","pGoldFolderPath"]
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_e9f8935c-0452-4bd8-92e5-e1ad0b4ebd0f
+ref table FleetHistory
+ref table LocalDateTable_7fe274ed-c7dd-4a3a-a7a7-89b6ed11e09b
+ref table 'Monthly Fleet'
+ref table 'Analysis Month'
+ref table 'Fleet Scope'
+ref table 'Fleet Focus'
+ref table LocalDateTable_4367bb3c-9d0f-4e09-b7cc-5d6daf0ac221
+ref table LocalDateTable_c4286c24-b7f2-40b3-8829-ab66ffd30a7b
+
+ref cultureInfo en-US

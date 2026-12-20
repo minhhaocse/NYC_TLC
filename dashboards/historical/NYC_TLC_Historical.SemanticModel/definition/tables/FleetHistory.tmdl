@@ -1,0 +1,155 @@
+table FleetHistory
+	lineageTag: b9763f84-000f-41a5-ac9e-2572a6772779
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f1591d2c-3db9-49fa-ad9e-66ec4e8f2e8a
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9a32b68-07af-4371-a10d-ac735d4e68c8
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 7c8d2616-1df9-4e24-99c0-3602b7b5988e
+			defaultHierarchy: LocalDateTable_7fe274ed-c7dd-4a3a-a7a7-89b6ed11e09b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column YearMonth
+		dataType: string
+		lineageTag: a8124e2b-9f1a-4c31-91d2-6b54b2c9a101
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fleet
+		dataType: string
+		lineageTag: 47e80aab-5498-4aeb-b7b7-d68088ce8fcb
+		summarizeBy: none
+		sourceColumn: Fleet
+
+		annotation SummarizationSetBy = Automatic
+
+	column Service
+		dataType: string
+		lineageTag: b37c8c42-104e-4d87-8a19-82f01a0e4b02
+		summarizeBy: none
+		sourceColumn: Service
+
+		annotation SummarizationSetBy = Automatic
+
+	column Published
+		dataType: int64
+		formatString: 0
+		lineageTag: faa8ee9c-63c5-441b-82ae-486eaafa92ae
+		summarizeBy: sum
+		sourceColumn: Published
+
+		annotation SummarizationSetBy = Automatic
+
+	column PublishedFleets
+		dataType: int64
+		formatString: 0
+		lineageTag: 89a0efaf-9506-44eb-92c0-6208b77b6096
+		summarizeBy: sum
+		sourceColumn: PublishedFleets
+
+		annotation SummarizationSetBy = Automatic
+
+	column CalendarDays
+		dataType: int64
+		formatString: 0
+		lineageTag: c491d0e5-7b22-415d-a312-907d112d8303
+		summarizeBy: sum
+		sourceColumn: CalendarDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column RawRows
+		dataType: string
+		lineageTag: d7241a91-8a43-4e2f-94bc-109a3e8f6504
+		summarizeBy: none
+		sourceColumn: RawRows
+
+		annotation SummarizationSetBy = Automatic
+
+	column CleanTrips
+		dataType: string
+		lineageTag: 3ecd7c2a-a494-486f-b85e-32e85b6be55a
+		summarizeBy: none
+		sourceColumn: CleanTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column FilteredAnomalies
+		dataType: string
+		lineageTag: e538c1b4-3c99-4a1d-b02e-22c87f3d5405
+		summarizeBy: none
+		sourceColumn: FilteredAnomalies
+
+		annotation SummarizationSetBy = Automatic
+
+	column OutsideMonthRows
+		dataType: string
+		lineageTag: f29047a6-5d11-4b88-8c10-33b419a21906
+		summarizeBy: none
+		sourceColumn: OutsideMonthRows
+
+		annotation SummarizationSetBy = Automatic
+
+	column OutsideMonthFraction
+		dataType: string
+		lineageTag: 1b6c52f8-7e01-43c9-9214-4412c9b38007
+		summarizeBy: none
+		sourceColumn: OutsideMonthFraction
+
+		annotation SummarizationSetBy = Automatic
+
+	column DataRetentionPct
+		dataType: string
+		lineageTag: 2a7d63e9-8f12-42da-8325-5523d0c49108
+		summarizeBy: none
+		sourceColumn: DataRetentionPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column DailyCleanTrips
+		dataType: string
+		lineageTag: 3f8e74fa-9023-41eb-a436-6634e1d50209
+		summarizeBy: none
+		sourceColumn: DailyCleanTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceURL
+		dataType: string
+		lineageTag: 3611e24f-fb9e-4ae3-8cf2-c53dd335e9dd
+		summarizeBy: none
+		sourceColumn: SourceURL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FleetHistory = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents(pGoldFolderPath & "\FleetHistory_audit.csv"), [Delimiter = ",", Columns = 16, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Year", Int64.Type}, {"MonthStart", type date}, {"YearMonth", type text}, {"Fleet", type text}, {"Service", type text}, {"Published", Int64.Type}, {"PublishedFleets", Int64.Type}, {"CalendarDays", Int64.Type}, {"RawRows", type text}, {"CleanTrips", type text}, {"FilteredAnomalies", type text}, {"OutsideMonthRows", type text}, {"OutsideMonthFraction", type text}, {"DataRetentionPct", type text}, {"DailyCleanTrips", type text}, {"SourceURL", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+
