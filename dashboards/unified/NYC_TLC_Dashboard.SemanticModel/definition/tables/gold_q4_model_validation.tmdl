@@ -11,8 +11,8 @@ table gold_q4_model_validation
 		dataType: string
 		lineageTag: aeacdeb6-eec8-56e5-9ccc-e6387a86bf31
 		summarizeBy: none
-		sortByColumn: model_order
 		sourceColumn: model_name
+		sortByColumn: model_order
 
 	column model_order
 		dataType: int64
@@ -74,10 +74,11 @@ table gold_q4_model_validation
 		summarizeBy: none
 		sourceColumn: in_p80_band
 
-	partition 'gold_q4_model_validation-partition' = m
+	partition gold_q4_model_validation-partition = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_model_validation.parquet"))
 				in
 					Source
+

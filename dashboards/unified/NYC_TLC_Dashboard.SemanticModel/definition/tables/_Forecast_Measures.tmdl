@@ -197,11 +197,12 @@ table _Forecast_Measures
 
 	column Placeholder
 		dataType: int64
+		isHidden
 		lineageTag: d8b04bd7-a256-56ca-ab99-f3996848adeb
 		summarizeBy: none
-		isHidden
 		sourceColumn: [Value]
 
-	partition '_Forecast_Measures-partition' = calculated
+	partition _Forecast_Measures-partition = calculated
 		mode: import
 		source = SELECTCOLUMNS({1}, "Value", [Value])
+

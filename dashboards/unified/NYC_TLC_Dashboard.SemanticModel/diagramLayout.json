@@ -341,6 +341,84 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5184.7804951260932,
+            "y": 476.09418017054759
+          },
+          "nodeIndex": "_Forecast_Measures",
+          "nodeLineageTag": "d4433ba3-fccc-5b18-bdca-52943190a894",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5468.7804951260932,
+            "y": 476.09418017054759
+          },
+          "nodeIndex": "gold_q4_model_validation",
+          "nodeLineageTag": "7995f498-fa05-5876-8129-5cf9b138f528",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5752.7804951260932,
+            "y": 476.09418017054759
+          },
+          "nodeIndex": "gold_q4_shift_capacity",
+          "nodeLineageTag": "e47c06f4-02ff-559f-a1e0-1026e13b83eb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6036.7804951260932,
+            "y": 476.09418017054759
+          },
+          "nodeIndex": "gold_q4_zone_forecast",
+          "nodeLineageTag": "2f32a229-16c1-50fb-b40f-5a3198fc6eca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6320.7804951260932,
+            "y": 476.09418017054759
+          },
+          "nodeIndex": "gold_q4_zone_risk_action",
+          "nodeLineageTag": "f9a55fd8-ae3d-5765-9456-926c5ebc6947",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6604.7804951260932,
+            "y": 514.09418017054759
+          },
+          "nodeIndex": "Scenario Shock %",
+          "nodeLineageTag": "c722fc35-3cab-53e6-bb4e-249ee110d1d0",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

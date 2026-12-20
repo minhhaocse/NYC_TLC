@@ -4,9 +4,9 @@
   "position": {
     "x": 806.53,
     "y": 209.72,
-    "width": 764.4,
-    "height": 328.21,
     "z": 11000,
+    "height": 328.21,
+    "width": 764.4,
     "tabOrder": 11000
   },
   "visual": {
@@ -51,6 +51,24 @@
             }
           ]
         },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Forecast Pickups (P50)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Forecast Pickups (P50)",
+              "nativeQueryRef": "Q4 Forecast Pickups (P50)"
+            }
+          ]
+        },
         "X": {
           "projections": [
             {
@@ -65,7 +83,8 @@
                 }
               },
               "queryRef": "_Forecast_Measures.Q4 Lift vs Q1-Q3 (%)",
-              "nativeQueryRef": "Q4 Lift vs Q1-Q3 (%)"
+              "nativeQueryRef": "Q4 Lift vs Q1-Q3 (%)",
+              "active": true
             }
           ]
         },
@@ -84,24 +103,6 @@
               },
               "queryRef": "_Forecast_Measures.Q4 Predicted Wait (min)",
               "nativeQueryRef": "Q4 Predicted Wait (min)"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Forecast_Measures"
-                    }
-                  },
-                  "Property": "Q4 Forecast Pickups (P50)"
-                }
-              },
-              "queryRef": "_Forecast_Measures.Q4 Forecast Pickups (P50)",
-              "nativeQueryRef": "Q4 Forecast Pickups (P50)"
             }
           ]
         }

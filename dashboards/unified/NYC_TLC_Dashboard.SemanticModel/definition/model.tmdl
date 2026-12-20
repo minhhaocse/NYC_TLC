@@ -10,6 +10,7 @@ model Model
 annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_QueryOrder = ["FleetHistory","Monthly Fleet","Analysis Month","Fleet Scope","Fleet Focus","pGoldFolderPath","dim_taxi_zone","dim_calendar","dim_fleet","gold_geo_zone_activity","gold_geo_od_matrix","_Measures","Rank Metric Selector","dim_day_type","dim_time_bucket","pClusterGoldFolderPath","dim_cluster_period","dim_cluster_algorithm","dim_cluster_zone","dim_cluster_feature","dim_metric_selector","gold_cluster_zone_assignments","gold_cluster_centroids","gold_cluster_profile_long","gold_cluster_kpis","gold_cluster_elbow","gold_cluster_hourly_profile","gold_q4_zone_forecast","gold_q4_model_validation","gold_q4_shift_capacity","gold_q4_zone_risk_action"]
+
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table DateTableTemplate_e9f8935c-0452-4bd8-92e5-e1ad0b4ebd0f
@@ -42,7 +43,6 @@ ref table gold_cluster_profile_long
 ref table gold_cluster_kpis
 ref table gold_cluster_elbow
 ref table gold_cluster_hourly_profile
-
 ref table gold_q4_zone_forecast
 ref table gold_q4_model_validation
 ref table gold_q4_shift_capacity

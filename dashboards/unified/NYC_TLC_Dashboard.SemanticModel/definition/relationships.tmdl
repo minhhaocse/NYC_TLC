@@ -142,7 +142,8 @@ relationship a167043c-2ef0-5a11-aebe-0557500d807e
 	toColumn: dim_time_bucket.time_bucket
 
 relationship 3e297f2e-0fcf-5276-a942-a676697a5169
-	fromCardinality: one
 	crossFilteringBehavior: bothDirections
+	fromCardinality: one
 	fromColumn: gold_q4_zone_risk_action.zone_id
 	toColumn: dim_taxi_zone.location_id
+
