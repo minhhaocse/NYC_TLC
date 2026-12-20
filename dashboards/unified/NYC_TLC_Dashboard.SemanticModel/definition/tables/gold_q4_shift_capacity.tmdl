@@ -97,10 +97,11 @@ table gold_q4_shift_capacity
 		summarizeBy: none
 		sourceColumn: q4_predicted_speed_kmh
 
-	partition 'gold_q4_shift_capacity-partition' = m
+	partition gold_q4_shift_capacity-partition = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_shift_capacity.parquet"))
 				in
 					Source
+

@@ -527,13 +527,11 @@ table _Measures
 		displayFolder: 07_Unified_Hub
 		lineageTag: 40d800d6-fa08-5a0f-8bfb-944305e4b34d
 
-	measure 'Hub Forecast P50 Display' =
-			FORMAT([Q4 Forecast Pickups (P50)] / 1000000, "#,##0.00") & "M Q4 P50 (" & FORMAT([Q4 Lift vs Q1-Q3 (%)], "+0.0%;-0.0%;0.0%") & " vs Q1-Q3)"
+	measure 'Hub Forecast P50 Display' = FORMAT([Q4 Forecast Pickups (P50)] / 1000000, "#,##0.00") & "M Q4 P50 (" & FORMAT([Q4 Lift vs Q1-Q3 (%)], "+0.0%;-0.0%;0.0%") & " vs Q1-Q3)"
 		displayFolder: 07_Unified_Hub
 		lineageTag: 29fc19dd-772e-5dcb-96a2-da7bb52f0879
 
-	measure 'Hub Forecast Accuracy Display' =
-			"Holdout WAPE " & FORMAT(CALCULATE([Model WAPE (%)], gold_q4_model_validation[model_name] = "Hybrid Ensemble (Champion)", gold_q4_model_validation[eval_split] = "Out-of-Sample Holdout (Q4 Oct-Dec)"), "0.00%") & " · " & FORMAT(CALCULATE([MAE Reduction vs Baseline (%)], gold_q4_model_validation[eval_split] = "Out-of-Sample Holdout (Q4 Oct-Dec)"), "-0.0%;+0.0%;0.0%") & " MAE vs Naive"
+	measure 'Hub Forecast Accuracy Display' = "Holdout WAPE " & FORMAT(CALCULATE([Model WAPE (%)], gold_q4_model_validation[model_name] = "Hybrid Ensemble (Champion)", gold_q4_model_validation[eval_split] = "Out-of-Sample Holdout (Q4 Oct-Dec)"), "0.00%") & " · " & FORMAT(CALCULATE([MAE Reduction vs Baseline (%)], gold_q4_model_validation[eval_split] = "Out-of-Sample Holdout (Q4 Oct-Dec)"), "-0.0%;+0.0%;0.0%") & " MAE vs Naive"
 		displayFolder: 07_Unified_Hub
 		lineageTag: 8c1c5af2-0321-5632-a04f-7cc116710e04
 

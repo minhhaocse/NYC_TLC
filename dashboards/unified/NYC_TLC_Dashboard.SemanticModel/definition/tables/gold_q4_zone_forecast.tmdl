@@ -121,10 +121,11 @@ table gold_q4_zone_forecast
 		summarizeBy: none
 		sourceColumn: predicted_cbd_fee_usd
 
-	partition 'gold_q4_zone_forecast-partition' = m
+	partition gold_q4_zone_forecast-partition = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_zone_forecast.parquet"))
 				in
 					Source
+

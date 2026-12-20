@@ -707,5 +707,5 @@ table 'Monthly Fleet'
 				in
 				    Table.SelectColumns(Labels, {"MonthStart", "Period", "Year", "MonthNum", "MonthAbbr", "CalendarDays", "Service", "Trips", "RawRows", "FilteredAnomalies", "OutsideMonthRows", "Published"})
 
-	annotation PBI_ResultType = Table
+	annotation PBI_ResultType = Exception
 

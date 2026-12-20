@@ -115,10 +115,11 @@ table gold_q4_zone_risk_action
 		summarizeBy: none
 		sourceColumn: action_rationale
 
-	partition 'gold_q4_zone_risk_action-partition' = m
+	partition gold_q4_zone_risk_action-partition = m
 		mode: import
 		source =
 				let
 					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_zone_risk_action.parquet"))
 				in
 					Source
+

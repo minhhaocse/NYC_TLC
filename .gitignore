@@ -31,3 +31,4 @@ video/
 **/.pbi/cache.abf
 **/.pbi/localSettings.json
 *.abf
+dashboards/geographic/NYC_TLC_Geographic.pbix

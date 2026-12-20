@@ -1,6 +1,6 @@
 # NYC TLC Big Data Lakehouse & BI Analytics Platform
 
-An end-to-end **Big Data Engineering & Business Intelligence** platform built on **Apache Spark (PySpark)**, **scikit-learn**, **Apache Parquet**, **DuckDB**, and **Microsoft Power BI**, implementing a **Medallion Lakehouse Architecture** over **Full Year 2025** New York City Taxi & Limousine Commission (NYC TLC) trip records and GIS spatial boundaries.
+An end-to-end **Big Data Engineering & Business Intelligence** platform built on **Apache Spark (PySpark)**, **scikit-learn**, **Apache Parquet**, **DuckDB**, and **Microsoft Power BI**, implementing a **Medallion Lakehouse Architecture** over **21 consecutive months (`Jan 2025 – Sep 2026`)** of New York City Taxi & Limousine Commission (NYC TLC) trip records and GIS spatial boundaries.
 
 ---
 
@@ -42,11 +42,10 @@ flowchart TD
         FcstML --> GoldFcst["data/gold/powerbi/<br/>• gold_q4_* (4 Parquets + summary JSON)"]
     end
 
-    subgraph BI ["5. Power BI Serving Suite (dashboards/)"]
-        GoldPBI --> P1["1. dashboards/historical/<br/>Historical Overview (Planned)"]
-        GoldPBI --> P2["2. dashboards/geographic/<br/>Geographic Analysis (.pbix)"]
-        GoldCluster --> P3["3. dashboards/cluster/<br/>Zone Cluster Outlook (.pbip)"]
-        GoldFcst --> P4["4. dashboards/forecast/<br/>Q4 Demand Forecast (.pbix / .pbip)"]
+    subgraph BI ["5. Unified Power BI Serving Suite (dashboards/unified/)"]
+        GoldPBI --> Unified["NYC_TLC_Dashboard.pbip (14 Pages)<br/>• 01 Project Hub<br/>• 02-05 Historical Overview (3.1)<br/>• 06-08 Geographic Analysis (3.2)"]
+        GoldCluster --> Unified["NYC_TLC_Dashboard.pbip (14 Pages)<br/>• 09-11 Zone Cluster Outlook (3.3)<br/>• 12-13 Q4 Demand Forecast (3.4)"]
+        GoldFcst --> Unified
     end
 ```
 
@@ -63,25 +62,28 @@ flowchart TD
 
 ```text
 NYC_TLC/
-├── dashboards/                         # BI Deliverables (4 Analytical Pages)
-│   ├── historical/                     # Page 1: Historical Overview (Planned)
-│   ├── geographic/                     # Page 2: Geographic Analysis
+├── dashboards/                         # BI Deliverables
+│   ├── unified/                        # Unified 4-Module Power BI Project (Recommended Entry Point)
+│   │   ├── NYC_TLC_Dashboard.pbip      # 14-page unified workbook (Hub + 3.1 + 3.2 + 3.3 + 3.4)
+│   │   ├── NYC_TLC_Dashboard.Report/
+│   │   ├── NYC_TLC_Dashboard.SemanticModel/
+│   │   ├── setup_local_paths.bat       # Windows 1-click local Parquet path configurator
+│   │   ├── setup_local_paths.py        # Cross-platform local Parquet path configurator
+│   │   └── README.md                   # Detailed PBIP setup & MAX_PATH notes
+│   ├── historical/                     # Standalone Page 1 artifacts (if present)
+│   ├── geographic/                     # Standalone Page 2 backup (.pbix)
 │   │   └── NYC_TLC_Geographic_Backup_v1.pbix
-│   ├── cluster/                        # Page 3: Zone Cluster Outlook
-│   │   ├── NYC_TLC_Zone_Cluster.pbip
-│   │   ├── NYC_TLC_Zone_Cluster.Report/
-│   │   └── NYC_TLC_Zone_Cluster.SemanticModel/
-│   └── forecast/                       # Page 4: Q4 Demand Forecast
-│       ├── NYC_TLC_Q4_Demand_Forecast.pbix
-│       ├── NYC_TLC_Dashboard.pbip
-│       ├── NYC_TLC_Dashboard.Report/
-│       └── NYC_TLC_Dashboard.SemanticModel/
+│   ├── cluster/                        # Standalone Page 3: Zone Cluster Outlook (.pbip)
+│   └── forecast/                       # Standalone Page 4: Q4 Demand Forecast (.pbix / .pbip)
 ├── data/
 │   ├── bronze/                         # Raw Parquet + ingest_manifest.json (gitignored)
 │   ├── silver/                         # Partitioned Silver Parquet + quality_audit_*.json (gitignored)
 │   ├── gold/
+│   │   ├── unified/                    # Unified Gold Star Schema Parquets (< 50 MB each)
+│   │   │   ├── od_parts/               # 4 ZSTD-compressed OD Matrix parts (auto-combined in Power BI)
+│   │   │   └── clustering/             # Unified Cluster Star Schema Parquets
 │   │   ├── clustering/                 # Zone Cluster Outlook Star Schema Parquets
-│   │   ├── powerbi/                    # Geographic Analysis Star Schema Parquets + GeoJSON/TopoJSON
+│   │   ├── powerbi/                    # Geographic & Forecast Gold Parquets + GeoJSON/TopoJSON
 │   │   └── sample_zone_daily_metrics.parquet/
 │   └── metadata/taxi_zones/            # Official TLC lookup CSV & GIS shapefiles
 ├── logs/                               # Centralized pipeline execution logs
@@ -210,25 +212,45 @@ Trained strictly on `Jan – Sep 2025` actuals with zero leakage of `Oct – Dec
 
 ---
 
-## 6. Dashboard Suite Guide (`dashboards/`)
+## 6. Unified Power BI Dashboard Guide (`dashboards/unified/NYC_TLC_Dashboard.pbip`)
 
-| Page | Folder | Status | Description |
-| :--- | :--- | :---: | :--- |
-| **1. Historical Overview** | `dashboards/historical/` | Planned | Monthly/fleet trends & MoM unit economics |
-| **2. Geographic Analysis** | `dashboards/geographic/` | Complete | 3-page Power BI spatial & 2025 CBD suite |
-| **3. Zone Cluster Outlook** | `dashboards/cluster/` | Complete | Power BI `.pbip` K-Means & DBSCAN suite |
-| **4. Q4 Demand Forecast** | `dashboards/forecast/` | Complete | Power BI `.pbix` / `.pbip` Q4 forecast, Little's Law & risk ops |
+All **4 analytical modules** of Group 6 are unified inside **one single Power BI Project (`dashboards/unified/NYC_TLC_Dashboard.pbip`)** containing **14 pages** (`01–13` visible + hidden `TT_Forecast_Zone` tooltip), **467 visuals**, **36 tables**, and **36 relationships**, backed by the **21-month unified window (`2025-01` → `2026-09`)** for Sections `3.1–3.3` and **`Jan–Sep 2025` Train → `Q4 2025` Holdout** for Section `3.4`:
 
-### Large-File Notice (GitHub 100 MB Limit)
-Because GitHub enforces a **100 MB per-file limit**, `dashboards/geographic/NYC_TLC_Geographic.pbix` (`~115.6 MB`) and `data/gold/powerbi/gold_geo_od_matrix.parquet` (`~120.6 MB`) are gitignored and must be copied locally or regenerated via `python -m src.geographic.spark_geo_marts --month all --min-od-trips 5`.
+| Module | Pages | Scope & Key Capabilities |
+| :--- | :---: | :--- |
+| **Project Hub** | `01` | Executive landing page, live system pulse, and 4-module launcher |
+| **3.1 Historical Overview** | `02–05` | Demand Story, Drivers & Calendar Paradox, Silver Data Reliability (`97.87%`), Single-Fleet Playbook |
+| **3.2 Geographic Analysis** | `06–08` | Geo Demand & Fleet, Net Flow & OD Matrix (`6.80M` corridor rows), Traffic Congestion & 2025 CBD Fees |
+| **3.3 Zone Cluster Outlook** | `09–11` | Spatial Segmentation (`K-Means K=4` & `DBSCAN`), Cluster Profiles & Fleet Ops, Validation & 24h Rhythm |
+| **3.4 Q4 Demand Forecast** | `12–13` | Q4 Demand Forecast (`P10/P50/P90`) & 5-Model Holdout Validation (`WAPE = 6.49%`), Fleet Capacity, Risk & What-If Shock |
 
-### Refreshing Power BI Desktop on Another Computer
-- **Geographic Analysis (`dashboards/geographic/NYC_TLC_Geographic_Backup_v1.pbix` or `NYC_TLC_Geographic.pbix`):**
-  Go to **Home → Transform data → Edit parameters** → set **`pGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\powerbi` (no trailing `\`) → click **Refresh**.
-- **Zone Cluster Outlook (`dashboards/cluster/NYC_TLC_Zone_Cluster.pbip`):**
-  Go to **Home → Transform data → Edit parameters** → set **`pClusterGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\clustering` (no trailing `\`) → click **Refresh** → **File → Save as → `.pbix`**.
-- **Q4 Demand Forecast (`dashboards/forecast/NYC_TLC_Q4_Demand_Forecast.pbix` or `NYC_TLC_Dashboard.pbip`):**
-  Go to **Home → Transform data → Edit parameters** → set **`pGoldFolderPath`** to `<your_path>\NYC_TLC\data\gold\powerbi` (no trailing `\`) → click **Refresh** → *(optional)* **File → Save as → `.pbix`**.
+### How to Run the Unified Dashboard on Another Computer (3 Steps)
+
+All Gold Parquet datasets in `data/gold/unified/` are already committed under GitHub's size limit (every file is `< 50 MB`; the large OD table is ZSTD-compressed into **4 parts** inside `data/gold/unified/od_parts/` and automatically recombined in Power BI via `Table.Combine` with zero data loss):
+
+1. **Pull the latest repository:**
+   ```bash
+   git pull origin main
+   ```
+2. **Configure local Parquet paths (one-time setup after clone/pull):**
+   - **Windows:** Double-click **`dashboards/unified/setup_local_paths.bat`**
+   - **Or via terminal:**
+     ```bash
+     python dashboards/unified/setup_local_paths.py
+     ```
+     This updates `pGoldFolderPath` $\to$ `<repo>\data\gold\unified` and `pClusterGoldFolderPath` $\to$ `<repo>\data\gold\unified\clustering` automatically.
+   - *(Manual fallback in Power BI Desktop:* **Home → Transform data → Edit parameters** → set `pGoldFolderPath` and `pClusterGoldFolderPath` without a trailing `\` → **Close & Apply**.)
+3. **Open & Refresh in Power BI Desktop:**
+   - Open **`dashboards/unified/NYC_TLC_Dashboard.pbip`** in **Microsoft Power BI Desktop** (version supporting PBIR/TMDL).
+   - Click **Home → Refresh** to load all tables from `data/gold/unified/` (first refresh takes ~`40–60` seconds due to the `6.8M`-row OD matrix).
+   - *(Optional)* Click **File → Save as → `.pbix`** to export a standalone workbook with embedded data.
+
+> [!NOTE]
+> **Windows `MAX_PATH` Tip:** If opening `.pbip` displays a blank `Untitled` page (caused by a long custom visual filename exceeding Windows' 260-character path limit), clone the repo closer to the drive root (e.g., `D:\NYC_TLC`) or map a short virtual drive before opening:
+> ```cmd
+> subst Y: "<repo-path>\dashboards\unified"
+> ```
+> Then open `Y:\NYC_TLC_Dashboard.pbip`. Do **not** commit `**/.pbi/cache.abf` or `**/.pbi/localSettings.json` (already excluded in `.gitignore`). For additional notes, see [`dashboards/unified/README.md`](dashboards/unified/README.md).
 
 ---
 
