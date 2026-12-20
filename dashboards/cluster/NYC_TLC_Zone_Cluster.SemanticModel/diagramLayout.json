@@ -1,0 +1,178 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1074.589523888696,
+            "y": 487.35148298183822
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "853779c9-dd9d-50d1-b775-ba063d0b51d6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 447.06248766877673,
+            "y": 643.11440661647407
+          },
+          "nodeIndex": "dim_cluster_algorithm",
+          "nodeLineageTag": "25c27b9b-1fa9-54dd-8216-c7f1381fb9d7",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 733.41700400739091,
+            "y": 505.86008692979556
+          },
+          "nodeIndex": "dim_cluster_feature",
+          "nodeLineageTag": "7f08c108-a6a3-5b97-8421-8bd3236ba8d8",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 448.37974618960658,
+            "y": 349.69279708868942
+          },
+          "nodeIndex": "dim_cluster_period",
+          "nodeLineageTag": "41b86cb4-b057-5558-b924-770087a1d774",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 840.589523888696,
+            "y": 178.76812530371251
+          },
+          "nodeIndex": "dim_cluster_zone",
+          "nodeLineageTag": "89ed5ec4-b8ec-5de5-9b61-b6419a7a33d0",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1358.589523888696,
+            "y": 561.35148298183822
+          },
+          "nodeIndex": "dim_metric_selector",
+          "nodeLineageTag": "eaa38aa6-2b67-53a7-bb34-3c519fd57541",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 160.30378618599593,
+            "y": 646.53358636951714
+          },
+          "nodeIndex": "gold_cluster_centroids",
+          "nodeLineageTag": "94827219-dcdc-520f-977f-830f51fd0de5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 624.05146377824087,
+            "y": -50
+          },
+          "nodeIndex": "gold_cluster_elbow",
+          "nodeLineageTag": "43e7aac7-56a5-5c12-8ea8-e6cf0e778b8a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.98714041016842,
+            "y": 0.79269915357417631
+          },
+          "nodeIndex": "gold_cluster_hourly_profile",
+          "nodeLineageTag": "99c700b1-0b0e-5047-ab3e-695e413f45ff",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 170.30410427176685
+          },
+          "nodeIndex": "gold_cluster_kpis",
+          "nodeLineageTag": "ce332a92-8e01-5873-a490-58b1c78c235d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 508.95303066358639,
+            "y": 924.70296596367655
+          },
+          "nodeIndex": "gold_cluster_profile_long",
+          "nodeLineageTag": "40198b97-1022-5169-b15b-ffc8fea4c420",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 796.06999235788965,
+            "y": 710.39995681033452
+          },
+          "nodeIndex": "gold_cluster_zone_assignments",
+          "nodeLineageTag": "9fb734a9-6141-5ad3-a7c1-b477abc08a0b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

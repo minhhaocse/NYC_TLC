@@ -1,1 +1,11 @@
-{"$schema":"https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json","metadata":{"type":"SemanticModel","displayName":"NYC_TLC_Zone_Cluster"},"config":{"version":"2.0","logicalId":"4251aa6e-b85a-57ca-9a57-85b16cf7438f"}}
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NYC_TLC_Zone_Cluster"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4251aa6e-b85a-57ca-9a57-85b16cf7438f"
+  }
+}

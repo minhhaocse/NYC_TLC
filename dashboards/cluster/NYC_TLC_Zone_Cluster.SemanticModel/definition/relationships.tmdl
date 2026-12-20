@@ -49,3 +49,4 @@ relationship 5763bdfe-ac6e-5dfc-a29c-f6cfba010c21
 relationship a0a2048a-f88f-5254-b50c-230239c541cf
 	fromColumn: gold_cluster_profile_long.feature_key
 	toColumn: dim_cluster_feature.feature_key
+

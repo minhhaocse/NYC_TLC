@@ -184,13 +184,13 @@ Processed across **36** partitioned Hive folders (`10.58 GB` Parquet on disk) wi
 
 | Cluster | Zone Group | Zones | Pickup Share | Avg Daily Pickups | Avg Distance (mi) | Avg Tip % | Weekday Rush % | Weekend Night % |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`C0`** | **Transit Hubs** | 28 | 3.05% | 802.8 | 4.64 | 5.59% | 20.40% | 9.81% |
-| **`C1`** | **Midtown Core** | 31 | 28.18% | 6,468.3 | 2.89 | 11.15% | 24.56% | 8.21% |
-| **`C2`** | **Late Night** | 32 | 22.32% | 4,963.1 | 3.41 | 5.57% | 18.36% | 16.44% |
-| **`C3`** | **Outer Suburbs** | 170 | 46.44% | 1,955.1 | 3.62 | 3.16% | 26.50% | 8.14% |
+| **`C0`** | **Airports & Long-Haul** | 28 | 3.05% | 802.8 | 4.64 | 5.59% | 20.40% | 9.81% |
+| **`C1`** | **High-Demand Core** | 31 | 28.18% | 6,468.3 | 2.89 | 11.15% | 24.56% | 8.21% |
+| **`C2`** | **Nightlife & Entertainment** | 32 | 22.32% | 4,963.1 | 3.41 | 5.57% | 18.36% | 16.44% |
+| **`C3`** | **Residential & Outer Boroughs** | 170 | 46.44% | 1,955.1 | 3.62 | 3.16% | 26.50% | 8.14% |
 
 - **K-Means (`K = 4`):** Silhouette Score = `0.3753`, Within-Cluster SSE = `785.31` (minimum cluster size across all 17 periods = `17` zones).
-- **DBSCAN (`eps = 1.30, min_samples = 5`):** `2` dense clusters + `29` extreme-hub/outlier zones (`-1`), Non-Noise Silhouette = `0.4417`.
+- **DBSCAN (`eps = 1.30, min_samples = 5`):** `2` dense clusters + `29` extreme-hub/outlier zones (`OUT`), Non-Noise Silhouette = `0.4417`.
 - **Cross-Page Enrichment:** [dim_taxi_zone.parquet](data/gold/powerbi/dim_taxi_zone.parquet) (`265` rows) is enriched with `cluster_id`, `cluster_group`, and `cluster_label` (`C0=28`, `C1=31`, `C2=32`, `C3=170`, `Unassigned=4`).
 
 ### Q4 Demand Forecast (`Oct – Dec 2025` Blind Holdout — 263 Geographic Zones)

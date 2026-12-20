@@ -100,9 +100,10 @@ table gold_cluster_kpis
 	partition gold_cluster_kpis = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_kpis.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_kpis.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

@@ -5,8 +5,8 @@ table dim_cluster_algorithm
 		dataType: string
 		lineageTag: 3b0ddbd8-8135-50f3-9a3a-43c2b3fb8559
 		summarizeBy: none
-		sortByColumn: sort_order
 		sourceColumn: algorithm
+		sortByColumn: sort_order
 
 		annotation SummarizationSetBy = Automatic
 
@@ -22,9 +22,10 @@ table dim_cluster_algorithm
 	partition dim_cluster_algorithm = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_algorithm.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_algorithm.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

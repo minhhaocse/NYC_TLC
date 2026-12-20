@@ -17,7 +17,7 @@ table _Measures
 		formatString: #,##0.00
 		lineageTag: 152ab048-a359-5a03-8515-e8247c6d9816
 
-	measure 'Cleaned Trips' = SUM('gold_cluster_kpis'[total_cleaned_pickups])
+	measure 'Cleaned Trips' = SUM('gold_cluster_zone_assignments'[total_pickups])
 		formatString: #,##0
 		lineageTag: 3994fc85-dd3f-5b03-acac-caf2035f0567
 
@@ -33,9 +33,9 @@ table _Measures
 		formatString: 0.00
 		lineageTag: 8d01f5fa-7c78-52c4-8f26-f161630d3467
 
-	measure 'Avg Trip Distance (mi)' = AVERAGE('gold_cluster_zone_assignments'[avg_trip_distance])
+	measure 'Avg Trip Distance (km)' = AVERAGE('gold_cluster_zone_assignments'[avg_trip_distance]) * 1.60934
 		formatString: 0.00
-		lineageTag: 97f5ff68-c187-5277-84d2-e2d7a713c831
+		lineageTag: 8b581810-11c9-5a85-8bab-358abe948d02
 
 	measure 'Avg Tip (%)' = AVERAGE('gold_cluster_zone_assignments'[avg_tip_pct])
 		formatString: 0.0
@@ -45,9 +45,9 @@ table _Measures
 		formatString: 0.0
 		lineageTag: 60f852cf-e616-5d0a-b098-5bcb1d4d61d6
 
-	measure 'Late Night Wknd Share (%)' = AVERAGE('gold_cluster_zone_assignments'[late_night_weekend_share])
+	measure 'Late Night Weekend Share (%)' = AVERAGE('gold_cluster_zone_assignments'[late_night_weekend_share])
 		formatString: 0.0
-		lineageTag: 40b68dfe-32ad-50e0-8edb-599f861e715a
+		lineageTag: d2b79db2-133e-5674-bc4a-f54fc26aaaa1
 
 	measure 'Centroid Z-Score' = AVERAGE('gold_cluster_profile_long'[z_score])
 		formatString: +0.00;-0.00;0.00
@@ -60,10 +60,10 @@ table _Measures
 			_metric,
 			"avg_daily_pickups", [Avg Daily Pickups],
 			"pickup_dropoff_ratio", [Pickup/Dropoff Ratio],
-			"avg_trip_distance", [Avg Trip Distance (mi)],
+			"avg_trip_distance", [Avg Trip Distance (km)],
 			"avg_tip_pct", [Avg Tip (%)],
 			"weekday_rush_share", [Weekday Rush Share (%)],
-			"late_night_weekend_share", [Late Night Wknd Share (%)],
+			"late_night_weekend_share", [Late Night Weekend Share (%)],
 			AVERAGE('gold_cluster_zone_assignments'[cluster_code])
 			)
 		formatString: #,##0.00
@@ -81,7 +81,15 @@ table _Measures
 	measure 'Active Scope Banner' =
 			VAR _period = SELECTEDVALUE('dim_cluster_period'[time_period], "All Periods")
 			VAR _algo = SELECTEDVALUE('dim_cluster_algorithm'[algorithm], "K-Means")
-			VAR _boro = SELECTEDVALUE('dim_cluster_zone'[borough], "All Boroughs")
+			VAR _selBoros = COUNTROWS(VALUES('dim_cluster_zone'[borough]))
+			VAR _allBoros = COUNTROWS(ALL('dim_cluster_zone'[borough]))
+			VAR _boro =
+			SWITCH(
+			TRUE(),
+			_selBoros = 1, SELECTEDVALUE('dim_cluster_zone'[borough]),
+			_selBoros >= _allBoros, "All Boroughs",
+			"Multiple Selection (" & _selBoros & ")"
+			)
 			VAR _zones = FORMAT([Active Zones], "#,##0")
 			VAR _noise = [Noise Zones]
 			VAR _trips = FORMAT([Cleaned Trips], "#,##0")
@@ -107,14 +115,13 @@ table _Measures
 		formatString: 0
 		lineageTag: c251eda0-edaf-5902-be1d-7b38ced84473
 
-	measure 'Ops Pickup Share (%)' = AVERAGE('gold_cluster_centroids'[pickup_share_pct])
+	measure 'Ops Pickup Share (%)' = SUM('gold_cluster_centroids'[pickup_share_pct])
 		formatString: 0.0
 		lineageTag: c7d9cbc2-131c-570f-8f78-0d3a529fc5f9
 
 	column Placeholder
-		dataType: int64
+		dataType: string
 		isHidden
-		formatString: 0
 		lineageTag: 998cac0d-6361-5583-b239-204eab7e4a1a
 		summarizeBy: none
 		sourceColumn: Placeholder
@@ -124,9 +131,10 @@ table _Measures
 	partition _Measures = m
 		mode: import
 		source =
-			let
-				Source = #table({"Placeholder"}, {{1}})
-			in
-				Source
+				let
+					Source = #table({"Placeholder"}, {{1}})
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

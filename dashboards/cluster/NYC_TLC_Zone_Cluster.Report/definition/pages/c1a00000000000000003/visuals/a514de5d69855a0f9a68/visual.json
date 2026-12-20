@@ -1,1 +1,204 @@
-{"$schema":"https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json","name":"a514de5d69855a0f9a68","position":{"x":0,"y":86,"z":2000,"height":184,"width":360,"tabOrder":2000},"visual":{"visualType":"cardVisual","drillFilterOtherVisuals":true,"query":{"queryState":{"Data":{"projections":[{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Avg Daily Pickups"}},"queryRef":"_Measures.Avg Daily Pickups","nativeQueryRef":"Avg Daily Pickups"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Pickup/Dropoff Ratio"}},"queryRef":"_Measures.Pickup/Dropoff Ratio","nativeQueryRef":"Pickup/Dropoff Ratio"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Avg Trip Distance (mi)"}},"queryRef":"_Measures.Avg Trip Distance (mi)","nativeQueryRef":"Avg Trip Distance (mi)"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Avg Tip (%)"}},"queryRef":"_Measures.Avg Tip (%)","nativeQueryRef":"Avg Tip (%)"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Weekday Rush Share (%)"}},"queryRef":"_Measures.Weekday Rush Share (%)","nativeQueryRef":"Weekday Rush Share (%)"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Late Night Wknd Share (%)"}},"queryRef":"_Measures.Late Night Wknd Share (%)","nativeQueryRef":"Late Night Wknd Share (%)"}]}}},"objects":{"layout":[{"properties":{"style":{"expr":{"Literal":{"Value":"'Cards'"}}},"orientation":{"expr":{"Literal":{"Value":"0D"}}},"rowCount":{"expr":{"Literal":{"Value":"2L"}}},"columnCount":{"expr":{"Literal":{"Value":"3L"}}},"autoGrid":{"expr":{"Literal":{"Value":"true"}}}}}],"label":[{"properties":{"show":{"expr":{"Literal":{"Value":"true"}}},"fontSize":{"expr":{"Literal":{"Value":"11D"}}}},"selector":{"id":"default"}}],"value":[{"properties":{"fontSize":{"expr":{"Literal":{"Value":"12D"}}},"bold":{"expr":{"Literal":{"Value":"true"}}},"textWrap":{"expr":{"Literal":{"Value":"true"}}}},"selector":{"id":"default"}}]}}}
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a514de5d69855a0f9a68",
+  "position": {
+    "x": 0,
+    "y": 86,
+    "z": 2000,
+    "height": 184,
+    "width": 360,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Daily Pickups"
+                }
+              },
+              "queryRef": "_Measures.Avg Daily Pickups",
+              "nativeQueryRef": "Avg Daily Pickups"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pickup/Dropoff Ratio"
+                }
+              },
+              "queryRef": "_Measures.Pickup/Dropoff Ratio",
+              "nativeQueryRef": "Pickup/Dropoff Ratio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Trip Distance (km)"
+                }
+              },
+              "queryRef": "_Measures.Avg Trip Distance (km)",
+              "nativeQueryRef": "Avg Trip Distance (km)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Tip (%)"
+                }
+              },
+              "queryRef": "_Measures.Avg Tip (%)",
+              "nativeQueryRef": "Avg Tip (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Weekday Rush Share (%)"
+                }
+              },
+              "queryRef": "_Measures.Weekday Rush Share (%)",
+              "nativeQueryRef": "Weekday Rush Share (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Late Night Weekend Share (%)"
+                }
+              },
+              "queryRef": "_Measures.Late Night Weekend Share (%)",
+              "nativeQueryRef": "Late Night Weekend Share (%)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cards'"
+                }
+              }
+            },
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "3L"
+                }
+              }
+            },
+            "autoGrid": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    }
+  }
+}

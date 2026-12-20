@@ -1,1 +1,366 @@
-{"$schema":"https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json","name":"84029770c6b85b68b5e9","position":{"x":0,"y":218,"z":4000,"height":862,"width":1920,"tabOrder":4000},"visual":{"visualType":"shapeMap","drillFilterOtherVisuals":true,"query":{"queryState":{"Category":{"projections":[{"field":{"Column":{"Expression":{"SourceRef":{"Entity":"dim_cluster_zone"}},"Property":"location_id"}},"queryRef":"dim_cluster_zone.location_id","nativeQueryRef":"location_id"}]},"Series":{"projections":[{"field":{"Column":{"Expression":{"SourceRef":{"Entity":"gold_cluster_zone_assignments"}},"Property":"cluster_label"}},"queryRef":"gold_cluster_zone_assignments.cluster_label","nativeQueryRef":"cluster_label"}]}}},"objects":{"shape":[{"properties":{"datasourceType":{"expr":{"Literal":{"Value":"'file_upload'"}}},"map":{"geoJson":{"type":{"expr":{"Literal":{"Value":"'packaged'"}}},"name":{"expr":{"Literal":{"Value":"'nyc_taxi_zones.topojson'"}}},"content":{"expr":{"ResourcePackageItem":{"PackageName":"RegisteredResources","PackageType":1,"ItemName":"nyc_taxi_zones4259516681459834.topojson"}}}},"projectionEnum":{"expr":{"Literal":{"Value":"'albersUsa'"}}}}}}],"zoom":[{"properties":{"autoZoom":{"expr":{"Literal":{"Value":"false"}}},"selectionZoom":{"expr":{"Literal":{"Value":"false"}}},"manualZoom":{"expr":{"Literal":{"Value":"false"}}}}}]},"visualContainerObjects":{"visualTooltip":[{"properties":{"section":{"expr":{"Literal":{"Value":"'c1a00000000000000003'"}}}}}],"title":[{"properties":{"show":{"expr":{"Literal":{"Value":"true"}}},"text":{"expr":{"Literal":{"Value":"'1. Spatial Segmentation — NYC Taxi Zones'"}}},"fontSize":{"expr":{"Literal":{"Value":"13D"}}}}}],"padding":[{"properties":{"top":{"expr":{"Literal":{"Value":"10D"}}},"left":{"expr":{"Literal":{"Value":"12D"}}},"right":{"expr":{"Literal":{"Value":"8D"}}},"bottom":{"expr":{"Literal":{"Value":"8D"}}}}}],"spacing":[{"properties":{"spaceAboveSubtitle":{"expr":{"Literal":{"Value":"0D"}}},"spaceAbovePlotArea":{"expr":{"Literal":{"Value":"0D"}}}}}]}},"filterConfig":{"filters":[{"name":"481707a635e157c18276","field":{"Column":{"Expression":{"SourceRef":{"Entity":"dim_cluster_zone"}},"Property":"has_geometry"}},"type":"Categorical","filter":{"Version":2,"From":[{"Name":"d","Entity":"dim_cluster_zone","Type":0}],"Where":[{"Condition":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"has_geometry"}}],"Values":[[{"Literal":{"Value":"true"}}]]}}}]},"howCreated":"User"}]}}
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "84029770c6b85b68b5e9",
+  "position": {
+    "x": 0,
+    "y": 222,
+    "z": 4000,
+    "height": 858,
+    "width": 1150,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "shapeMap",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_cluster_zone"
+                    }
+                  },
+                  "Property": "location_id"
+                }
+              },
+              "queryRef": "dim_cluster_zone.location_id",
+              "nativeQueryRef": "Zone",
+              "displayName": "Zone"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_cluster_zone_assignments"
+                    }
+                  },
+                  "Property": "cluster_label"
+                }
+              },
+              "queryRef": "gold_cluster_zone_assignments.cluster_label",
+              "nativeQueryRef": "Cluster",
+              "displayName": "Cluster"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_cluster_zone_assignments"
+                  }
+                },
+                "Property": "cluster_label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "shape": [
+        {
+          "properties": {
+            "datasourceType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'file_upload'"
+                }
+              }
+            },
+            "map": {
+              "geoJson": {
+                "type": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'packaged'"
+                    }
+                  }
+                },
+                "name": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'nyc_taxi_zones.topojson'"
+                    }
+                  }
+                },
+                "content": {
+                  "expr": {
+                    "ResourcePackageItem": {
+                      "PackageName": "RegisteredResources",
+                      "PackageType": 1,
+                      "ItemName": "nyc_taxi_zones4259516681459834.topojson"
+                    }
+                  }
+                }
+              }
+            },
+            "projectionEnum": {
+              "expr": {
+                "Literal": {
+                  "Value": "'albersUsa'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "zoom": [
+        {
+          "properties": {
+            "autoZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "manualZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'ReportPage'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'c1a00000000000000003'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'NYC TAXI ZONE CLUSTERS MAP'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "spacing": [
+        {
+          "properties": {
+            "spaceAboveSubtitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "spaceAbovePlotArea": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "481707a635e157c18276",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_cluster_zone"
+              }
+            },
+            "Property": "has_geometry"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_cluster_zone",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "has_geometry"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

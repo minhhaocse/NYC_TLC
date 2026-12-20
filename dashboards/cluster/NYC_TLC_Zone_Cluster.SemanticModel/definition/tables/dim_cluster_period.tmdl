@@ -5,8 +5,8 @@ table dim_cluster_period
 		dataType: string
 		lineageTag: dfec80ca-0edd-50ff-8619-8d7602d2baa9
 		summarizeBy: none
-		sortByColumn: sort_order
 		sourceColumn: time_period
+		sortByColumn: sort_order
 
 		annotation SummarizationSetBy = Automatic
 
@@ -30,9 +30,10 @@ table dim_cluster_period
 	partition dim_cluster_period = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_period.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_period.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

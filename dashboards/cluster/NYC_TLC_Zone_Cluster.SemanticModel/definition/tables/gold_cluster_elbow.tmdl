@@ -39,9 +39,10 @@ table gold_cluster_elbow
 	partition gold_cluster_elbow = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_elbow.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_elbow.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

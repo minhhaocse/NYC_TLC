@@ -1,1 +1,162 @@
-{"$schema":"https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json","name":"52ed6b8141f5543bb7b2","position":{"x":0,"y":84,"z":3000,"height":124,"width":1920,"tabOrder":3000},"visual":{"visualType":"cardVisual","drillFilterOtherVisuals":true,"query":{"queryState":{"Data":{"projections":[{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Chosen Clusters (K)"}},"queryRef":"_Measures.Chosen Clusters (K)","nativeQueryRef":"Chosen Clusters (K)"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Silhouette Score"}},"queryRef":"_Measures.Silhouette Score","nativeQueryRef":"Silhouette Score"},{"field":{"Measure":{"Expression":{"SourceRef":{"Entity":"_Measures"}},"Property":"Within-Cluster SSE"}},"queryRef":"_Measures.Within-Cluster SSE","nativeQueryRef":"Within-Cluster SSE"}]}}},"objects":{"layout":[{"properties":{"style":{"expr":{"Literal":{"Value":"'Cards'"}}},"orientation":{"expr":{"Literal":{"Value":"0D"}}},"rowCount":{"expr":{"Literal":{"Value":"1L"}}},"columnCount":{"expr":{"Literal":{"Value":"3L"}}},"autoGrid":{"expr":{"Literal":{"Value":"true"}}}}}],"label":[{"properties":{"show":{"expr":{"Literal":{"Value":"true"}}},"fontSize":{"expr":{"Literal":{"Value":"11D"}}}},"selector":{"id":"default"}}],"value":[{"properties":{"fontSize":{"expr":{"Literal":{"Value":"26D"}}},"bold":{"expr":{"Literal":{"Value":"true"}}},"textWrap":{"expr":{"Literal":{"Value":"true"}}}},"selector":{"id":"default"}}]}}}
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "52ed6b8141f5543bb7b2",
+  "position": {
+    "x": 0,
+    "y": 104,
+    "z": 3000,
+    "height": 108,
+    "width": 1920,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chosen Clusters (K)"
+                }
+              },
+              "queryRef": "_Measures.Chosen Clusters (K)",
+              "nativeQueryRef": "Chosen Clusters (K)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Silhouette Score"
+                }
+              },
+              "queryRef": "_Measures.Silhouette Score",
+              "nativeQueryRef": "Silhouette Score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Within-Cluster SSE"
+                }
+              },
+              "queryRef": "_Measures.Within-Cluster SSE",
+              "nativeQueryRef": "Within-Cluster SSE"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cards'"
+                }
+              }
+            },
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "3L"
+                }
+              }
+            },
+            "autoGrid": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -214,6 +214,7 @@ table gold_cluster_zone_assignments
 		lineageTag: c825d2a1-a10c-51e7-a7e8-79a6387f7ea4
 		summarizeBy: none
 		sourceColumn: cluster_label
+		sortByColumn: cluster_sort_order
 
 		annotation SummarizationSetBy = Automatic
 
@@ -226,12 +227,25 @@ table gold_cluster_zone_assignments
 
 		annotation SummarizationSetBy = Automatic
 
+	column cluster_sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dc14db61-e14a-592e-8bb4-2e44ddb42d4e
+		summarizeBy: none
+		sourceColumn: cluster_sort_order
+
+		annotation SummarizationSetBy = Automatic
+
 	partition gold_cluster_zone_assignments = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_zone_assignments.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_zone_assignments.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+					AddOrder = Table.AddColumn(Source, "cluster_sort_order", each if Text.StartsWith([cluster_label], "C0") then 1 else if Text.StartsWith([cluster_label], "C1") then 2 else if Text.StartsWith([cluster_label], "C2") then 3 else if Text.StartsWith([cluster_label], "C3") then 4 else if Text.StartsWith([cluster_label], "D0") then 10 else if Text.StartsWith([cluster_label], "D1") then 11 else if Text.StartsWith([cluster_label], "D2") then 12 else if Text.StartsWith([cluster_label], "D3") then 13 else 99, Int64.Type),
+					Sorted = Table.Sort(AddOrder, {{"cluster_sort_order", Order.Ascending}, {"cluster_label", Order.Ascending}})
+				in
+					Sorted
 
 	annotation PBI_ResultType = Table
+

@@ -13,8 +13,8 @@ table dim_metric_selector
 		dataType: string
 		lineageTag: f1da6894-7df9-502d-a048-72a0cf9faa9d
 		summarizeBy: none
-		sortByColumn: sort_order
 		sourceColumn: metric_label
+		sortByColumn: sort_order
 
 		annotation SummarizationSetBy = Automatic
 
@@ -30,9 +30,10 @@ table dim_metric_selector
 	partition dim_metric_selector = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_metric_selector.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_metric_selector.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+

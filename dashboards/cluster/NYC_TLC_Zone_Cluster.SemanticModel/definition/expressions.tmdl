@@ -4,3 +4,4 @@ expression pClusterGoldFolderPath = "C:\Users\hoang\Downloads\NYC_TLC\data\gold\
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Text
+

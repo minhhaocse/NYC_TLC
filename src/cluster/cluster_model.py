@@ -53,33 +53,33 @@ FEATURE_COLS: List[str] = [
 FEATURE_LABELS: Dict[str, str] = {
     "avg_daily_pickups": "Avg Daily Pickups",
     "pickup_dropoff_ratio": "PU/DO Ratio",
-    "avg_trip_distance": "Avg Trip Distance (mi)",
+    "avg_trip_distance": "Avg Trip Distance (km)",
     "avg_tip_pct": "Avg Tip %",
     "weekday_rush_share": "Weekday Rush %",
-    "late_night_weekend_share": "Late Night Wknd %",
+    "late_night_weekend_share": "Late Night Weekend %",
 }
 
 KMEANS_OPS_META: Dict[str, Dict[str, str]] = {
     "C0": {
-        "zone_group": "Transit Hubs",
+        "zone_group": "Airports & Long-Haul",
         "key_characteristics": "Long trip distances, high tip %, steady all-day airport & terminal demand",
         "peak_window": "All-Day / Flight & Rail Waves",
         "dispatch_strategy": "Stage dedicated airport & terminal holding queues; sync driver staging with flight arrival waves.",
     },
     "C1": {
-        "zone_group": "Midtown Core",
+        "zone_group": "High-Demand Core",
         "key_characteristics": "Highest daily pickup volume, short urban hops, dominant weekday rush share",
         "peak_window": "Mon-Fri 07:00-10:00 & 16:00-19:00",
         "dispatch_strategy": "Maximize rush-hour turnover; incentivize rapid short-trip relays and curb staging in Midtown.",
     },
     "C2": {
-        "zone_group": "Late Night",
+        "zone_group": "Nightlife & Entertainment",
         "key_characteristics": "Highest Fri-Sun late-night & weekend share, vibrant nightlife/dining demand",
         "peak_window": "Fri-Sun 22:00-04:00",
         "dispatch_strategy": "Pre-position fleets 22:00-03:00 around nightlife districts; deploy dynamic surge dispatch.",
     },
     "C3": {
-        "zone_group": "Outer Suburbs",
+        "zone_group": "Residential & Outer Boroughs",
         "key_characteristics": "Lower pickup density, directional pickup/dropoff imbalance, longer residential trips",
         "peak_window": "Morning Outbound / Off-Peak Scheduled",
         "dispatch_strategy": "Prioritize pre-scheduled bookings, pooled dispatch, and return-trip pairing to cut deadhead.",
@@ -156,9 +156,9 @@ def calibrate_dbscan_eps(X_scaled: np.ndarray, min_samples: int = 5) -> float:
 
 def describe_dbscan_cluster(cluster_id: str, centroid_z: pd.Series) -> Dict[str, str]:
     """Generates descriptive Zone Group and operational guidance for a DBSCAN cluster."""
-    if cluster_id == "-1":
+    if cluster_id == "OUT":
         return {
-            "zone_group": "Noise / Extreme Hubs",
+            "zone_group": "Outliers / Extreme Hubs",
             "key_characteristics": "Density outliers: airports, extreme Midtown hotspots, or skewed PU/DO zones",
             "peak_window": "Zone-Specific Peaks",
             "dispatch_strategy": "Apply bespoke per-zone rules (dedicated airport queues, event/terminal dispatch) outside standard baselines.",
@@ -167,25 +167,25 @@ def describe_dbscan_cluster(cluster_id: str, centroid_z: pd.Series) -> Dict[str,
     top_feat = str(centroid_z.abs().idxmax())
     sign = "High" if centroid_z[top_feat] >= 0 else "Low"
     feat_name = FEATURE_LABELS.get(top_feat, top_feat)
-    if centroid_z["avg_daily_pickups"] > 0.5:
-        group_suffix = "High-Volume Urban Core"
-        peak = "Weekday Rush & Daytime"
-        strategy = "Maintain steady core fleet circulation with dynamic rebalancing toward adjacent deficit zones."
-    elif centroid_z["late_night_weekend_share"] > 0.5:
-        group_suffix = "Nightlife / Weekend"
+    if centroid_z["late_night_weekend_share"] > 0.5:
+        group_name = "Nightlife Core"
         peak = "Fri-Sun 22:00-04:00"
         strategy = "Stage late-evening weekend coverage and surge incentives around dining and nightlife corridors."
+    elif centroid_z["avg_daily_pickups"] > 0.5:
+        group_name = "High-Volume Core"
+        peak = "Weekday Rush & Daytime"
+        strategy = "Maintain steady core fleet circulation with dynamic rebalancing toward adjacent deficit zones."
     elif centroid_z["avg_trip_distance"] > 0.5:
-        group_suffix = "Long-Haul / Corridor"
+        group_name = "Long-Haul Zones"
         peak = "All-Day & Commuter Waves"
         strategy = "Match long-distance riders with drivers seeking highway/airport return fares."
     else:
-        group_suffix = f"Baseline ({sign} {feat_name})"
+        group_name = "Citywide Baseline"
         peak = "Morning Outbound / Steady"
         strategy = "Serve via scheduled bookings and intra-borough dispatch to minimize empty cruising."
 
     return {
-        "zone_group": f"{cluster_id}: {group_suffix}",
+        "zone_group": group_name,
         "key_characteristics": f"Dense cluster anchored by {sign.lower()} {feat_name} (z={centroid_z[top_feat]:+.2f})",
         "peak_window": peak,
         "dispatch_strategy": strategy,
@@ -274,10 +274,10 @@ def export_powerbi_star_schema_tables(centroids_out: pd.DataFrame, period_order:
     feature_rows = [
         {"feature_key": "avg_daily_pickups", "feature_label": "Avg Daily Pickups", "sort_order": 1},
         {"feature_key": "pickup_dropoff_ratio", "feature_label": "PU/DO Ratio", "sort_order": 2},
-        {"feature_key": "avg_trip_distance", "feature_label": "Avg Distance (mi)", "sort_order": 3},
+        {"feature_key": "avg_trip_distance", "feature_label": "Avg Distance (km)", "sort_order": 3},
         {"feature_key": "avg_tip_pct", "feature_label": "Avg Tip %", "sort_order": 4},
         {"feature_key": "weekday_rush_share", "feature_label": "Weekday Rush %", "sort_order": 5},
-        {"feature_key": "late_night_weekend_share", "feature_label": "Late Night Wknd %", "sort_order": 6},
+        {"feature_key": "late_night_weekend_share", "feature_label": "Late Night Weekend %", "sort_order": 6},
     ]
     dim_feature = pd.DataFrame(feature_rows)
     dim_feature.to_parquet(CLUSTER_GOLD_DIR / "dim_cluster_feature.parquet", index=False)
@@ -287,7 +287,7 @@ def export_powerbi_star_schema_tables(centroids_out: pd.DataFrame, period_order:
             {"metric_id": "cluster_code", "metric_label": "Cluster Assignment", "sort_order": 1},
             {"metric_id": "avg_daily_pickups", "metric_label": "Avg Daily Pickups", "sort_order": 2},
             {"metric_id": "pickup_dropoff_ratio", "metric_label": "Pickup/Dropoff Ratio", "sort_order": 3},
-            {"metric_id": "avg_trip_distance", "metric_label": "Avg Trip Distance (mi)", "sort_order": 4},
+            {"metric_id": "avg_trip_distance", "metric_label": "Avg Trip Distance (km)", "sort_order": 4},
             {"metric_id": "avg_tip_pct", "metric_label": "Avg Tip %", "sort_order": 5},
             {"metric_id": "weekday_rush_share", "metric_label": "Weekday Rush Share %", "sort_order": 6},
             {"metric_id": "late_night_weekend_share", "metric_label": "Late Night Weekend Share %", "sort_order": 7},
@@ -473,17 +473,17 @@ def build_clustering_marts() -> None:
             key=lambda c: float(df_active.loc[db_active_labels == c, "avg_daily_pickups"].mean()),
             reverse=True,
         )
-        db_map: Dict[int, str] = {-1: "-1"}
+        db_map: Dict[int, str] = {-1: "OUT"}
         for idx, raw_c in enumerate(non_noise_ids):
             db_map[int(raw_c)] = f"D{idx}"
 
         db_df = df_p.copy()
         db_df["algorithm"] = "DBSCAN"
         db_df["cluster_id"] = [db_map[int(lbl)] for lbl in db_all_labels]
-        total_noise_zones = int((db_df["cluster_id"] == "-1").sum())
+        total_noise_zones = int((db_df["cluster_id"] == "OUT").sum())
 
         # Build centroid metadata first so we can map zone_group cleanly
-        ordered_db_cids = [f"D{i}" for i in range(len(non_noise_ids))] + (["-1"] if total_noise_zones > 0 else [])
+        ordered_db_cids = [f"D{i}" for i in range(len(non_noise_ids))] + (["OUT"] if total_noise_zones > 0 else [])
         db_group_map: Dict[str, str] = {}
         for cid in ordered_db_cids:
             sub = db_df[db_df["cluster_id"] == cid]
@@ -532,7 +532,7 @@ def build_clustering_marts() -> None:
     assignments_out = pd.concat(assignment_rows, ignore_index=True)
     assignments_out["cluster_label"] = assignments_out["cluster_id"] + " · " + assignments_out["zone_group"]
     assignments_out["cluster_code"] = assignments_out["cluster_id"].map(
-        lambda c: -1 if c == "-1" else int(c[1:])
+        lambda c: -1 if c == "OUT" else int(c[1:])
     ).astype("int64")
 
     centroids_out = pd.DataFrame(centroid_rows)

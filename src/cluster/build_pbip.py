@@ -3,7 +3,7 @@
 Generates a ready-to-open Power BI Project in `dashboards/cluster/`:
 - `NYC_TLC_Zone_Cluster.pbip`
 - `NYC_TLC_Zone_Cluster.SemanticModel/` (TMDL 1601 Star Schema + DAX Measures)
-- `NYC_TLC_Zone_Cluster.Report/` (PBIR 2.0.0 3-page report + hover tooltip)
+- `NYC_TLC_Zone_Cluster.Report/` (PBIR 2.0.0 2-page report + hidden hover tooltip)
 
 Reuses the Fluent2 base theme, custom light theme, and NYC Taxi Zone TopoJSON
 directly from `dashboards/geographic/NYC_TLC_Geographic_Backup_v1.pbix`.
@@ -49,7 +49,6 @@ TOPOJSON_FILE = "nyc_taxi_zones4259516681459834.topojson"
 
 PAGE_SPATIAL_ID = "c1a00000000000000001"
 PAGE_PROFILES_ID = "c1a00000000000000004"
-PAGE_VALIDATION_ID = "c1a00000000000000002"
 PAGE_TOOLTIP_ID = "c1a00000000000000003"
 
 
@@ -70,16 +69,28 @@ def write_text(path: Path, content: str) -> None:
 
 
 def write_json(path: Path, obj: Any) -> None:
-    """Writes compact, deterministic JSON ensuring parent directories exist."""
+    """Writes formatted, deterministic JSON ensuring parent directories exist."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 # ==============================================================================
 # 1. SEMANTIC MODEL (TMDL) GENERATION
 # ==============================================================================
-def build_parquet_partition_m(parquet_filename: str) -> List[str]:
+def build_parquet_partition_m(parquet_filename: str, add_cluster_sort_order: bool = False) -> List[str]:
     """Builds tab-indented Power Query M source reading a Parquet via pClusterGoldFolderPath."""
+    if add_cluster_sort_order:
+        return [
+            f"\tpartition {parquet_filename.removesuffix('.parquet')} = m",
+            "\t\tmode: import",
+            "\t\tsource =",
+            "\t\t\tlet",
+            f'\t\t\t\tSource = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\\{parquet_filename}"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),',
+            '\t\t\t\tAddOrder = Table.AddColumn(Source, "cluster_sort_order", each if Text.StartsWith([cluster_label], "C0") then 1 else if Text.StartsWith([cluster_label], "C1") then 2 else if Text.StartsWith([cluster_label], "C2") then 3 else if Text.StartsWith([cluster_label], "C3") then 4 else if Text.StartsWith([cluster_label], "D0") then 10 else if Text.StartsWith([cluster_label], "D1") then 11 else if Text.StartsWith([cluster_label], "D2") then 12 else if Text.StartsWith([cluster_label], "D3") then 13 else 99, Int64.Type),',
+            '\t\t\t\tSorted = Table.Sort(AddOrder, {{"cluster_sort_order", Order.Ascending}, {"cluster_label", Order.Ascending}})',
+            "\t\t\tin",
+            "\t\t\t\tSorted",
+        ]
     return [
         f"\tpartition {parquet_filename.removesuffix('.parquet')} = m",
         "\t\tmode: import",
@@ -124,7 +135,8 @@ def build_table_tmdl(
         lines.append("\t\tannotation SummarizationSetBy = Automatic")
         lines.append("")
 
-    lines.extend(build_parquet_partition_m(parquet_filename))
+    has_cluster_sort = any(c[0] == "cluster_sort_order" for c in columns)
+    lines.extend(build_parquet_partition_m(parquet_filename, add_cluster_sort_order=has_cluster_sort))
     lines.append("")
     lines.append("\tannotation PBI_ResultType = Table")
     lines.append("")
@@ -156,7 +168,7 @@ def build_measures_tmdl() -> str:
         ),
         (
             "Cleaned Trips",
-            "SUM('gold_cluster_kpis'[total_cleaned_pickups])",
+            "SUM('gold_cluster_zone_assignments'[total_pickups])",
             "#,##0",
         ),
         (
@@ -175,8 +187,8 @@ def build_measures_tmdl() -> str:
             "0.00",
         ),
         (
-            "Avg Trip Distance (mi)",
-            "AVERAGE('gold_cluster_zone_assignments'[avg_trip_distance])",
+            "Avg Trip Distance (km)",
+            "AVERAGE('gold_cluster_zone_assignments'[avg_trip_distance]) * 1.60934",
             "0.00",
         ),
         (
@@ -190,7 +202,7 @@ def build_measures_tmdl() -> str:
             "0.0",
         ),
         (
-            "Late Night Wknd Share (%)",
+            "Late Night Weekend Share (%)",
             "AVERAGE('gold_cluster_zone_assignments'[late_night_weekend_share])",
             "0.0",
         ),
@@ -208,10 +220,10 @@ def build_measures_tmdl() -> str:
 				_metric,
 				"avg_daily_pickups", [Avg Daily Pickups],
 				"pickup_dropoff_ratio", [Pickup/Dropoff Ratio],
-				"avg_trip_distance", [Avg Trip Distance (mi)],
+				"avg_trip_distance", [Avg Trip Distance (km)],
 				"avg_tip_pct", [Avg Tip (%)],
 				"weekday_rush_share", [Weekday Rush Share (%)],
-				"late_night_weekend_share", [Late Night Wknd Share (%)],
+				"late_night_weekend_share", [Late Night Weekend Share (%)],
 				AVERAGE('gold_cluster_zone_assignments'[cluster_code])
 			)
 			""".strip(),
@@ -233,7 +245,15 @@ def build_measures_tmdl() -> str:
             """
 			VAR _period = SELECTEDVALUE('dim_cluster_period'[time_period], "All Periods")
 			VAR _algo = SELECTEDVALUE('dim_cluster_algorithm'[algorithm], "K-Means")
-			VAR _boro = SELECTEDVALUE('dim_cluster_zone'[borough], "All Boroughs")
+			VAR _selBoros = COUNTROWS(VALUES('dim_cluster_zone'[borough]))
+			VAR _allBoros = COUNTROWS(ALL('dim_cluster_zone'[borough]))
+			VAR _boro =
+				SWITCH(
+					TRUE(),
+					_selBoros = 1, SELECTEDVALUE('dim_cluster_zone'[borough]),
+					_selBoros >= _allBoros, "All Boroughs",
+					"Multiple Selection (" & _selBoros & ")"
+				)
 			VAR _zones = FORMAT([Active Zones], "#,##0")
 			VAR _noise = [Noise Zones]
 			VAR _trips = FORMAT([Cleaned Trips], "#,##0")
@@ -265,7 +285,7 @@ def build_measures_tmdl() -> str:
         ),
         (
             "Ops Pickup Share (%)",
-            "AVERAGE('gold_cluster_centroids'[pickup_share_pct])",
+            "SUM('gold_cluster_centroids'[pickup_share_pct])",
             "0.0",
         ),
     ]
@@ -436,8 +456,9 @@ def write_semantic_model() -> None:
                 ("algorithm", "string", {}),
                 ("cluster_id", "string", {}),
                 ("zone_group", "string", {}),
-                ("cluster_label", "string", {}),
+                ("cluster_label", "string", {"sortByColumn": "cluster_sort_order"}),
                 ("cluster_code", "int64", {"formatString": "0"}),
+                ("cluster_sort_order", "int64", {"isHidden": True, "formatString": "0"}),
             ],
         ),
         (
@@ -446,7 +467,7 @@ def write_semantic_model() -> None:
             [
                 ("time_period", "string", {}),
                 ("algorithm", "string", {}),
-                ("cluster_id", "string", {}),
+                ("cluster_id", "string", {"sortByColumn": "cluster_sort_order"}),
                 ("zone_group", "string", {}),
                 ("zone_count", "int64", {"formatString": "0", "summarizeBy": "sum"}),
                 ("total_pickups", "int64", {"formatString": "#,##0", "summarizeBy": "sum"}),
@@ -466,7 +487,8 @@ def write_semantic_model() -> None:
                 ("z_weekday_rush_share", "double", {"formatString": "0.00"}),
                 ("raw_late_night_weekend_share", "double", {"formatString": "0.0"}),
                 ("z_late_night_weekend_share", "double", {"formatString": "0.00"}),
-                ("cluster_label", "string", {}),
+                ("cluster_label", "string", {"sortByColumn": "cluster_sort_order"}),
+                ("cluster_sort_order", "int64", {"isHidden": True, "formatString": "0"}),
             ],
         ),
         (
@@ -477,12 +499,13 @@ def write_semantic_model() -> None:
                 ("algorithm", "string", {}),
                 ("cluster_id", "string", {}),
                 ("zone_group", "string", {}),
-                ("cluster_label", "string", {}),
+                ("cluster_label", "string", {"sortByColumn": "cluster_sort_order"}),
                 ("feature_key", "string", {}),
                 ("feature_label", "string", {}),
                 ("feature_order", "int64", {"formatString": "0"}),
                 ("z_score", "double", {"formatString": "+0.00;-0.00;0.00"}),
                 ("raw_mean", "double", {"formatString": "#,##0.00"}),
+                ("cluster_sort_order", "int64", {"isHidden": True, "formatString": "0"}),
             ],
         ),
         (
@@ -519,11 +542,12 @@ def write_semantic_model() -> None:
                 ("algorithm", "string", {}),
                 ("cluster_id", "string", {}),
                 ("zone_group", "string", {}),
-                ("cluster_label", "string", {}),
+                ("cluster_label", "string", {"sortByColumn": "cluster_sort_order"}),
                 ("hour_of_day", "int64", {"formatString": "0"}),
                 ("pickups", "int64", {"formatString": "#,##0", "summarizeBy": "sum"}),
                 ("time_period", "string", {}),
                 ("hourly_share_pct", "double", {"formatString": "0.00"}),
+                ("cluster_sort_order", "int64", {"isHidden": True, "formatString": "0"}),
             ],
         ),
     ]
@@ -687,10 +711,19 @@ def make_dropdown_slicer(
         "data": [{"properties": {"mode": literal("'Dropdown'")}}],
         "general": [{"properties": general_props}],
         "dropdown": [{"properties": {"accentBarShow": literal("false"), "borderRadius": literal("10L")}}],
-        "header": [{"properties": {"text": literal(f"'{header_text}'"), "textSize": literal("12D")}}],
+        "header": [{"properties": {"text": literal(f"'{header_text}'"), "textSize": literal("14D")}}],
+        "items": [{"properties": {"textSize": literal("14D")}}],
     }
     if single_select:
-        objects["selection"] = [{"properties": {"singleSelect": literal("true")}}]
+        objects["selection"] = [
+            {
+                "properties": {
+                    "singleSelect": literal("true"),
+                    "strictSingleSelect": literal("true"),
+                    "selectAllCheckboxEnabled": literal("false"),
+                }
+            }
+        ]
 
     v["visual"]["query"] = {"queryState": {"Values": {"projections": [col_proj(entity, prop, active=True)]}}}
     v["visual"]["objects"] = objects
@@ -728,7 +761,7 @@ def make_tile_slicer(
             }
         ],
         "selection": [{"properties": {"singleSelect": literal("true")}}],
-        "value": [{"properties": {"fontSize": literal("12D")}, "selector": {"id": "default"}}],
+        "value": [{"properties": {"fontSize": literal("14D"), "bold": literal("true")}, "selector": {"id": "default"}}],
         "selectionIcon": [{"properties": {"show": literal("false")}}],
         "shapeCustomRectangle": [{"properties": {"rectangleRoundedCurve": literal("10L")}, "selector": {"id": "default"}}],
         "outline": [{"properties": {"show": literal("true")}, "selector": {"id": "default"}}],
@@ -736,7 +769,7 @@ def make_tile_slicer(
         "padding": [{"properties": {"topMargin": literal("6L")}, "selector": {"id": "default"}}],
     }
     v["visual"]["visualContainerObjects"] = {
-        "title": [{"properties": {"text": literal(f"'{title_text}'"), "fontSize": literal("12D"), "titleWrap": literal("true")}}],
+        "title": [{"properties": {"text": literal(f"'{title_text}'"), "fontSize": literal("14D"), "titleWrap": literal("true")}}],
         "padding": [{"properties": {"top": literal("6D"), "left": literal("4D"), "right": literal("4D")}}],
         "spacing": [{"properties": {"spaceAbovePlotArea": literal("3D")}}],
     }
@@ -809,9 +842,12 @@ def make_shape_map(
     v = make_visual_base(key, x, y, w, h, z, "shapeMap")
     v["visual"]["query"] = {
         "queryState": {
-            "Category": {"projections": [col_proj("dim_cluster_zone", "location_id")]},
-            "Series": {"projections": [col_proj("gold_cluster_zone_assignments", "cluster_label")]},
-        }
+            "Category": {"projections": [col_proj("dim_cluster_zone", "location_id", "Zone")]},
+            "Series": {"projections": [col_proj("gold_cluster_zone_assignments", "cluster_label", "Cluster")]},
+        },
+        "sortDefinition": {
+            "sort": [{"field": col_field("gold_cluster_zone_assignments", "cluster_label"), "direction": "Ascending"}],
+        },
     }
     v["visual"]["objects"] = {
         "shape": [
@@ -832,8 +868,8 @@ def make_shape_map(
                                 }
                             },
                         },
-                        "projectionEnum": literal("'albersUsa'"),
                     },
+                    "projectionEnum": literal("'albersUsa'"),
                 }
             }
         ],
@@ -846,10 +882,21 @@ def make_shape_map(
                 }
             }
         ],
+        "legend": [
+            {
+                "properties": {
+                    "show": literal("true"),
+                    "position": literal("'Top'"),
+                    "showTitle": literal("false"),
+                    "fontSize": literal("12D"),
+                }
+            }
+        ],
     }
     v["visual"]["visualContainerObjects"] = {
-        "visualTooltip": [{"properties": {"section": literal(f"'{PAGE_TOOLTIP_ID}'")}}],
-        "title": [{"properties": {"show": literal("true"), "text": literal("'1. Spatial Segmentation — NYC Taxi Zones'"), "fontSize": literal("13D")}}],
+        "visualTooltip": [{"properties": {"show": literal("true"), "type": literal("'ReportPage'"), "section": literal(f"'{PAGE_TOOLTIP_ID}'")}}],
+        "title": [{"properties": {"show": literal("true"), "text": literal("'NYC TAXI ZONE CLUSTERS MAP'"), "fontSize": literal("13D")}}],
+        "subTitle": [{"properties": {"show": literal("false")}}],
         "padding": [{"properties": {"top": literal("10D"), "left": literal("12D"), "right": literal("8D"), "bottom": literal("8D")}}],
         "spacing": [{"properties": {"spaceAboveSubtitle": literal("0D"), "spaceAbovePlotArea": literal("0D")}}],
     }
@@ -880,6 +927,8 @@ def make_line_chart(
     y_measure: str,
     series_entity: str | None = None,
     series_prop: str | None = None,
+    tooltip_page_id: str | None = None,
+    subtitle: str | None = None,
 ) -> Dict[str, Any]:
     v = make_visual_base(key, x, y, w, h, z, "lineChart")
     qstate: Dict[str, Any] = {
@@ -887,25 +936,36 @@ def make_line_chart(
         "Y": {"projections": [meas_proj(y_measure)]},
     }
     if series_entity and series_prop:
-        qstate["Series"] = {"projections": [col_proj(series_entity, series_prop)]}
+        qstate["Series"] = {"projections": [col_proj(series_entity, series_prop, "Cluster")]}
+
+    sort_items: List[Dict[str, Any]] = [{"field": col_field(cat_entity, cat_prop), "direction": "Ascending"}]
 
     v["visual"]["query"] = {
         "queryState": qstate,
         "sortDefinition": {
-            "sort": [{"field": col_field(cat_entity, cat_prop), "direction": "Ascending"}],
+            "sort": sort_items,
         },
     }
     v["visual"]["objects"] = {
-        "legend": [{"properties": {"show": literal("true" if series_prop else "false"), "position": literal("'Top'")}}],
-        "categoryAxis": [{"properties": {"show": literal("true"), "maxMarginFactor": literal("40L")}}],
-        "valueAxis": [{"properties": {"roundRange": literal("true")}}],
+        "legend": [{"properties": {"show": literal("true" if series_prop else "false"), "position": literal("'Top'"), "showTitle": literal("false"), "fontSize": literal("11D")}}],
+        "categoryAxis": [{"properties": {"show": literal("true"), "showAxisTitle": literal("false"), "maxMarginFactor": literal("40L")}}],
+        "valueAxis": [{"properties": {"show": literal("true"), "roundRange": literal("true")}}],
     }
-    v["visual"]["visualContainerObjects"] = {
-        "title": [{"properties": {"show": literal("true"), "text": literal(f"'{title}'"), "fontSize": literal("13D")}}],
-        "subTitle": [{"properties": {"show": literal("false")}}],
+    safe_title = title.replace("'", "''")
+    if subtitle:
+        safe_subtitle = subtitle.replace("'", "''")
+        sub_props: Dict[str, Any] = {"show": literal("true"), "text": literal(f"'{safe_subtitle}'"), "fontSize": literal("10D")}
+    else:
+        sub_props = {"show": literal("false")}
+    vco: Dict[str, Any] = {
+        "title": [{"properties": {"show": literal("true"), "text": literal(f"'{safe_title}'"), "fontSize": literal("13D")}}],
+        "subTitle": [{"properties": sub_props}],
         "spacing": [{"properties": {"spaceAbovePlotArea": literal("0D")}}],
         "padding": [{"properties": {"top": literal("10D"), "left": literal("12D"), "right": literal("12D"), "bottom": literal("8D")}}],
     }
+    if tooltip_page_id:
+        vco["visualTooltip"] = [{"properties": {"section": literal(f"'{tooltip_page_id}'")}}]
+    v["visual"]["visualContainerObjects"] = vco
     return v
 
 
@@ -956,15 +1016,63 @@ def make_table(
     projections: List[Dict[str, Any]],
     sort_field: Dict[str, Any],
     sort_dir: str = "Ascending",
+    col_widths: Dict[str, int] | None = None,
+    total_label: str | None = None,
+    left_align_refs: List[str] | None = None,
+    value_font_size: str = "11D",
+    word_wrap: bool = True,
+    show_title: bool = True,
 ) -> Dict[str, Any]:
     v = make_visual_base(key, x, y, w, h, z, "tableEx")
     v["visual"]["query"] = {
         "queryState": {"Values": {"projections": projections}},
         "sortDefinition": {"sort": [{"field": sort_field, "direction": sort_dir}]},
     }
+    objects: Dict[str, Any] = {}
+    if col_widths:
+        objects["columnHeaders"] = [
+            {
+                "properties": {
+                    "autoSizeColumnWidth": literal("false"),
+                    "fontSize": literal("12D"),
+                    "wordWrap": literal("true" if word_wrap else "false"),
+                }
+            }
+        ]
+        objects["values"] = [
+            {
+                "properties": {
+                    "fontSize": literal(value_font_size),
+                    "wordWrap": literal("true" if word_wrap else "false"),
+                }
+            }
+        ]
+        objects["columnWidth"] = [
+            {
+                "properties": {"value": literal(f"{col_widths[proj['queryRef']]}D")},
+                "selector": {"metadata": proj["queryRef"]},
+            }
+            for proj in projections
+            if proj["queryRef"] in col_widths
+        ]
+    if total_label is not None:
+        if total_label == "":
+            objects["total"] = [{"properties": {"totals": literal("false")}}]
+        else:
+            objects["total"] = [{"properties": {"totals": literal("true"), "label": literal(f"'{total_label}'")}}]
+    if left_align_refs:
+        objects["columnFormatting"] = [
+            {
+                "properties": {"alignment": literal("'left'")},
+                "selector": {"metadata": ref},
+            }
+            for ref in left_align_refs
+        ]
+    if objects:
+        v["visual"]["objects"] = objects
     v["visual"]["visualContainerObjects"] = {
-        "title": [{"properties": {"show": literal("true"), "text": literal(f"'{title}'"), "fontSize": literal("13D")}}],
-        "padding": [{"properties": {"top": literal("10D"), "left": literal("12D"), "right": literal("12D"), "bottom": literal("8D")}}],
+        "title": [{"properties": {"show": literal("true" if show_title else "false"), "text": literal(f"'{title}'"), "fontSize": literal("13D")}}],
+        "padding": [{"properties": {"top": literal("10D" if show_title else "4D"), "left": literal("12D" if show_title else "6D"), "right": literal("12D" if show_title else "6D"), "bottom": literal("8D" if show_title else "4D")}}],
         "spacing": [{"properties": {"spaceAboveSubtitle": literal("0D"), "spaceAbovePlotArea": literal("0D")}}],
     }
     return v
@@ -1090,48 +1198,71 @@ def write_report() -> None:
         def_dir / "pages" / "pages.json",
         {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
-            "pageOrder": [PAGE_SPATIAL_ID, PAGE_PROFILES_ID, PAGE_VALIDATION_ID, PAGE_TOOLTIP_ID],
+            "pageOrder": [PAGE_SPATIAL_ID, PAGE_PROFILES_ID, PAGE_TOOLTIP_ID],
             "activePageName": PAGE_SPATIAL_ID,
         },
     )
 
-    def shared_filter_bar(prefix: str) -> List[Dict[str, Any]]:
+    def shared_filter_bar(prefix: str, include_metric: bool = True) -> List[Dict[str, Any]]:
+        if not include_metric:
+            return [
+                make_dropdown_slicer(
+                    f"{prefix}_slicer_boro", 892, 0, 326, 96, 10000,
+                    "dim_cluster_zone", "borough", "Borough",
+                    single_select=False, sync_group="sg_borough",
+                ),
+                make_dropdown_slicer(
+                    f"{prefix}_slicer_period", 1230, 0, 344, 96, 11000,
+                    "dim_cluster_period", "time_period", "Time Period",
+                    single_select=True, default_literal="'Full Year 2025'", sync_group="sg_period",
+                ),
+                make_tile_slicer(
+                    f"{prefix}_slicer_algo", 1586, 0, 334, 96, 12000,
+                    "dim_cluster_algorithm", "algorithm", "Algorithm",
+                    default_literal="'K-Means'", sync_group="sg_algo",
+                ),
+            ]
         return [
             make_dropdown_slicer(
-                f"{prefix}_slicer_boro", 900, 0, 230, 72, 10000,
+                f"{prefix}_slicer_boro", 740, 0, 260, 96, 10000,
                 "dim_cluster_zone", "borough", "Borough",
                 single_select=False, sync_group="sg_borough",
             ),
             make_dropdown_slicer(
-                f"{prefix}_slicer_period", 1140, 0, 250, 72, 11000,
+                f"{prefix}_slicer_period", 1012, 0, 285, 96, 11000,
                 "dim_cluster_period", "time_period", "Time Period",
                 single_select=True, default_literal="'Full Year 2025'", sync_group="sg_period",
             ),
             make_dropdown_slicer(
-                f"{prefix}_slicer_metric", 1400, 0, 270, 72, 12000,
+                f"{prefix}_slicer_metric", 1309, 0, 315, 96, 12000,
                 "dim_metric_selector", "metric_label", "Metric",
                 single_select=True, default_literal="'Cluster Assignment'", sync_group="sg_metric",
             ),
             make_tile_slicer(
-                f"{prefix}_slicer_algo", 1680, 0, 240, 72, 13000,
+                f"{prefix}_slicer_algo", 1636, 0, 284, 96, 13000,
                 "dim_cluster_algorithm", "algorithm", "Algorithm",
                 default_literal="'K-Means'", sync_group="sg_algo",
             ),
         ]
 
     # --------------------------------------------------------------------------
-    # PAGE 1: Spatial Segmentation (Choropleth Map + 3 KPI Cards)
+    # PAGE 1: Spatial Segmentation (Choropleth Map + KPIs + Zone Rank)
     # --------------------------------------------------------------------------
     page1_visuals: List[Dict[str, Any]] = [
-        make_textbox("p1_title", 0, 0, 890, 40, 1000, "NYC TLC MOBILITY | ZONE CLUSTER OUTLOOK", font_pt="18pt"),
-        make_card("p1_banner", 0, 42, 890, 38, 2000, ["Active Scope Banner"], rows=1, cols=1, font_size="11D", show_label=False),
+        make_textbox("p1_title", 0, 0, 728, 46, 1000, "NYC TLC MOBILITY | ZONE CLUSTER OUTLOOK", font_pt="18pt"),
+        make_card("p1_banner", 0, 48, 728, 48, 2000, ["Active Scope Banner"], rows=1, cols=1, font_size="11D", show_label=False),
         *shared_filter_bar("p1"),
         make_card(
-            "p1_kpis", 0, 84, 1920, 124, 3000,
+            "p1_kpis", 0, 104, 1920, 108, 3000,
             ["Chosen Clusters (K)", "Silhouette Score", "Within-Cluster SSE"],
-            rows=1, cols=3, font_size="26D", show_label=True,
+            rows=1, cols=3, font_size="24D", show_label=True,
         ),
-        make_shape_map("p1_map", 0, 218, 1920, 862, 4000),
+        make_shape_map("p1_map", 0, 222, 1150, 858, 4000),
+        make_bar_chart(
+            "p1_zone_rank", 1162, 222, 758, 858, 5000,
+            "TOP TAXI ZONES BY SELECTED METRIC",
+            "dim_cluster_zone", "zone_name", "Selected Map Metric",
+        ),
     ]
     write_page(
         PAGE_SPATIAL_ID,
@@ -1147,32 +1278,94 @@ def write_report() -> None:
     )
 
     # --------------------------------------------------------------------------
-    # PAGE 2: Profiles & Fleet Ops (Behavioral Centroids + Prescriptive Table)
+    # PAGE 2: Profiles & Fleet Ops (Centroids + 24h Rhythm + Ops & Zone Tables)
     # --------------------------------------------------------------------------
-    page_prof_visuals: List[Dict[str, Any]] = [
-        make_textbox("p4_title", 0, 0, 890, 40, 1000, "NYC TLC MOBILITY | BEHAVIORAL PROFILES & FLEET OPS", font_pt="18pt"),
-        make_card("p4_banner", 0, 42, 890, 38, 2000, ["Active Scope Banner"], rows=1, cols=1, font_size="11D", show_label=False),
-        *shared_filter_bar("p4"),
+    page2_visuals: List[Dict[str, Any]] = [
+        make_textbox("p2_title", 0, 0, 880, 46, 1000, "NYC TLC MOBILITY | BEHAVIORAL PROFILES & FLEET OPS", font_pt="18pt"),
+        make_card("p2_banner", 0, 48, 880, 48, 2000, ["Active Scope Banner"], rows=1, cols=1, font_size="11D", show_label=False),
+        *shared_filter_bar("p2", include_metric=False),
         make_line_chart(
-            "p4_profiles", 0, 88, 1920, 520, 3000,
-            "BEHAVIORAL PROFILES (Feature Centroids — Normalized Z-Score)",
+            "p2_profiles", 0, 106, 954, 424, 3000,
+            "CLUSTER FEATURE COMPARISON",
             "dim_cluster_feature", "feature_label", "Centroid Z-Score",
             series_entity="gold_cluster_profile_long", series_prop="cluster_label",
+            subtitle="0 = Average | Positive = Higher than average, Negative = Lower than average",
+        ),
+        make_line_chart(
+            "p2_hourly", 966, 106, 954, 424, 4000,
+            "SHARE OF DAILY PICKUPS BY HOUR OF DAY (0:00–23:00)",
+            "gold_cluster_hourly_profile", "hour_of_day", "Hourly Share (%)",
+            series_entity="gold_cluster_hourly_profile", series_prop="cluster_label",
+            subtitle="% of each cluster's daily trips occurring in each hour (each line totals 100%)",
         ),
         make_table(
-            "p4_ops_table", 0, 618, 1920, 462, 4000,
-            "PRESCRIPTIVE FLEET OPERATIONS",
+            "p2_ops_table", 0, 542, 1920, 236, 5000,
+            "RECOMMENDED FLEET DISPATCH BY CLUSTER",
             projections=[
-                col_proj("gold_cluster_centroids", "cluster_id", "Cluster ID"),
+                col_proj("gold_cluster_centroids", "cluster_id", "Cluster"),
                 col_proj("gold_cluster_centroids", "zone_group", "Zone Group"),
                 meas_proj("Ops Zones", "Zones"),
-                meas_proj("Ops Pickup Share (%)", "Share of Pickups (%)"),
+                meas_proj("Ops Pickup Share (%)", "Pickup %"),
                 col_proj("gold_cluster_centroids", "key_characteristics", "Key Characteristics"),
                 col_proj("gold_cluster_centroids", "peak_window", "Peak Window"),
                 col_proj("gold_cluster_centroids", "dispatch_strategy", "Dispatch Strategy"),
             ],
             sort_field=col_field("gold_cluster_centroids", "cluster_id"),
             sort_dir="Ascending",
+            col_widths={
+                "gold_cluster_centroids.cluster_id": 70,
+                "gold_cluster_centroids.zone_group": 196,
+                "_Measures.Ops Zones": 64,
+                "_Measures.Ops Pickup Share (%)": 94,
+                "gold_cluster_centroids.key_characteristics": 535,
+                "gold_cluster_centroids.peak_window": 282,
+                "gold_cluster_centroids.dispatch_strategy": 635,
+            },
+            left_align_refs=[
+                "gold_cluster_centroids.cluster_id",
+                "gold_cluster_centroids.zone_group",
+                "gold_cluster_centroids.key_characteristics",
+                "gold_cluster_centroids.peak_window",
+                "gold_cluster_centroids.dispatch_strategy",
+            ],
+            value_font_size="10D",
+            word_wrap=False,
+        ),
+        make_table(
+            "p2_zone_table", 0, 790, 1920, 290, 6000,
+            "TAXI ZONE METRICS BREAKDOWN",
+            projections=[
+                col_proj("dim_cluster_zone", "location_id", "Zone ID"),
+                col_proj("dim_cluster_zone", "borough", "Borough"),
+                col_proj("dim_cluster_zone", "zone_name", "Zone Name"),
+                col_proj("gold_cluster_zone_assignments", "cluster_label", "Assigned Cluster"),
+                meas_proj("Avg Daily Pickups", "Avg Daily Pickups"),
+                meas_proj("Pickup/Dropoff Ratio", "PU/DO Ratio"),
+                meas_proj("Avg Trip Distance (km)", "Avg Dist (km)"),
+                meas_proj("Avg Tip (%)", "Avg Tip (%)"),
+                meas_proj("Weekday Rush Share (%)", "Weekday Rush (%)"),
+                meas_proj("Late Night Weekend Share (%)", "Late Night Weekend (%)"),
+            ],
+            sort_field=meas_field("Avg Daily Pickups"),
+            sort_dir="Descending",
+            col_widths={
+                "dim_cluster_zone.location_id": 96,
+                "dim_cluster_zone.borough": 150,
+                "dim_cluster_zone.zone_name": 300,
+                "gold_cluster_zone_assignments.cluster_label": 250,
+                "_Measures.Avg Daily Pickups": 185,
+                "_Measures.Pickup/Dropoff Ratio": 155,
+                "_Measures.Avg Trip Distance (km)": 165,
+                "_Measures.Avg Tip (%)": 155,
+                "_Measures.Weekday Rush Share (%)": 200,
+                "_Measures.Late Night Weekend Share (%)": 220,
+            },
+            total_label="Average",
+            left_align_refs=[
+                "dim_cluster_zone.borough",
+                "dim_cluster_zone.zone_name",
+                "gold_cluster_zone_assignments.cluster_label",
+            ],
         ),
     ]
     write_page(
@@ -1185,66 +1378,11 @@ def write_report() -> None:
             "height": 1080,
             "width": 1920,
         },
-        page_prof_visuals,
-    )
-
-    # --------------------------------------------------------------------------
-    # PAGE 2: Validation & 24h Rhythm
-    # --------------------------------------------------------------------------
-    page2_visuals: List[Dict[str, Any]] = [
-        make_textbox("p2_title", 0, 0, 890, 40, 1000, "NYC TLC MOBILITY | CLUSTER VALIDATION & 24H RHYTHM", font_pt="18pt"),
-        make_card("p2_banner", 0, 42, 890, 38, 2000, ["Active Scope Banner"], rows=1, cols=1, font_size="11D", show_label=False),
-        *shared_filter_bar("p2"),
-        make_line_chart(
-            "p2_elbow", 0, 88, 632, 430, 3000,
-            "K-Means Elbow Curve (Within-Cluster SSE by K)",
-            "gold_cluster_elbow", "k", "Elbow SSE",
-        ),
-        make_line_chart(
-            "p2_hourly", 644, 88, 632, 430, 4000,
-            "24-Hour Pickup Rhythm by Cluster (%)",
-            "gold_cluster_hourly_profile", "hour_of_day", "Hourly Share (%)",
-            series_entity="gold_cluster_hourly_profile", series_prop="cluster_label",
-        ),
-        make_bar_chart(
-            "p2_zone_rank", 1288, 88, 632, 430, 5000,
-            "Zone Ranking by Selected Metric",
-            "dim_cluster_zone", "zone_name", "Selected Map Metric",
-        ),
-        make_table(
-            "p2_zone_table", 0, 528, 1920, 552, 6000,
-            "Zone-Level Behavioral Function Vectors",
-            projections=[
-                col_proj("dim_cluster_zone", "location_id", "Zone ID"),
-                col_proj("dim_cluster_zone", "borough", "Borough"),
-                col_proj("dim_cluster_zone", "zone_name", "Zone Name"),
-                col_proj("gold_cluster_zone_assignments", "cluster_label", "Assigned Cluster"),
-                meas_proj("Avg Daily Pickups", "Avg Daily Pickups"),
-                meas_proj("Pickup/Dropoff Ratio", "PU/DO Ratio"),
-                meas_proj("Avg Trip Distance (mi)", "Avg Dist (mi)"),
-                meas_proj("Avg Tip (%)", "Avg Tip (%)"),
-                meas_proj("Weekday Rush Share (%)", "Weekday Rush (%)"),
-                meas_proj("Late Night Wknd Share (%)", "Late Night Wknd (%)"),
-            ],
-            sort_field=meas_field("Avg Daily Pickups"),
-            sort_dir="Descending",
-        ),
-    ]
-    write_page(
-        PAGE_VALIDATION_ID,
-        {
-            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
-            "name": PAGE_VALIDATION_ID,
-            "displayName": "Validation & 24h Rhythm",
-            "displayOption": "FitToPage",
-            "height": 1080,
-            "width": 1920,
-        },
         page2_visuals,
     )
 
     # --------------------------------------------------------------------------
-    # PAGE 3: Hidden Hover Tooltip (TT_Cluster_Zone_Hover)
+    # HIDDEN HOVER TOOLTIP (TT_Cluster_Zone_Hover)
     # --------------------------------------------------------------------------
     tooltip_visuals: List[Dict[str, Any]] = [
         make_card("tt_header", 0, 0, 360, 84, 1000, ["Selected Zone Header"], rows=1, cols=1, font_size="12D", show_label=False),
@@ -1253,10 +1391,10 @@ def write_report() -> None:
             [
                 "Avg Daily Pickups",
                 "Pickup/Dropoff Ratio",
-                "Avg Trip Distance (mi)",
+                "Avg Trip Distance (km)",
                 "Avg Tip (%)",
                 "Weekday Rush Share (%)",
-                "Late Night Wknd Share (%)",
+                "Late Night Weekend Share (%)",
             ],
             rows=2, cols=3, font_size="12D", show_label=True,
         ),
@@ -1271,6 +1409,7 @@ def write_report() -> None:
             "height": 270,
             "width": 360,
             "type": "Tooltip",
+            "visibility": "HiddenInViewMode",
         },
         tooltip_visuals,
     )

@@ -13,8 +13,8 @@ table dim_cluster_feature
 		dataType: string
 		lineageTag: 4e09b634-da72-5786-a45d-a9da01e27017
 		summarizeBy: none
-		sortByColumn: sort_order
 		sourceColumn: feature_label
+		sortByColumn: sort_order
 
 		annotation SummarizationSetBy = Automatic
 
@@ -30,9 +30,10 @@ table dim_cluster_feature
 	partition dim_cluster_feature = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_feature.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_feature.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
 
 	annotation PBI_ResultType = Table
+
