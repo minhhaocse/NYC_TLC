@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "c50a0b9b462224e7bae0",
+  "displayName": "08 · Geo Congestion & CBD",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "pageBinding": {
+    "name": "c2533119312c86c42bd7",
+    "type": "Default",
+    "parameters": []
+  },
+  "visualInteractions": [
+    {
+      "source": "faca048815bb2afe6a7f",
+      "target": "106aaff57fe36bd36026",
+      "type": "DataFilter"
+    },
+    {
+      "source": "106aaff57fe36bd36026",
+      "target": "faca048815bb2afe6a7f",
+      "type": "DataFilter"
+    },
+    {
+      "source": "211d1d01e02c70ca0808",
+      "target": "faca048815bb2afe6a7f",
+      "type": "DataFilter"
+    },
+    {
+      "source": "211d1d01e02c70ca0808",
+      "target": "106aaff57fe36bd36026",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dad468bd711d0c83865a",
+      "target": "faca048815bb2afe6a7f",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dad468bd711d0c83865a",
+      "target": "106aaff57fe36bd36026",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dad468bd711d0c83865a",
+      "target": "211d1d01e02c70ca0808",
+      "type": "DataFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

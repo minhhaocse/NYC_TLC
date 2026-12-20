@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2f78562971a7b9cb4ca9",
+  "displayName": "06 · Geo Demand & Fleet",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "pageBinding": {
+    "name": "5a2e732ea36c58db712a",
+    "type": "Default",
+    "parameters": []
+  },
+  "visualInteractions": [
+    {
+      "source": "552fac7fb2f722b97395",
+      "target": "572a6ef68c966e3ab845",
+      "type": "DataFilter"
+    },
+    {
+      "source": "72080b82e47391d94067",
+      "target": "9d670b4cb4eb4e430f7d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "72080b82e47391d94067",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "cac7fff30152efaf1261",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cac7fff30152efaf1261",
+      "target": "2ec187aef64030e378d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cac7fff30152efaf1261",
+      "target": "572a6ef68c966e3ab845",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cac7fff30152efaf1261",
+      "target": "9d670b4cb4eb4e430f7d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cac7fff30152efaf1261",
+      "target": "4ebe3a0047357ef414c0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c433d507f5fb243c5844",
+      "target": "4ebe3a0047357ef414c0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c433d507f5fb243c5844",
+      "target": "572a6ef68c966e3ab845",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c433d507f5fb243c5844",
+      "target": "9d670b4cb4eb4e430f7d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c433d507f5fb243c5844",
+      "target": "2ec187aef64030e378d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c433d507f5fb243c5844",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7985fb681b0c72ea72fb",
+      "target": "552fac7fb2f722b97395",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7985fb681b0c72ea72fb",
+      "target": "4ebe3a0047357ef414c0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "7985fb681b0c72ea72fb",
+      "target": "572a6ef68c966e3ab845",
+      "type": "DataFilter"
+    },
+    {
+      "source": "552fac7fb2f722b97395",
+      "target": "4ebe3a0047357ef414c0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "552fac7fb2f722b97395",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "572a6ef68c966e3ab845",
+      "target": "552fac7fb2f722b97395",
+      "type": "DataFilter"
+    },
+    {
+      "source": "572a6ef68c966e3ab845",
+      "target": "4ebe3a0047357ef414c0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "572a6ef68c966e3ab845",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "4ebe3a0047357ef414c0",
+      "target": "552fac7fb2f722b97395",
+      "type": "DataFilter"
+    },
+    {
+      "source": "4ebe3a0047357ef414c0",
+      "target": "7985fb681b0c72ea72fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "4ebe3a0047357ef414c0",
+      "target": "572a6ef68c966e3ab845",
+      "type": "DataFilter"
+    },
+    {
+      "source": "7985fb681b0c72ea72fb",
+      "target": "8d0c67fc91c55837501d",
+      "type": "DataFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,213 @@
+table gold_geo_od_matrix
+	lineageTag: f152e0b0-8b4b-5e6f-b3f7-16e35707aff4
+
+	column year_month
+		dataType: string
+		lineageTag: 296238f9-d974-51a1-9914-a50c9c157023
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column fleet_type
+		dataType: string
+		lineageTag: 50fc43e4-35ae-5da7-806e-35c615f59b51
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_zone_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b381502-e5b9-558f-9f6d-3fb4c1191799
+		summarizeBy: none
+		sourceColumn: pickup_zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_zone_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c0ed4330-0e3d-5804-90c1-dd8128ea364a
+		summarizeBy: sum
+		sourceColumn: dropoff_zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5de58a55-a964-5f07-85d3-e64a16b2aae4
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: e86e89e9-8a48-5613-9509-9a0fa2b82775
+		summarizeBy: sum
+		sourceColumn: distance_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_distance_km
+		dataType: double
+		lineageTag: 7ad4f92c-55e5-58b9-ae64-97b59a86cc43
+		summarizeBy: sum
+		sourceColumn: sum_distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_duration_minutes
+		dataType: double
+		lineageTag: c4a592e3-cf39-52c5-b25a-a5cdd64ac683
+		summarizeBy: sum
+		sourceColumn: sum_duration_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column speed_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: ba36063e-c21e-568e-98a4-b73f8ced771e
+		summarizeBy: sum
+		sourceColumn: speed_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_speed_kmh
+		dataType: double
+		lineageTag: b3692a6a-edbc-5fdb-8d28-d25bfccaa36f
+		summarizeBy: sum
+		sourceColumn: sum_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column fare_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: fd1c42c3-d4e2-57b3-9579-e3a79cc3ec9e
+		summarizeBy: sum
+		sourceColumn: fare_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_fare_usd
+		dataType: double
+		lineageTag: e3898f43-ac92-5110-adaa-60be571382d0
+		summarizeBy: sum
+		sourceColumn: sum_fare_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_revenue_usd
+		dataType: double
+		lineageTag: 88680bc0-c27c-5cc8-aada-d2ea9ddd2a21
+		summarizeBy: sum
+		sourceColumn: sum_revenue_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_lat
+		dataType: double
+		lineageTag: 3bb17d5d-4a43-50a3-9676-63f9df8f4ded
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: pickup_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_lon
+		dataType: double
+		lineageTag: 988071a9-d37f-5e54-941b-765164b44731
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: pickup_lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_borough
+		dataType: string
+		lineageTag: 182f6fda-ef6b-5780-a296-e8303d7363f5
+		summarizeBy: none
+		sourceColumn: dropoff_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_zone_name
+		dataType: string
+		lineageTag: bf727fc9-837f-5591-aec0-0475e31d8069
+		summarizeBy: none
+		sourceColumn: dropoff_zone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_lat
+		dataType: double
+		lineageTag: 636b3af0-d4a1-5c43-89ed-9d13e7a1fae3
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: dropoff_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_lon
+		dataType: double
+		lineageTag: 143c89b4-4faa-5f15-8f9b-0d7c87a5bb77
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: dropoff_lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_intra_borough
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 36df5e45-6903-509d-b5ff-2dd7ead40054
+		summarizeBy: none
+		sourceColumn: is_intra_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_self_loop
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3e5f5436-5883-5fcb-9911-c5d07b838ea0
+		summarizeBy: none
+		sourceColumn: is_self_loop
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_type
+		dataType: string
+		lineageTag: 0683d9a4-faec-5361-b55e-98b29ace665d
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_bucket
+		dataType: string
+		lineageTag: 55cf2004-cf37-50b3-9323-588340094d7a
+		summarizeBy: none
+		sourceColumn: time_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_geo_od_matrix = m
+		mode: import
+		source =
+				let
+				    P1 = Parquet.Document(File.Contents(pGoldFolderPath & "\od_parts\gold_geo_od_matrix_part1_2025_01_05.parquet")),
+				    P2 = Parquet.Document(File.Contents(pGoldFolderPath & "\od_parts\gold_geo_od_matrix_part2_2025_06_10.parquet")),
+				    P3 = Parquet.Document(File.Contents(pGoldFolderPath & "\od_parts\gold_geo_od_matrix_part3_2025_11_2026_04.parquet")),
+				    P4 = Parquet.Document(File.Contents(pGoldFolderPath & "\od_parts\gold_geo_od_matrix_part4_2026_05_09.parquet")),
+				    Source = Table.Combine({P1, P2, P3, P4})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

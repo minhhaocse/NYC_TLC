@@ -1,0 +1,54 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["FleetHistory","Monthly Fleet","Analysis Month","Fleet Scope","Fleet Focus","pGoldFolderPath","dim_taxi_zone","dim_calendar","dim_fleet","gold_geo_zone_activity","gold_geo_od_matrix","_Measures","Rank Metric Selector","dim_day_type","dim_time_bucket","pClusterGoldFolderPath","dim_cluster_period","dim_cluster_algorithm","dim_cluster_zone","dim_cluster_feature","dim_metric_selector","gold_cluster_zone_assignments","gold_cluster_centroids","gold_cluster_profile_long","gold_cluster_kpis","gold_cluster_elbow","gold_cluster_hourly_profile","gold_q4_zone_forecast","gold_q4_model_validation","gold_q4_shift_capacity","gold_q4_zone_risk_action"]
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_e9f8935c-0452-4bd8-92e5-e1ad0b4ebd0f
+ref table FleetHistory
+ref table LocalDateTable_7fe274ed-c7dd-4a3a-a7a7-89b6ed11e09b
+ref table 'Monthly Fleet'
+ref table 'Analysis Month'
+ref table 'Fleet Scope'
+ref table 'Fleet Focus'
+ref table LocalDateTable_4367bb3c-9d0f-4e09-b7cc-5d6daf0ac221
+ref table LocalDateTable_c4286c24-b7f2-40b3-8829-ab66ffd30a7b
+ref table dim_calendar
+ref table dim_fleet
+ref table dim_day_type
+ref table dim_time_bucket
+ref table dim_taxi_zone
+ref table gold_geo_zone_activity
+ref table gold_geo_od_matrix
+ref table 'Top N Value'
+ref table 'Rank Metric Selector'
+ref table _Measures
+ref table dim_cluster_period
+ref table dim_cluster_algorithm
+ref table dim_cluster_zone
+ref table dim_cluster_feature
+ref table dim_metric_selector
+ref table gold_cluster_zone_assignments
+ref table gold_cluster_centroids
+ref table gold_cluster_profile_long
+ref table gold_cluster_kpis
+ref table gold_cluster_elbow
+ref table gold_cluster_hourly_profile
+
+ref table gold_q4_zone_forecast
+ref table gold_q4_model_validation
+ref table gold_q4_shift_capacity
+ref table gold_q4_zone_risk_action
+ref table 'Scenario Shock %'
+ref table _Forecast_Measures
+
+ref cultureInfo en-US
+

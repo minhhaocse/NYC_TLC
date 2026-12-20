@@ -1,0 +1,43 @@
+table 'Rank Metric Selector'
+	lineageTag: 9417766e-d4f0-5009-9014-26d1a13c4984
+
+	measure 'Selected Rank Metric' =
+			VAR _Choice = SELECTEDVALUE('Rank Metric Selector'[Metric Name], "Pickups")
+			RETURN
+			SWITCH(
+			    _Choice,
+			    "Revenue", [Total Revenue (USD)],
+			    "Avg Speed", [Avg Speed (km/h)],
+			    "Density per km2", [Pickup Density (Trips per km2)],
+			    [Total Pickups]
+			)
+		lineageTag: cea65508-3742-5be1-aec2-605861bace19
+
+	column 'Metric Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b323a42-6aa3-52a8-ae07-f1ffb6c999bc
+		summarizeBy: sum
+		sourceColumn: Metric Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Name'
+		dataType: string
+		lineageTag: 50cb8fea-5653-590f-a7ea-11fd65d73850
+		summarizeBy: none
+		sourceColumn: Metric Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Rank Metric Selector' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlTSUQrITM4uLShWitWJVjIC8oNSy1LzSlPBfGMg37EsXSG4IDU1BSxiAhRxSc0rziypVChILVLIzjVSio0FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Metric Order" = _t, #"Metric Name" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Metric Order", Int64.Type}, {"Metric Name", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

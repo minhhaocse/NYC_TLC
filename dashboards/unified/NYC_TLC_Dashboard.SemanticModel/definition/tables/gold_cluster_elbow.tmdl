@@ -1,0 +1,48 @@
+table gold_cluster_elbow
+	lineageTag: 43e7aac7-56a5-5c12-8ea8-e6cf0e778b8a
+
+	column time_period
+		dataType: string
+		lineageTag: fbfc4e3f-9ef4-5e48-9783-ff526c954954
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column k
+		dataType: int64
+		formatString: 0
+		lineageTag: 15d6bb34-4a28-544d-a11b-dafd9b9556fa
+		summarizeBy: none
+		sourceColumn: k
+
+		annotation SummarizationSetBy = Automatic
+
+	column inertia
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: 75207cb1-a645-54b2-afb4-2a9f80275b01
+		summarizeBy: none
+		sourceColumn: inertia
+
+		annotation SummarizationSetBy = Automatic
+
+	column silhouette_score
+		dataType: double
+		formatString: 0.000
+		lineageTag: 1ea46ab8-22cb-5515-a9fe-644a5e37a833
+		summarizeBy: none
+		sourceColumn: silhouette_score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_cluster_elbow = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_elbow.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

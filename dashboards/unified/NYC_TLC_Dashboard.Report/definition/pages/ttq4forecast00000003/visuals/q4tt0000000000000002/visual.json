@@ -1,0 +1,146 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "q4tt0000000000000002",
+  "position": {
+    "x": 0,
+    "y": 88,
+    "z": 2000,
+    "height": 172,
+    "width": 340,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Forecast Pickups (P50)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Forecast Pickups (P50)",
+              "nativeQueryRef": "Q4 Forecast Pickups (P50)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Lift vs Q1-Q3 (%)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Lift vs Q1-Q3 (%)",
+              "nativeQueryRef": "Q4 Lift vs Q1-Q3 (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Predicted Revenue (USD)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Predicted Revenue (USD)",
+              "nativeQueryRef": "Q4 Predicted Revenue (USD)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Zone Q4 Stress Score"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Zone Q4 Stress Score",
+              "nativeQueryRef": "Zone Q4 Stress Score"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table'"
+                }
+              }
+            },
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

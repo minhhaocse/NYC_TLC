@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "ac8d0882e5dc457331d7",
+  "displayName": "07 · Geo Net Flow & OD",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "4496faa7c488546da735",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_taxi_zone"
+              }
+            },
+            "Property": "zone_name"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "3a260efe3364dbec71b2",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "4d607ede3cdc6035d9b6",
+        "boundFilter": "4496faa7c488546da735",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_taxi_zone"
+              }
+            },
+            "Property": "zone_name"
+          }
+        }
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "9c92c61c125ebc59dfbb",
+      "target": "9af6e5a0239f9e589991",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e7402db1d0394c90d0b4",
+      "target": "9c92c61c125ebc59dfbb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e7402db1d0394c90d0b4",
+      "target": "9af6e5a0239f9e589991",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9af6e5a0239f9e589991",
+      "target": "9c92c61c125ebc59dfbb",
+      "type": "DataFilter"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+table dim_day_type
+	lineageTag: f7895f5e-aea3-5425-a735-ab7004a02c1b
+
+	column day_type
+		dataType: string
+		lineageTag: 12f3f870-3b69-59dc-b17c-e490983aff21
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: c6724bea-c38d-5d7b-946a-b0ff82f1a919
+		summarizeBy: sum
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_day_type = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_day_type.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

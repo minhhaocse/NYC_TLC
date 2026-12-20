@@ -1,0 +1,109 @@
+table gold_cluster_kpis
+	lineageTag: ce332a92-8e01-5873-a490-58b1c78c235d
+
+	column time_period
+		dataType: string
+		lineageTag: da83a617-fd25-5c3d-ab5d-8c2cc933fe93
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_type
+		dataType: string
+		lineageTag: 3d021b3c-c309-57b9-9109-eb48da6edb20
+		summarizeBy: none
+		sourceColumn: period_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column algorithm
+		dataType: string
+		lineageTag: a0ae3366-f360-5cbc-9c11-0461b754e25a
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column chosen_k
+		dataType: int64
+		formatString: 0
+		lineageTag: d39ff26b-8b99-5c4d-a0b0-f02e2315f994
+		summarizeBy: none
+		sourceColumn: chosen_k
+
+		annotation SummarizationSetBy = Automatic
+
+	column noise_zones
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d5b7d92-54f6-59b1-8ad0-8a4458b7465b
+		summarizeBy: none
+		sourceColumn: noise_zones
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_zones
+		dataType: int64
+		formatString: 0
+		lineageTag: f7f9c8b6-bc26-565e-871e-71f035d85942
+		summarizeBy: none
+		sourceColumn: total_zones
+
+		annotation SummarizationSetBy = Automatic
+
+	column silhouette_score
+		dataType: double
+		formatString: 0.000
+		lineageTag: 35dd9c78-9d7c-5ae2-b391-e81708f47897
+		summarizeBy: none
+		sourceColumn: silhouette_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column within_cluster_sse
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: a0e47bcf-4032-58cd-bab9-3b061be38cfd
+		summarizeBy: none
+		sourceColumn: within_cluster_sse
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_cleaned_pickups
+		dataType: int64
+		formatString: #,##0
+		lineageTag: bb496080-716b-5122-95a0-22972b418e84
+		summarizeBy: sum
+		sourceColumn: total_cleaned_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column dbscan_eps
+		dataType: double
+		formatString: 0.00
+		lineageTag: a01fb53e-d38c-54d3-9dd2-718616a1d1f0
+		summarizeBy: none
+		sourceColumn: dbscan_eps
+
+		annotation SummarizationSetBy = Automatic
+
+	column dbscan_min_samples
+		dataType: double
+		formatString: 0
+		lineageTag: c2cf5dc4-4fc4-5304-b023-ab369bb5f508
+		summarizeBy: none
+		sourceColumn: dbscan_min_samples
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_cluster_kpis = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_kpis.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

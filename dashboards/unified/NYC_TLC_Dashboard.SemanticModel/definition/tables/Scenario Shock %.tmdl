@@ -1,0 +1,17 @@
+table 'Scenario Shock %'
+	lineageTag: c722fc35-3cab-53e6-bb4e-249ee110d1d0
+
+	measure 'Scenario Shock Value' = SELECTEDVALUE('Scenario Shock %'[Scenario Shock %], 0)
+		formatString: +0%;-0%;0%
+		lineageTag: 2254c134-6c73-5b4d-a1ec-90a22eb94490
+
+	column 'Scenario Shock %'
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: d528b9e0-24bb-5ad7-aa0e-7e7bdffc31ec
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Scenario Shock %-partition' = calculated
+		mode: import
+		source = GENERATESERIES(-0.15, 0.25, 0.05)

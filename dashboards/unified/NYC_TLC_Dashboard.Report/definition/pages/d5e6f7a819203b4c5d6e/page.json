@@ -1,0 +1,259 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "d5e6f7a819203b4c5d6e",
+  "displayName": "05 · Fleet Playbook",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "181L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_slmonth00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_slfocus00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_perscard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_playcard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_c2chart00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c1chart00000001",
+      "target": "p5f_ledger000000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_slmonth00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_slfocus00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_perscard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_playcard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_c1chart00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_c2chart00000001",
+      "target": "p5f_ledger000000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_slmonth00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_slfocus00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_perscard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_playcard0000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k1mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k1sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k2mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k2sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k3mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k3sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k4mv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5k4sv0000000000",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_c1chart00000001",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5f_ledger000000001",
+      "target": "p5f_c2chart00000001",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -26,3 +26,8 @@ venv/
 !data/gold/sample_zone_daily_metrics.parquet
 
 video/
+
+# Power BI Desktop local caches (avoid committing >100MB .abf files)
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+*.abf

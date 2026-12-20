@@ -1,0 +1,261 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "q4op0000000000000012",
+  "position": {
+    "x": 29.07,
+    "y": 548.76,
+    "width": 963.67,
+    "height": 332.85,
+    "z": 12000,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_taxi_zone"
+                    }
+                  },
+                  "Property": "zone_name"
+                }
+              },
+              "queryRef": "dim_taxi_zone.zone_name",
+              "nativeQueryRef": "zone_name",
+              "displayName": "Taxi Zone"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_taxi_zone"
+                    }
+                  },
+                  "Property": "borough"
+                }
+              },
+              "queryRef": "dim_taxi_zone.borough",
+              "nativeQueryRef": "borough",
+              "displayName": "Borough"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Forecast Pickups (P50)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Forecast Pickups (P50)",
+              "nativeQueryRef": "Q4 Trips (P50)",
+              "displayName": "Q4 Trips (P50)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Lift vs Q1-Q3 (%)"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Lift vs Q1-Q3 (%)",
+              "nativeQueryRef": "Q4 Lift %",
+              "displayName": "Q4 Lift %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Q4 Predicted Net Flow"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Q4 Predicted Net Flow",
+              "nativeQueryRef": "Pred Net Flow",
+              "displayName": "Pred Net Flow"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Scenario Additional Vehicles"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Scenario Additional Vehicles",
+              "nativeQueryRef": "Delta Vehicles",
+              "displayName": "Delta Vehicles"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Forecast_Measures"
+                    }
+                  },
+                  "Property": "Zone Q4 Stress Score"
+                }
+              },
+              "queryRef": "_Forecast_Measures.Zone Q4 Stress Score",
+              "nativeQueryRef": "Stress (0-100)",
+              "displayName": "Stress (0-100)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_q4_zone_risk_action"
+                    }
+                  },
+                  "Property": "recommended_action"
+                }
+              },
+              "queryRef": "gold_q4_zone_risk_action.recommended_action",
+              "nativeQueryRef": "recommended_action",
+              "displayName": "Action Playbook"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Forecast_Measures"
+                  }
+                },
+                "Property": "Zone Q4 Stress Score"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Prescriptive Q4 Zone Action Playbook (Ranked by Composite Stress Score)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f_tbl_geom",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_taxi_zone"
+              }
+            },
+            "Property": "has_geometry"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_taxi_zone",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "has_geometry"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

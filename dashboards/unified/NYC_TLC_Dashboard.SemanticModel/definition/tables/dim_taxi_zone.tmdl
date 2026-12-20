@@ -1,0 +1,98 @@
+table dim_taxi_zone
+	lineageTag: 98be172a-43f6-5309-8f82-3c0d2a8663ba
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cb8fd814-2473-5d1e-aec8-5ebfce637286
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: bbd72e29-dc9f-50b9-b7ff-360e8d65f026
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_name
+		dataType: string
+		lineageTag: 1a7605f6-87f5-53bf-b9bc-0e9ad51eb135
+		summarizeBy: none
+		sourceColumn: zone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_zone
+		dataType: string
+		lineageTag: bd01b58c-4469-5ddc-a630-c92e109996dd
+		summarizeBy: none
+		sourceColumn: service_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column centroid_lat
+		dataType: double
+		lineageTag: 6098e2fa-0615-5a4c-acb5-b659040cf8ce
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: centroid_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column centroid_lon
+		dataType: double
+		lineageTag: 7d71b506-6e20-53fe-860a-cb8ce221e94e
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: centroid_lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_km2
+		dataType: double
+		lineageTag: 693f36d0-6664-571a-9e2c-78833ac33d8b
+		summarizeBy: sum
+		sourceColumn: area_km2
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_airport
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b4562b9f-2b85-551f-aa9e-9176be834b40
+		summarizeBy: none
+		sourceColumn: is_airport
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_geometry
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7c389f20-4cd7-5c25-8edb-7eab34ebcf6a
+		summarizeBy: none
+		sourceColumn: has_geometry
+
+		annotation SummarizationSetBy = Automatic
+
+	column wkt
+		dataType: string
+		lineageTag: a7f2528c-4fcb-5b2e-a854-69624fe01215
+		summarizeBy: none
+		sourceColumn: wkt
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_taxi_zone = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_taxi_zone.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+table dim_cluster_algorithm
+	lineageTag: 25c27b9b-1fa9-54dd-8216-c7f1381fb9d7
+
+	column algorithm
+		dataType: string
+		lineageTag: 3b0ddbd8-8135-50f3-9a3a-43c2b3fb8559
+		summarizeBy: none
+		sourceColumn: algorithm
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 515d4e9c-a60c-5e28-8027-21a7d613370f
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cluster_algorithm = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_cluster_algorithm.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

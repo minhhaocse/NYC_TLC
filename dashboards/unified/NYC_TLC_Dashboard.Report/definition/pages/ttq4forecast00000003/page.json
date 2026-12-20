@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ttq4forecast00000003",
+  "displayName": "TT_Forecast_Zone",
+  "displayOption": "FitToPage",
+  "height": 260,
+  "width": 340,
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode"
+}

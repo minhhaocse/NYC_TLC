@@ -1,0 +1,212 @@
+table gold_cluster_centroids
+	lineageTag: 94827219-dcdc-520f-977f-830f51fd0de5
+
+	column time_period
+		dataType: string
+		lineageTag: 892dadbb-41c2-59d8-8ba9-2b32e319db35
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column algorithm
+		dataType: string
+		lineageTag: d2cb3d95-06b4-5655-bc72-bfa03d6e0b08
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: string
+		lineageTag: 0739cb3c-c6aa-582f-a732-5ccef3588cd7
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_group
+		dataType: string
+		lineageTag: 1f2fedac-b816-5942-ac79-db000f049bdc
+		summarizeBy: none
+		sourceColumn: zone_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_count
+		dataType: int64
+		formatString: 0
+		lineageTag: feb288eb-7af5-5b69-b89e-4d5af9200b13
+		summarizeBy: sum
+		sourceColumn: zone_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_pickups
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 5a00ae1b-9630-547a-8b32-e429d9c461c6
+		summarizeBy: sum
+		sourceColumn: total_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_share_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7786b73e-6f50-55d9-85ab-6dc2082be6f9
+		summarizeBy: none
+		sourceColumn: pickup_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_characteristics
+		dataType: string
+		lineageTag: 2d31bef5-a34c-5b6b-979d-c64c30aaef14
+		summarizeBy: none
+		sourceColumn: key_characteristics
+
+		annotation SummarizationSetBy = Automatic
+
+	column peak_window
+		dataType: string
+		lineageTag: 3576b860-1abb-5b14-8a2e-ae4b45e8bdef
+		summarizeBy: none
+		sourceColumn: peak_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column dispatch_strategy
+		dataType: string
+		lineageTag: c1c71d92-aa05-5f5b-9261-fc6667d0cb12
+		summarizeBy: none
+		sourceColumn: dispatch_strategy
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_avg_daily_pickups
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: 2f5a2561-4d9c-5f51-a8a6-5acffeceda00
+		summarizeBy: none
+		sourceColumn: raw_avg_daily_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_daily_pickups
+		dataType: double
+		formatString: 0.00
+		lineageTag: cc1bc4fa-0205-5f06-bd3d-eda98ef208ec
+		summarizeBy: none
+		sourceColumn: z_avg_daily_pickups
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_pickup_dropoff_ratio
+		dataType: double
+		formatString: 0.00
+		lineageTag: 625b54ae-d1b0-5338-8957-a8dabd813d28
+		summarizeBy: none
+		sourceColumn: raw_pickup_dropoff_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_pickup_dropoff_ratio
+		dataType: double
+		formatString: 0.00
+		lineageTag: ba850ee3-aa1b-53d0-835a-717ea92fc7a8
+		summarizeBy: none
+		sourceColumn: z_pickup_dropoff_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_avg_trip_distance
+		dataType: double
+		formatString: 0.00
+		lineageTag: 7cd62072-d75c-5c7b-b205-0ff5274e1dcf
+		summarizeBy: none
+		sourceColumn: raw_avg_trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_trip_distance
+		dataType: double
+		formatString: 0.00
+		lineageTag: 24c53463-cfe7-5087-9be1-19ac4a621729
+		summarizeBy: none
+		sourceColumn: z_avg_trip_distance
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_avg_tip_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: caf3f941-7b53-5cb1-94c9-9786f799d74b
+		summarizeBy: none
+		sourceColumn: raw_avg_tip_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_avg_tip_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 7f768e00-63c2-5675-a854-6f4bcd81b628
+		summarizeBy: none
+		sourceColumn: z_avg_tip_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_weekday_rush_share
+		dataType: double
+		formatString: 0.0
+		lineageTag: af69e614-195e-54e7-9c40-9ec3e421c432
+		summarizeBy: none
+		sourceColumn: raw_weekday_rush_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_weekday_rush_share
+		dataType: double
+		formatString: 0.00
+		lineageTag: ae35409f-91f8-57fc-b31b-21435f867510
+		summarizeBy: none
+		sourceColumn: z_weekday_rush_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_late_night_weekend_share
+		dataType: double
+		formatString: 0.0
+		lineageTag: c7a65213-ba02-5443-99a0-ad2cda0059d2
+		summarizeBy: none
+		sourceColumn: raw_late_night_weekend_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_late_night_weekend_share
+		dataType: double
+		formatString: 0.00
+		lineageTag: e7675e90-de77-58d2-83e0-68d604b8a8d9
+		summarizeBy: none
+		sourceColumn: z_late_night_weekend_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: a3d9aef6-7ec9-5801-842a-654400da99ce
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_cluster_centroids = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_centroids.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

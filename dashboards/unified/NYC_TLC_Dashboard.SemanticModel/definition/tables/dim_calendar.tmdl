@@ -1,0 +1,65 @@
+table dim_calendar
+	lineageTag: a2b283b5-6742-57bb-ba87-b01ec13da729
+
+	column year_month
+		dataType: string
+		lineageTag: 85b6869f-df9d-5216-a164-bae67c67d04c
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9bedfffd-5d39-5f4b-8e8d-473ed2a3738f
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: f271b8ba-f437-5f80-a9a8-d94c70b05992
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: 66ed9a25-2d5a-57ba-bcfe-49a87bf0c455
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: 15e34bb4-1aaa-5154-933b-e2e36b197188
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: b5ecaa1f-ff71-519a-a9a0-4e970c821f22
+		summarizeBy: sum
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_calendar = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(pGoldFolderPath & "\dim_calendar.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

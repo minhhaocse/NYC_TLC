@@ -1,0 +1,181 @@
+table gold_geo_zone_activity
+	lineageTag: 5f072985-971d-533b-9f55-952c2f90f7de
+
+	column year_month
+		dataType: string
+		lineageTag: 7741356e-3007-5894-9967-d22ea18cb3f0
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column fleet_type
+		dataType: string
+		lineageTag: 1e9f27d3-153a-5d62-8319-26a1e6d5c2c7
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_type
+		dataType: string
+		lineageTag: fcc40cca-71c9-5905-b91d-91ed873791a5
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_bucket
+		dataType: string
+		lineageTag: 00d99c8f-67a6-5f56-9afd-7c8293e6697a
+		summarizeBy: none
+		sourceColumn: time_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 27395cc4-c520-5bfa-a2f6-385d575c2c04
+		summarizeBy: none
+		sourceColumn: zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: d6007a3e-235e-5db4-a6fb-26f4aff5ee19
+		summarizeBy: sum
+		sourceColumn: pickup_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 5489fb44-f90b-57eb-b145-960c50e5b8b7
+		summarizeBy: sum
+		sourceColumn: distance_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_distance_km
+		dataType: double
+		lineageTag: ef75e1a1-4479-5a4d-b6f6-a52b51bed5c8
+		summarizeBy: sum
+		sourceColumn: sum_distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_duration_minutes
+		dataType: double
+		lineageTag: 65366d62-da4f-5ff2-bc37-32be7bb7637e
+		summarizeBy: sum
+		sourceColumn: sum_duration_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column speed_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 4fc8a398-62e8-5b4e-90e4-30508b0fb0e2
+		summarizeBy: sum
+		sourceColumn: speed_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_speed_kmh
+		dataType: double
+		lineageTag: 73b661d8-17aa-5c96-ab5a-bfb613c90631
+		summarizeBy: sum
+		sourceColumn: sum_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column wait_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f0fd33d-2b7a-5f5e-be86-ecda38531d79
+		summarizeBy: sum
+		sourceColumn: wait_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_wait_minutes
+		dataType: double
+		lineageTag: 13bca1db-a976-5919-8ba9-65ae818c5335
+		summarizeBy: sum
+		sourceColumn: sum_wait_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column fare_valid_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 8abc9548-5c72-58af-ae83-4c978c1fb347
+		summarizeBy: sum
+		sourceColumn: fare_valid_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_fare_usd
+		dataType: double
+		lineageTag: 4774303a-6091-5dd5-91cd-e0603d58e3b8
+		summarizeBy: sum
+		sourceColumn: sum_fare_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_tip_usd
+		dataType: double
+		lineageTag: f0e7b1d1-5191-5d75-9da4-db8b701a2a5e
+		summarizeBy: sum
+		sourceColumn: sum_tip_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_cbd_fee_usd
+		dataType: double
+		lineageTag: dc77d0c1-8a43-50db-ad39-4ea8699caf52
+		summarizeBy: sum
+		sourceColumn: sum_cbd_fee_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cbd_charged_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: a3458ea0-8e4a-5e84-bb40-7e19be0869d8
+		summarizeBy: sum
+		sourceColumn: cbd_charged_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column sum_revenue_usd
+		dataType: double
+		lineageTag: 438712b1-021e-5ce9-9789-f95b12b3838d
+		summarizeBy: sum
+		sourceColumn: sum_revenue_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: d60767e4-48e8-5934-a575-babc004c9262
+		summarizeBy: sum
+		sourceColumn: dropoff_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_geo_zone_activity = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_geo_zone_activity.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

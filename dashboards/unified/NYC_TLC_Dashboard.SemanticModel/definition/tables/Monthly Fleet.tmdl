@@ -1,0 +1,711 @@
+table 'Monthly Fleet'
+	lineageTag: 07e5c5fb-3cc2-4269-b59c-e32d4451e464
+
+	measure 'Selected month' = SELECTEDVALUE('Analysis Month'[MonthStart], MAX('Analysis Month'[MonthStart]))
+		formatString: mmm yyyy
+		lineageTag: 46533aa0-1637-432d-b37d-e70cec08f590
+
+	measure 'Scope pickups' =
+			VAR Services = VALUES('Fleet Scope'[Service])
+			RETURN CALCULATE(SUM('Monthly Fleet'[Trips]), KEEPFILTERS(TREATAS(Services, 'Monthly Fleet'[Service])))
+		formatString: #,0
+		lineageTag: 887dae85-e3be-4c6e-bb04-f3251b440a79
+
+	measure 'Covered scope' =
+			VAR Services = VALUES('Fleet Scope'[Service])
+			RETURN CALCULATE(COUNT('Monthly Fleet'[Trips]), KEEPFILTERS(TREATAS(Services, 'Monthly Fleet'[Service])))
+		formatString: 0
+		lineageTag: 43a3c901-bb1b-4e8a-bb18-cb479cc77707
+
+	measure 'Trend pickups' = IF([Covered scope] = COUNTROWS(VALUES('Fleet Scope'[Service])), [Scope pickups])
+		formatString: #,0
+		lineageTag: ce4fd187-aa1d-4c94-a3e8-2201fbd9d815
+
+	measure 'Recorded pickups' =
+			VAR M = [Selected month]
+			RETURN CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] = M)
+		formatString: #,0
+		lineageTag: a4fcb12f-202b-491e-974b-27703144738e
+
+	measure 'Comparable selection' =
+			VAR M = [Selected month]
+			VAR P = EDATE(M,-1)
+			VAR N = COUNTROWS(VALUES('Fleet Scope'[Service]))
+			VAR CurrentN = CALCULATE([Covered scope], REMOVEFILTERS('Monthly Fleet'[Service]), 'Monthly Fleet'[MonthStart] = M)
+			VAR PreviousN = CALCULATE([Covered scope], REMOVEFILTERS('Monthly Fleet'[Service]), 'Monthly Fleet'[MonthStart] = P)
+			RETURN CurrentN = N && PreviousN = N
+		lineageTag: c4fdc467-162b-4ac2-9394-b8ce71f9196b
+
+	measure 'Previous pickups' =
+			VAR P = EDATE([Selected month],-1)
+			RETURN CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] = P)
+		formatString: #,0
+		lineageTag: 08c05f11-2049-4994-a0cf-d6f11cd81893
+
+	measure 'Monthly change' =
+			VAR NowTrips = [Recorded pickups]
+			RETURN IF([Comparable selection] && NOT ISBLANK(NowTrips), NowTrips - [Previous pickups])
+		formatString: +#,0;-#,0;0
+		lineageTag: a66c42f9-fe4e-43ff-baf2-c6b72c5021e4
+
+	measure 'Monthly percent' = DIVIDE([Monthly change],[Previous pickups])
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: b6d7df08-b08e-4fa4-ba77-f4f72f602e31
+
+	measure 'Daily average' = DIVIDE([Recorded pickups],DAY(EOMONTH([Selected month],0)))
+		formatString: #,0
+		lineageTag: 833e0f84-008f-4457-a5b9-2f3c78756cd3
+
+	measure 'Trend daily average' = DIVIDE([Trend pickups],DAY(EOMONTH(MAX('Monthly Fleet'[MonthStart]),0)))
+		formatString: #,0
+		lineageTag: 124b87df-fc26-46f3-adcd-a0dcbfb225e7
+
+	measure Coverage =
+			IF(HASONEVALUE('Monthly Fleet'[MonthStart]) && HASONEVALUE('Monthly Fleet'[Service]),
+			    SWITCH(TRUE(), MAX('Monthly Fleet'[Published]) = 0, "N/A", ISBLANK(SUM('Monthly Fleet'[Trips])), "Pending", "Ready"))
+		lineageTag: be122531-29bb-4290-90b8-7e32153307e5
+
+	measure 'Pickup display' =
+			VAR V = [Recorded pickups]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V,"#,0"))
+		lineageTag: 9e79f566-e28d-436e-9bbb-62e83ae15803
+
+	measure 'Change display' =
+			VAR V = [Monthly change]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V,"+#,0;-#,0;0"))
+		lineageTag: 97e81ede-783d-4955-b14b-91ff09069257
+
+	measure 'Percent display' =
+			VAR V = [Monthly percent]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V,"+0.00%;-0.00%;0.00%"))
+		lineageTag: 02ed8fe4-f3cf-4a53-bc14-ac62709f1e18
+
+	measure 'Daily display' =
+			VAR V = [Daily average]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V,"#,0"))
+		lineageTag: 611f8a95-675b-4d28-b1e8-a770bf0001f4
+
+	measure 'Prior Year Month' = EDATE([Selected month], -12)
+		formatString: mmm yyyy
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10001
+
+	measure 'YoY Comparable' =
+			VAR M = [Selected month]
+			VAR PY = EDATE(M, -12)
+			VAR N = COUNTROWS(VALUES('Fleet Scope'[Service]))
+			VAR CurrentN = CALCULATE([Covered scope], REMOVEFILTERS('Monthly Fleet'[Service]), 'Monthly Fleet'[MonthStart] = M)
+			VAR PriorYearN = CALCULATE([Covered scope], REMOVEFILTERS('Monthly Fleet'[Service]), 'Monthly Fleet'[MonthStart] = PY)
+			RETURN CurrentN = N && PriorYearN = N
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10002
+
+	measure 'Prior Year Pickups' =
+			VAR PY = EDATE([Selected month], -12)
+			RETURN CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] = PY)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10003
+
+	measure 'YoY Change' =
+			VAR NowTrips = [Recorded pickups]
+			RETURN IF([YoY Comparable] && NOT ISBLANK(NowTrips), NowTrips - [Prior Year Pickups])
+		formatString: +#,0;-#,0;0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10004
+
+	measure 'YoY Percent' = DIVIDE([YoY Change], [Prior Year Pickups])
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10005
+
+	measure 'YoY Change Display' =
+			VAR V = [YoY Change]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V, "+#,0;-#,0;0"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10006
+
+	measure 'YoY Percent Display' =
+			VAR V = [YoY Percent]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V, "+0.00%;-0.00%;0.00%"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10007
+
+	measure 'YTD Pickups' =
+			VAR M = [Selected month]
+			VAR YStart = DATE(YEAR(M), 1, 1)
+			RETURN CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] >= YStart, 'Monthly Fleet'[MonthStart] <= M)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10008
+
+	measure 'Previous Daily Average' =
+			VAR P = EDATE([Selected month], -1)
+			RETURN DIVIDE([Previous pickups], DAY(EOMONTH(P, 0)))
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10009
+
+	measure 'Daily Average MoM %' = IF([Comparable selection] && NOT ISBLANK([Recorded pickups]), DIVIDE([Daily average] - [Previous Daily Average], [Previous Daily Average]))
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10010
+
+	measure 'Fleet Share %' =
+			VAR Cur = [Recorded pickups]
+			VAR Tot = CALCULATE([Recorded pickups], REMOVEFILTERS('Monthly Fleet'[Service]))
+			RETURN DIVIDE(Cur, Tot)
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10011
+
+	measure 'HV-FHV Share' =
+			VAR M = [Selected month]
+			VAR TotalM = CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] = M)
+			VAR HvM = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = M, 'Monthly Fleet'[Service] = "High-Volume FHV")
+			RETURN IF(CONTAINS(VALUES('Fleet Scope'[Service]), 'Fleet Scope'[Service], "High-Volume FHV") && NOT ISBLANK(HvM), DIVIDE(HvM, TotalM))
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10012
+
+	measure 'HV-FHV Share Display' =
+			VAR V = [HV-FHV Share]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V, "0.00%"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10013
+
+	measure 'HV-FHV Share Shift pp' =
+			VAR PY = EDATE([Selected month], -12)
+			VAR TotalPY = CALCULATE([Scope pickups], 'Monthly Fleet'[MonthStart] = PY)
+			VAR HvPY = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = PY, 'Monthly Fleet'[Service] = "High-Volume FHV")
+			RETURN IF([YoY Comparable] && NOT ISBLANK([HV-FHV Share]) && NOT ISBLANK(HvPY), ([HV-FHV Share] - DIVIDE(HvPY, TotalPY)) * 100)
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10014
+
+	measure 'Comparable Trend Pickups' =
+			VAR Expected = COUNTROWS(VALUES('Fleet Scope'[Service]))
+			VAR Actual = CALCULATE([Covered scope], REMOVEFILTERS('Monthly Fleet'[Service]))
+			RETURN IF(Actual = Expected, [Scope pickups])
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10015
+
+	measure 'YTD Subtitle' =
+			VAR M = [Selected month]
+			VAR V = [YTD Pickups]
+			RETURN IF(ISBLANK(V), "No YTD data", "YTD Jan–" & FORMAT(M, "mmm yyyy") & ": " & FORMAT(DIVIDE(V, 1000000), "#,0.00") & "M")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10016
+
+	measure 'MoM Subtitle' =
+			VAR P = EDATE([Selected month], -1)
+			VAR Pct = [Monthly percent]
+			VAR Prev = [Previous pickups]
+			RETURN IF(ISBLANK(Pct), "Select comparable fleets", FORMAT(Pct, "+0.00%;-0.00%;0.00%") & " vs. " & FORMAT(P, "mmm yyyy") & " (" & FORMAT(DIVIDE(Prev, 1000000), "#,0.00") & "M)")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10017
+
+	measure 'YoY Subtitle' =
+			VAR PY = EDATE([Selected month], -12)
+			VAR Pct = [YoY Percent]
+			VAR PrevY = [Prior Year Pickups]
+			RETURN IF(ISBLANK(Pct), "Prior-year baseline unavailable", FORMAT(Pct, "+0.00%;-0.00%;0.00%") & " vs. " & FORMAT(PY, "mmm yyyy") & " (" & FORMAT(DIVIDE(PrevY, 1000000), "#,0.00") & "M)")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10018
+
+	measure 'Daily Subtitle' =
+			VAR Pct = [Daily Average MoM %]
+			VAR PrevD = [Previous Daily Average]
+			VAR Days = DAY(EOMONTH([Selected month], 0))
+			RETURN IF(ISBLANK(Pct), Days & " calendar days", FORMAT(Pct, "+0.00%;-0.00%;0.00%") & " MoM (" & Days & "d · prev " & FORMAT(PrevD, "#,0") & ")")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10019
+
+	measure 'HV-FHV Share Subtitle' =
+			VAR PY = EDATE([Selected month], -12)
+			VAR PP = [HV-FHV Share Shift pp]
+			RETURN IF(ISBLANK(PP), "Share of selected scope", FORMAT(PP, "+0.00;-0.00;0.00") & " pp YoY vs. " & FORMAT(PY, "mmm yyyy"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10020
+
+	measure 'Raw Records' = SUM('Monthly Fleet'[RawRows])
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10021
+
+	measure 'Clean Trips' = SUM('Monthly Fleet'[Trips])
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10022
+
+	measure 'Filtered Anomalies' = SUM('Monthly Fleet'[FilteredAnomalies])
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10023
+
+	measure 'Outside-Month Rows' = SUM('Monthly Fleet'[OutsideMonthRows])
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10024
+
+	measure 'Audited Files' = COUNT('Monthly Fleet'[RawRows])
+		formatString: 0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10025
+
+	measure 'Data Retention %' = DIVIDE([Clean Trips], [Raw Records])
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10026
+
+	measure 'Anomaly Drop Rate %' = DIVIDE([Filtered Anomalies], [Raw Records])
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10027
+
+	measure 'Volume Share %' = DIVIDE([Raw Records], CALCULATE([Raw Records], ALLSELECTED('Monthly Fleet'[Service])))
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10028
+
+	measure 'Anomaly Share %' = DIVIDE([Filtered Anomalies], CALCULATE([Filtered Anomalies], ALLSELECTED('Monthly Fleet'[Service])))
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10029
+
+	measure 'Raw Records Display' = FORMAT([Raw Records], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10030
+
+	measure 'Clean Trips Display' = FORMAT([Clean Trips], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10031
+
+	measure 'Filtered Anomalies Display' = FORMAT([Filtered Anomalies], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10032
+
+	measure 'Outside-Month Display' = FORMAT([Outside-Month Rows], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10033
+
+	measure 'Raw Subtitle' = FORMAT([Audited Files], "0") & " audited Parquet files (21 months)"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10034
+
+	measure 'Clean Subtitle' = FORMAT([Data Retention %], "0.00%") & " overall Silver retention"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10035
+
+	measure 'Anomaly Subtitle' = FORMAT([Anomaly Drop Rate %], "0.00%") & " filtered by Spark quality gates"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10036
+
+	measure 'Outside Subtitle' = "Yellow & Green only · 0 in FHV/HV-FHV"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10037
+
+	measure 'MoM Color' = IF(ISBLANK([Monthly change]), "#506277", IF([Monthly change] >= 0, "#08766B", "#C83E3B"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10038
+
+	measure 'YoY Color' = IF(ISBLANK([YoY Change]), "#506277", IF([YoY Change] >= 0, "#08766B", "#C83E3B"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10039
+
+	measure 'Trend Bar Color' =
+			VAR CurM = MAX('Monthly Fleet'[MonthStart])
+			VAR SelM = [Selected month]
+			RETURN SWITCH(TRUE(), CurM = SelM, "#08766B", CurM = DATE(2026, 2, 1), "#F59E0B", YEAR(CurM) = 2025, "#CBD5E1", "#9FB2DC")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10040
+
+	measure 'Coverage Bg Color' = SWITCH([Coverage], "Ready", "#E5F4EE", "Pending", "#EFF2FC", "N/A", "#FCEBCB", BLANK())
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10041
+
+	measure 'Coverage Text Color' = SWITCH([Coverage], "Ready", "#08766B", "Pending", "#354BB6", "N/A", "#89540C", BLANK())
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c10042
+
+	measure 'Hub Latest Pickups' =
+			VAR MaxM = MAX('Monthly Fleet'[MonthStart])
+			RETURN CALCULATE(SUM('Monthly Fleet'[Trips]), REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[MonthStart] = MaxM, 'Monthly Fleet'[Service] IN {"Yellow Taxi", "Green Taxi", "High-Volume FHV"})
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20001
+
+	measure 'Hub Latest Pickups Display' = FORMAT([Hub Latest Pickups], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20002
+
+	measure 'Hub Latest YoY %' =
+			VAR MaxM = MAX('Monthly Fleet'[MonthStart])
+			VAR PY = EDATE(MaxM, -12)
+			VAR Cur = [Hub Latest Pickups]
+			VAR Prev = CALCULATE(SUM('Monthly Fleet'[Trips]), REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[MonthStart] = PY, 'Monthly Fleet'[Service] IN {"Yellow Taxi", "Green Taxi", "High-Volume FHV"})
+			RETURN DIVIDE(Cur - Prev, Prev)
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20003
+
+	measure 'Hub Latest YoY Display' = FORMAT([Hub Latest YoY %], "+0.00%;-0.00%;0.00%")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20004
+
+	measure 'Hub All Retention Display' =
+			VAR TotC = CALCULATE(SUM('Monthly Fleet'[Trips]), REMOVEFILTERS('Monthly Fleet'))
+			VAR TotR = CALCULATE(SUM('Monthly Fleet'[RawRows]), REMOVEFILTERS('Monthly Fleet'))
+			RETURN FORMAT(DIVIDE(TotC, TotR), "0.00%")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20005
+
+	measure 'Hub All Raw Display' = FORMAT(CALCULATE(SUM('Monthly Fleet'[RawRows]), REMOVEFILTERS('Monthly Fleet')), "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20006
+
+	measure 'Hub Step1 Metric' = FORMAT(DIVIDE([Hub Latest Pickups], 1000000), "#,0.00") & "M Sep trips · +4.20% MoM · " & FORMAT([Hub Latest YoY %], "+0.00%;-0.00%") & " YoY"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20007
+
+	measure 'Hub Step2 Metric' = "HV-FHV +1.55M YoY · Feb Paradox 815K/day (#3)"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20008
+
+	measure 'Hub Step3 Metric' = [Hub All Retention Display] & " clean · Yellow drives 53.65% of anomalies"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20009
+
+	measure 'Hub Step4 Metric' = "4 Fleets · " & FORMAT(CALCULATE(COUNT('Monthly Fleet'[RawRows]), REMOVEFILTERS('Monthly Fleet')), "0") & " Audited Parquet Files"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20010
+
+	measure 'Selected Calendar Days' = DAY(EOMONTH([Selected month], 0))
+		formatString: 0" days"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20011
+
+	measure 'Selected Year Months Count' =
+			VAR SelY = YEAR([Selected month])
+			RETURN CALCULATE(DISTINCTCOUNT('Monthly Fleet'[MonthStart]), REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[Year] = SelY)
+		formatString: 0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20012
+
+	measure 'Monthly Total Rank' =
+			VAR SelM = [Selected month]
+			VAR SelY = YEAR(SelM)
+			VAR CurVal = [Recorded pickups]
+			VAR YrTbl = CALCULATETABLE(VALUES('Monthly Fleet'[MonthStart]), REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[Year] = SelY)
+			RETURN IF(ISBLANK(CurVal) || NOT [Comparable selection], BLANK(), COUNTROWS(FILTER(YrTbl, VAR m = 'Monthly Fleet'[MonthStart] RETURN CALCULATE([Trend pickups], REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[MonthStart] = m) > CurVal)) + 1)
+		formatString: 0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20013
+
+	measure 'Daily Intensity Rank' =
+			VAR SelM = [Selected month]
+			VAR SelY = YEAR(SelM)
+			VAR CurDaily = [Daily average]
+			VAR YrTbl = CALCULATETABLE(VALUES('Monthly Fleet'[MonthStart]), REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[Year] = SelY)
+			RETURN IF(ISBLANK(CurDaily) || NOT [Comparable selection], BLANK(), COUNTROWS(FILTER(YrTbl, VAR m = 'Monthly Fleet'[MonthStart] RETURN CALCULATE([Trend daily average], REMOVEFILTERS('Monthly Fleet'), 'Monthly Fleet'[MonthStart] = m) > CurDaily)) + 1)
+		formatString: 0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20014
+
+	measure 'Total Rank Display' = IF(ISBLANK([Monthly Total Rank]), "N/A", "#" & [Monthly Total Rank] & " of " & [Selected Year Months Count])
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20015
+
+	measure 'Daily Rank Display' = IF(ISBLANK([Daily Intensity Rank]), "N/A", "#" & [Daily Intensity Rank] & " of " & [Selected Year Months Count])
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20016
+
+	measure 'Calendar Rank Shift' = IF(NOT ISBLANK([Monthly Total Rank]) && NOT ISBLANK([Daily Intensity Rank]), [Monthly Total Rank] - [Daily Intensity Rank])
+		formatString: +0;-0;0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20017
+
+	measure 'Calendar Verdict Display' =
+			VAR Shift = [Calendar Rank Shift]
+			VAR MoMTot = [Monthly percent]
+			VAR MoMDaily = [Daily Average MoM %]
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK(Shift), "Scope N/A",
+			    MoMTot < 0 && MoMDaily > 0, "PARADOX (+" & Shift & " ranks)",
+			    Shift >= 2, "UNDERSTATED (+" & Shift & " ranks)",
+			    Shift <= -2, "INFLATED (" & Shift & " ranks)",
+			    "ALIGNED (" & FORMAT(Shift, "+0;-0;0") & " ranks)"
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20018
+
+	measure 'Calendar Verdict Color' =
+			VAR Shift = [Calendar Rank Shift]
+			VAR MoMTot = [Monthly percent]
+			VAR MoMDaily = [Daily Average MoM %]
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK(Shift), "#506277",
+			    MoMTot < 0 && MoMDaily > 0, "#D97706",
+			    Shift >= 2, "#D97706",
+			    "#08766B"
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20019
+
+	measure 'Executive Story Banner' =
+			VAR M = [Selected month]
+			VAR MName = FORMAT(M, "MMMM yyyy")
+			VAR Days = [Selected Calendar Days]
+			VAR Trips = [Recorded pickups]
+			VAR MoMP = [Monthly percent]
+			VAR DailyP = [Daily Average MoM %]
+			VAR YoYP = [YoY Percent]
+			VAR HvS = [HV-FHV Share]
+			VAR CompMoM = [Comparable selection]
+			VAR HasFHV = CONTAINS(VALUES('Fleet Scope'[Service]), 'Fleet Scope'[Service], "Traditional FHV")
+			RETURN IF(
+			    NOT CompMoM,
+			    "DATA GUARD ACTIVE (" & MName & "): Selected fleets are incomplete across comparison months" & IF(HasFHV, " (Traditional FHV is N/A in Sep 2026 on TLC)", "") & " — MoM blocked to prevent fake drops. Uncheck Traditional FHV or inspect Page 04.",
+			    IF(
+			        MoMP < 0 && DailyP > 0,
+			        "CALENDAR PARADOX (" & MName & " · " & Days & "d): Total volume fell " & FORMAT(MoMP, "+0.00%;-0.00%") & " to " & FORMAT(DIVIDE(Trips, 1000000), "#,0.00") & "M, YET daily intensity jumped " & FORMAT(DailyP, "+0.00%;-0.00%") & " (" & FORMAT([Daily average], "#,0") & "/d). Action: Do NOT cut fleet shifts — open Page 03!",
+			        "EXECUTIVE STORY (" & MName & " · " & Days & "d): " & FORMAT(DIVIDE(Trips, 1000000), "#,0.00") & "M trips (" & FORMAT(MoMP, "+0.00%;-0.00%") & " MoM, " & IF(ISBLANK(YoYP), "no prior-yr", FORMAT(YoYP, "+0.00%;-0.00%") & " YoY") & ", " & FORMAT([Daily average], "#,0") & "/d). HV-FHV holds " & IF(ISBLANK(HvS), "n/a", FORMAT(HvS, "0.00%")) & " share. Drill into Page 03 or Page 05 for fleet actions."
+			    )
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20020
+
+	measure 'Drivers Lab Headline' =
+			VAR MName = FORMAT([Selected month], "MMMM yyyy")
+			VAR Days = [Selected Calendar Days]
+			VAR TotR = [Total Rank Display]
+			VAR DayR = [Daily Rank Display]
+			VAR Verd = [Calendar Verdict Display]
+			RETURN MName & " (" & Days & "d) — Total Rank: " & TotR & " vs. Daily Intensity Rank: " & DayR & " -> " & Verd & " | Separate seasonal MoM rebounds from 12-month YoY structural shifts below."
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20021
+
+	measure 'MoM vs YoY Action Note' =
+			VAR M = [Selected month]
+			VAR MName = FORMAT(M, "MMM yyyy")
+			VAR HvMoM = CALCULATE([Monthly change], REMOVEFILTERS('Fleet Scope'), 'Fleet Scope'[Service] = "High-Volume FHV")
+			VAR YlMoM = CALCULATE([Monthly change], REMOVEFILTERS('Fleet Scope'), 'Fleet Scope'[Service] = "Yellow Taxi")
+			VAR HvYoY = CALCULATE([YoY Change], REMOVEFILTERS('Fleet Scope'), 'Fleet Scope'[Service] = "High-Volume FHV")
+			VAR YlYoY = CALCULATE([YoY Change], REMOVEFILTERS('Fleet Scope'), 'Fleet Scope'[Service] = "Yellow Taxi")
+			RETURN IF(
+			    NOT [Comparable selection],
+			    "HOW TO USE THIS PANEL: Uncheck Traditional FHV when viewing Sep 2026 so comparable 3-fleet MoM & YoY deltas unlock cleanly.",
+			    MName & " ACTION TAKEAWAY: Yellow MoM = " & FORMAT(YlMoM, "+#,0;-#,0;0") & " vs. YoY = " & IF(ISBLANK(YlYoY), "N/A", FORMAT(YlYoY, "+#,0;-#,0;0")) & " | HV-FHV MoM = " & FORMAT(HvMoM, "+#,0;-#,0;0") & " vs. YoY = " & IF(ISBLANK(HvYoY), "N/A", FORMAT(HvYoY, "+#,0;-#,0;0")) & ". Staff Yellow for Manhattan seasonal rebounds, but align long-term growth capacity with HV-FHV."
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20022
+
+	measure 'Calendar Decision Guide' =
+			VAR MName = FORMAT([Selected month], "MMM yyyy")
+			VAR Days = [Selected Calendar Days]
+			VAR DailyVal = [Daily average]
+			VAR Shift = [Calendar Rank Shift]
+			RETURN IF(
+			    ISBLANK(Shift),
+			    "Select comparable fleets in the header slicer to compare unadjusted Monthly Total vs. calendar-normalized Daily Average across " & YEAR([Selected month]) & ".",
+			    MName & " (" & Days & " days) ranks " & [Total Rank Display] & " on total volume vs. " & [Daily Rank Display] & " on daily demand (" & FORMAT(DailyVal, "#,0") & "/day). Compare upper & lower charts: whenever a 28- or 30-day bar jumps upward below, schedule shift capacity from the Daily Average chart — never raw monthly totals."
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20023
+
+	measure 'Governance Story Banner' =
+			VAR RawV = [Raw Records]
+			VAR CleanV = [Clean Trips]
+			VAR AnomV = [Filtered Anomalies]
+			VAR OutV = [Outside-Month Rows]
+			VAR FilesN = [Audited Files]
+			VAR RetV = [Data Retention %]
+			VAR DropV = [Anomaly Drop Rate %]
+			RETURN "SILVER QUALITY VERDICT (" & FilesN & " Parquet files): " & FORMAT(RawV, "#,0") & " raw -> " & FORMAT(CleanV, "#,0") & " clean (" & FORMAT(RetV, "0.00%") & " retained), " & FORMAT(AnomV, "#,0") & " anomalies filtered (" & FORMAT(DropV, "0.00%") & "), and " & FORMAT(OutV, "#,0") & " outside-month rows quarantined. Focus QA on Yellow Taxi taximeters (53.65% of all anomalies)."
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20024
+
+	measure 'Focused Service' = SELECTEDVALUE('Fleet Focus'[Service], "Yellow Taxi")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20025
+
+	measure 'Focus Raw Records' =
+			VAR F = [Focused Service]
+			RETURN CALCULATE(SUM('Monthly Fleet'[RawRows]), 'Monthly Fleet'[Service] = F)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20026
+
+	measure 'Focus Trend Trips' =
+			VAR F = [Focused Service]
+			RETURN CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[Service] = F)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20027
+
+	measure 'Focus Filtered Anomalies' =
+			VAR F = [Focused Service]
+			RETURN CALCULATE(SUM('Monthly Fleet'[FilteredAnomalies]), 'Monthly Fleet'[Service] = F)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20028
+
+	measure 'Focus Outside Rows' =
+			VAR F = [Focused Service]
+			RETURN CALCULATE(SUM('Monthly Fleet'[OutsideMonthRows]), 'Monthly Fleet'[Service] = F)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20029
+
+	measure 'Focus Retention %' = DIVIDE([Focus Trend Trips], [Focus Raw Records])
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20030
+
+	measure 'Focus Drop Rate %' = DIVIDE([Focus Filtered Anomalies], [Focus Raw Records])
+		formatString: 0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20031
+
+	measure 'Focus Trend Daily' = DIVIDE([Focus Trend Trips], DAY(EOMONTH(MAX('Monthly Fleet'[MonthStart]), 0)))
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20032
+
+	measure 'Focus Month Trips' =
+			VAR M = [Selected month]
+			VAR F = [Focused Service]
+			RETURN CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = M, 'Monthly Fleet'[Service] = F)
+		formatString: #,0
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20033
+
+	measure 'Focus Month MoM %' =
+			VAR M = [Selected month]
+			VAR P = EDATE(M, -1)
+			VAR F = [Focused Service]
+			VAR Cur = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = M, 'Monthly Fleet'[Service] = F)
+			VAR Prev = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = P, 'Monthly Fleet'[Service] = F)
+			RETURN IF(NOT ISBLANK(Cur) && NOT ISBLANK(Prev), DIVIDE(Cur - Prev, Prev))
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20034
+
+	measure 'Focus Month YoY %' =
+			VAR M = [Selected month]
+			VAR PY = EDATE(M, -12)
+			VAR F = [Focused Service]
+			VAR Cur = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = M, 'Monthly Fleet'[Service] = F)
+			VAR Prev = CALCULATE(SUM('Monthly Fleet'[Trips]), 'Monthly Fleet'[MonthStart] = PY, 'Monthly Fleet'[Service] = F)
+			RETURN IF(NOT ISBLANK(Cur) && NOT ISBLANK(Prev), DIVIDE(Cur - Prev, Prev))
+		formatString: +0.00%;-0.00%;0.00%
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20035
+
+	measure 'Focus Month Trips Display' =
+			VAR V = [Focus Month Trips]
+			RETURN IF(ISBLANK(V), "N/A", FORMAT(V, "#,0"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20036
+
+	measure 'Focus Month Subtitle' =
+			VAR M = [Selected month]
+			VAR V = [Focus Month Trips]
+			VAR D = DIVIDE(V, DAY(EOMONTH(M, 0)))
+			RETURN IF(ISBLANK(V), "No published TLC file in " & FORMAT(M, "mmm yyyy"), FORMAT(M, "mmm yyyy") & " · " & FORMAT(D, "#,0") & " trips/day")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20037
+
+	measure 'Focus MoM YoY Display' =
+			VAR M = [Focus Month MoM %]
+			RETURN IF(ISBLANK(M), "N/A", FORMAT(M, "+0.00%;-0.00%;0.00%") & " MoM")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20038
+
+	measure 'Focus YoY Subtitle' =
+			VAR Y = [Focus Month YoY %]
+			RETURN IF(ISBLANK(Y), "YoY baseline unavailable for selected month", "YoY vs. prior year: " & FORMAT(Y, "+0.00%;-0.00%;0.00%"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20039
+
+	measure 'Focus Retention Display' = IF(ISBLANK([Focus Retention %]), "N/A", FORMAT([Focus Retention %], "0.00%"))
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20040
+
+	measure 'Focus Retention Subtitle' = FORMAT([Focus Raw Records], "#,0") & " raw rows audited (21M)"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20041
+
+	measure 'Focus Anomalies Display' = FORMAT([Focus Filtered Anomalies], "#,0")
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20042
+
+	measure 'Focus Drop Subtitle' = FORMAT([Focus Drop Rate %], "0.00%") & " drop rate · " & FORMAT([Focus Outside Rows], "#,0") & " outside-mo"
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20043
+
+	measure 'Fleet Persona Title' =
+			SWITCH(
+			    [Focused Service],
+			    "Yellow Taxi", "YELLOW TAXI · Manhattan Core & Airport Street-Hail",
+			    "High-Volume FHV", "HIGH-VOLUME FHV (Uber/Lyft) · Dominant Growth Engine",
+			    "Green Taxi", "GREEN BORO TAXI · Outer-Borough Specialist",
+			    "Traditional FHV", "TRADITIONAL FHV · Base-Dispatched Livery & Black Car",
+			    [Focused Service]
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20044
+
+	measure 'Fleet Operational Playbook' =
+			SWITCH(
+			    [Focused Service],
+			    "Yellow Taxi", "OPERATIONAL STORY: Led Sep 2026 MoM rebound (+15.98%, +504K) via Manhattan office/school traffic despite -4.39% YoY decline. DATA ACTION: Generates 53.65% of all Silver anomalies (7.77% drop rate; 382 outside-mo rows); monitor Dec 2025 regime shift (86.9% -> 94%+ retention).",
+			    "High-Volume FHV", "OPERATIONAL STORY: Anchors 84.84% of comparable market share (+1.65 pp YoY) and drove >100% of annual citywide growth (+1.55M YoY). DATA ACTION: Highest 24-col schema richness with only 1.23% anomaly rate and 0 outside-month leaks — primary reliable signal for Q4 ML forecasting.",
+			    "Green Taxi", "OPERATIONAL STORY: Niche outer-borough & Upper Manhattan service (~0.18% comparable share, 43.9K Sep trips) that would be invisible alongside Uber/Lyft without this single-fleet drill-down. DATA ACTION: Track 5.61% taximeter anomaly rate & 372 outside-mo rows when diagnosing outer-borough coverage.",
+			    "Traditional FHV", "OPERATIONAL STORY: Base-dispatched black cars (~1.8–2.4M/mo), currently unlisted (N/A) on TLC for Sep 2026 (20/21 months Ready). DATA CAVEAT: 99.63% retention reflects its 7-column schema lacking distance/fare fields (duration + month boundary checks only); exclude from Sep MoM/YoY.",
+			    "Select a single fleet to view operational persona and data quality actions."
+			)
+		lineageTag: 71c2a1b3-2b91-4d2c-841e-5a18b9c20045
+
+	column MonthStart
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: 11676464-fa09-4911-9a02-eaad128ae8f4
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: a02b903c-eb39-4814-b3d1-c65ee3db7370
+			defaultHierarchy: LocalDateTable_4367bb3c-9d0f-4e09-b7cc-5d6daf0ac221.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Period
+		dataType: string
+		lineageTag: 4391c44c-4a9a-4537-b109-1f996fdf63e7
+		summarizeBy: none
+		sourceColumn: Period
+		sortByColumn: MonthStart
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2001
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2002
+		summarizeBy: sum
+		sourceColumn: MonthNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthAbbr
+		dataType: string
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2003
+		summarizeBy: none
+		sourceColumn: MonthAbbr
+		sortByColumn: MonthNum
+
+	column CalendarDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2004
+		summarizeBy: sum
+		sourceColumn: CalendarDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column Service
+		dataType: string
+		lineageTag: 5107b2f7-bea6-481c-a937-07eddabf4a57
+		summarizeBy: none
+		sourceColumn: Service
+
+	column Trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: a08c27a7-439b-4e89-87eb-1e48ec5aabef
+		summarizeBy: sum
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column RawRows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2005
+		summarizeBy: sum
+		sourceColumn: RawRows
+
+		annotation SummarizationSetBy = Automatic
+
+	column FilteredAnomalies
+		dataType: int64
+		formatString: #,0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2006
+		summarizeBy: sum
+		sourceColumn: FilteredAnomalies
+
+		annotation SummarizationSetBy = Automatic
+
+	column OutsideMonthRows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 82d4c215-7e10-4c9a-9f02-11a47e3c2007
+		summarizeBy: sum
+		sourceColumn: OutsideMonthRows
+
+		annotation SummarizationSetBy = Automatic
+
+	column Published
+		dataType: int64
+		lineageTag: 6f276320-24ec-44ca-aade-16d49a6b4139
+		summarizeBy: sum
+		sourceColumn: Published
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Monthly Fleet' = m
+		mode: import
+		source =
+				let
+				    Period = Table.SelectRows(FleetHistory, each [MonthStart] >= #date(2025,1,1) and [MonthStart] < #date(2026,10,1)),
+				    Names = [yellow="Yellow Taxi", green="Green Taxi", fhv="Traditional FHV", fhvhv="High-Volume FHV"],
+				    WithService = Table.AddColumn(Table.RemoveColumns(Period, {"Service"}), "Service", each Record.Field(Names, [Fleet]), type text),
+				    WithTrips = Table.AddColumn(WithService, "Trips", each if [CleanTrips] = null or Text.Trim([CleanTrips]) = "" then null else Int64.From([CleanTrips], "en-US"), Int64.Type),
+				    WithRaw = Table.AddColumn(WithTrips, "RawRowsInt", each if [RawRows] = null or Text.Trim([RawRows]) = "" then null else Int64.From([RawRows], "en-US"), Int64.Type),
+				    WithAnom = Table.AddColumn(WithRaw, "FilteredAnomaliesInt", each if [FilteredAnomalies] = null or Text.Trim([FilteredAnomalies]) = "" then null else Int64.From([FilteredAnomalies], "en-US"), Int64.Type),
+				    WithOut = Table.AddColumn(WithAnom, "OutsideMonthRowsInt", each if [OutsideMonthRows] = null or Text.Trim([OutsideMonthRows]) = "" then null else Int64.From([OutsideMonthRows], "en-US"), Int64.Type),
+				    Renamed = Table.RenameColumns(Table.RemoveColumns(WithOut, {"RawRows", "FilteredAnomalies", "OutsideMonthRows"}), {{"RawRowsInt", "RawRows"}, {"FilteredAnomaliesInt", "FilteredAnomalies"}, {"OutsideMonthRowsInt", "OutsideMonthRows"}}),
+				    WithMonthNum = Table.AddColumn(Renamed, "MonthNum", each Date.Month([MonthStart]), Int64.Type),
+				    WithMonthAbbr = Table.AddColumn(WithMonthNum, "MonthAbbr", each Date.ToText([MonthStart], "MMM", "en-US"), type text),
+				    Labels = Table.AddColumn(WithMonthAbbr, "Period", each Date.ToText([MonthStart], "MMM yy", "en-US"), type text)
+				in
+				    Table.SelectColumns(Labels, {"MonthStart", "Period", "Year", "MonthNum", "MonthAbbr", "CalendarDays", "Service", "Trips", "RawRows", "FilteredAnomalies", "OutsideMonthRows", "Published"})
+
+	annotation PBI_ResultType = Table
+

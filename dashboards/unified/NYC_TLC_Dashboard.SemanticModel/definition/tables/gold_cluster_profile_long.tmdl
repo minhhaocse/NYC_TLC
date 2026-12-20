@@ -1,0 +1,96 @@
+table gold_cluster_profile_long
+	lineageTag: 40198b97-1022-5169-b15b-ffc8fea4c420
+
+	column time_period
+		dataType: string
+		lineageTag: 826866ac-29e1-560b-af87-21923c7a3fab
+		summarizeBy: none
+		sourceColumn: time_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column algorithm
+		dataType: string
+		lineageTag: 31a24bda-e70d-514a-8c16-8270527df0d1
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: string
+		lineageTag: 3c926374-aae9-5c29-8123-6adc0027307c
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_group
+		dataType: string
+		lineageTag: 311056f3-229c-5a3e-9fe0-84dabb402331
+		summarizeBy: none
+		sourceColumn: zone_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: 1d802e01-95cb-567c-87a2-c671536521b7
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature_key
+		dataType: string
+		lineageTag: 2b575890-ec9a-5bd1-b16f-1ed4ec87c17d
+		summarizeBy: none
+		sourceColumn: feature_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature_label
+		dataType: string
+		lineageTag: 583a385d-e9f7-5886-8615-8b932beb204d
+		summarizeBy: none
+		sourceColumn: feature_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature_order
+		dataType: int64
+		formatString: 0
+		lineageTag: c81be5eb-a343-561c-aadc-c073d6782b14
+		summarizeBy: none
+		sourceColumn: feature_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column z_score
+		dataType: double
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 8bbe4037-8a86-56de-88e0-23929cd756ea
+		summarizeBy: none
+		sourceColumn: z_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column raw_mean
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1f64a863-4831-5412-88da-9ab373b78492
+		summarizeBy: none
+		sourceColumn: raw_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_cluster_profile_long = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\gold_cluster_profile_long.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

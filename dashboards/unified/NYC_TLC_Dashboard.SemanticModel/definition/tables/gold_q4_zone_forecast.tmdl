@@ -1,0 +1,130 @@
+table gold_q4_zone_forecast
+	lineageTag: 2f32a229-16c1-50fb-b40f-5a3198fc6eca
+
+	column year_month
+		dataType: string
+		lineageTag: c5d2683d-1844-57a4-b83f-a7b8ad8edfb2
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_num
+		dataType: int64
+		lineageTag: c321f8e6-476e-5c3b-890c-faeefe4af4c7
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column horizon_type
+		dataType: string
+		lineageTag: f1186b2f-3a39-5736-9a4a-817fbdee48e7
+		summarizeBy: none
+		sourceColumn: horizon_type
+
+	column zone_id
+		dataType: int64
+		lineageTag: bf189cdc-6215-5bae-99e9-7fede872d5a7
+		summarizeBy: none
+		sourceColumn: zone_id
+
+	column fleet_type
+		dataType: string
+		lineageTag: 031b08e2-0526-5f61-9009-be10433e56a4
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+	column actual_trips
+		dataType: double
+		lineageTag: 795274a3-15cc-5018-8451-61c865e70e23
+		summarizeBy: none
+		sourceColumn: actual_trips
+
+	column historical_trips
+		dataType: double
+		lineageTag: c7168bba-00d5-5487-9035-2be41e4be2c3
+		summarizeBy: none
+		sourceColumn: historical_trips
+
+	column forecast_q4_only_p50
+		dataType: double
+		lineageTag: f64ef5fc-df26-54d3-b902-cb210b41149f
+		summarizeBy: none
+		sourceColumn: forecast_q4_only_p50
+
+	column forecast_q4_only_p10
+		dataType: double
+		lineageTag: 9e5fe419-ffe4-519f-98a4-87fa5888108c
+		summarizeBy: none
+		sourceColumn: forecast_q4_only_p10
+
+	column forecast_q4_only_p90
+		dataType: double
+		lineageTag: ab9f5444-6f09-5777-bd08-014f756b9bba
+		summarizeBy: none
+		sourceColumn: forecast_q4_only_p90
+
+	column chart_forecast_p50
+		dataType: double
+		lineageTag: 9ae92dec-87a1-50fe-9574-42afef191b9f
+		summarizeBy: none
+		sourceColumn: chart_forecast_p50
+
+	column chart_forecast_p10
+		dataType: double
+		lineageTag: 02aeee6c-be85-5246-a49c-c6ec13e17b0a
+		summarizeBy: none
+		sourceColumn: chart_forecast_p10
+
+	column chart_forecast_p90
+		dataType: double
+		lineageTag: ebbc3cf7-0736-58c7-b8a4-c0c95ea578b4
+		summarizeBy: none
+		sourceColumn: chart_forecast_p90
+
+	column baseline_naive_trips
+		dataType: double
+		lineageTag: 3e3f1058-b7fa-5b2e-ad2c-5d4620296dcc
+		summarizeBy: none
+		sourceColumn: baseline_naive_trips
+
+	column baseline_ma3_trips
+		dataType: double
+		lineageTag: 221f1b85-3faa-5baf-ad0e-488e6df1748f
+		summarizeBy: none
+		sourceColumn: baseline_ma3_trips
+
+	column q1q3_equiv_trips
+		dataType: double
+		lineageTag: f3edce34-44bd-5708-977e-8133d93ab5b6
+		summarizeBy: none
+		sourceColumn: q1q3_equiv_trips
+
+	column actual_revenue_usd
+		dataType: double
+		lineageTag: 38a4b3be-0822-5acb-b630-00a816dcf051
+		summarizeBy: none
+		sourceColumn: actual_revenue_usd
+
+	column predicted_revenue_usd
+		dataType: double
+		lineageTag: 38c286f3-456b-539f-9abd-e08f56a5e017
+		summarizeBy: none
+		sourceColumn: predicted_revenue_usd
+
+	column actual_cbd_fee_usd
+		dataType: double
+		lineageTag: 800d0a2e-f8fc-5b74-8ad9-6171d7591298
+		summarizeBy: none
+		sourceColumn: actual_cbd_fee_usd
+
+	column predicted_cbd_fee_usd
+		dataType: double
+		lineageTag: 3db89b33-10c9-508b-bcd3-e6c04a590ee1
+		summarizeBy: none
+		sourceColumn: predicted_cbd_fee_usd
+
+	partition 'gold_q4_zone_forecast-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_zone_forecast.parquet"))
+				in
+					Source

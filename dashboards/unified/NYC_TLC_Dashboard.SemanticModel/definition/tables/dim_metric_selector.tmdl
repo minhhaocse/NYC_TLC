@@ -1,0 +1,39 @@
+table dim_metric_selector
+	lineageTag: eaa38aa6-2b67-53a7-bb34-3c519fd57541
+
+	column metric_id
+		dataType: string
+		lineageTag: ccec316f-2a2e-58d9-ae3c-4ed4e3f23312
+		summarizeBy: none
+		sourceColumn: metric_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_label
+		dataType: string
+		lineageTag: f1da6894-7df9-502d-a048-72a0cf9faa9d
+		summarizeBy: none
+		sourceColumn: metric_label
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: e0bfa886-00f5-5bf4-a609-838bfc8bc5b1
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_metric_selector = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pClusterGoldFolderPath & "\dim_metric_selector.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,106 @@
+table gold_q4_shift_capacity
+	lineageTag: e47c06f4-02ff-559f-a1e0-1026e13b83eb
+
+	column zone_id
+		dataType: int64
+		lineageTag: a852c42b-cc5d-556d-9fd6-5fa2bcc4bcdc
+		summarizeBy: none
+		sourceColumn: zone_id
+
+	column fleet_type
+		dataType: string
+		lineageTag: 622c65e8-4863-59ee-9296-f4c08be872af
+		summarizeBy: none
+		sourceColumn: fleet_type
+
+	column day_type
+		dataType: string
+		lineageTag: 9384f894-b784-57be-8e69-62b76bd39383
+		summarizeBy: none
+		sourceColumn: day_type
+
+	column time_bucket
+		dataType: string
+		lineageTag: 2540af56-e5e6-594e-bed1-065d5c51d236
+		summarizeBy: none
+		sourceColumn: time_bucket
+
+	column q1q3_monthly_trips
+		dataType: double
+		lineageTag: b00eca12-a77f-573b-8d2c-0fed76f81061
+		summarizeBy: none
+		sourceColumn: q1q3_monthly_trips
+
+	column q4_forecast_monthly_trips
+		dataType: double
+		lineageTag: def328b2-d294-50e7-aa65-792eeb659df9
+		summarizeBy: none
+		sourceColumn: q4_forecast_monthly_trips
+
+	column q4_actual_monthly_trips
+		dataType: double
+		lineageTag: 0664e712-98ca-5c98-a4a9-d4fbec05ed0f
+		summarizeBy: none
+		sourceColumn: q4_actual_monthly_trips
+
+	column q4_shift_lift_pct
+		dataType: double
+		lineageTag: 121a8ea0-5687-569f-a243-3e45a5714e84
+		summarizeBy: none
+		sourceColumn: q4_shift_lift_pct
+
+	column forecast_daily_trips
+		dataType: double
+		lineageTag: fa1599c3-c0a6-5dd3-9a4e-9d89428c0370
+		summarizeBy: none
+		sourceColumn: forecast_daily_trips
+
+	column forecast_hourly_trips
+		dataType: double
+		lineageTag: 57c837ef-1203-527c-8804-1db98ed2929c
+		summarizeBy: none
+		sourceColumn: forecast_hourly_trips
+
+	column avg_trip_cycle_min
+		dataType: double
+		lineageTag: 6820e898-f39e-5b03-aec5-ad66af479d64
+		summarizeBy: none
+		sourceColumn: avg_trip_cycle_min
+
+	column q1q3_active_vehicles_needed
+		dataType: double
+		lineageTag: b610d676-1725-53b8-865d-4dbaa81cad3b
+		summarizeBy: none
+		sourceColumn: q1q3_active_vehicles_needed
+
+	column q4_active_vehicles_needed
+		dataType: double
+		lineageTag: 5f1b44a8-c81e-5f49-9fc6-93dcc750758c
+		summarizeBy: none
+		sourceColumn: q4_active_vehicles_needed
+
+	column additional_vehicles_needed
+		dataType: double
+		lineageTag: e1abee20-f6c6-5662-989e-a5cec2c9da0f
+		summarizeBy: none
+		sourceColumn: additional_vehicles_needed
+
+	column q4_predicted_wait_min
+		dataType: double
+		lineageTag: c5ee6a25-6896-564b-bc31-932eb9c9bd12
+		summarizeBy: none
+		sourceColumn: q4_predicted_wait_min
+
+	column q4_predicted_speed_kmh
+		dataType: double
+		lineageTag: b9935887-3307-5569-9721-c56175a7a007
+		summarizeBy: none
+		sourceColumn: q4_predicted_speed_kmh
+
+	partition 'gold_q4_shift_capacity-partition' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(pGoldFolderPath & "\gold_q4_shift_capacity.parquet"))
+				in
+					Source
